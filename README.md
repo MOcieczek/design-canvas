@@ -71,8 +71,8 @@ design-canvas/                 this tool (Vite + React + TS + Tailwind)
 ├── repos/<slug>/                real git clones ONLY — gitignored, not part of this repo
 │                                 (a local-folder import lives wherever you put it, not here)
 ├── render-configs/<slug>.json   one per imported design system — gitignored, machine-local
-├── workspace.json               which design system is active per role — gitignored
-├── app/                         LOCAL CLONE of the consuming app — PR target, untouched by this pass
+├── workspace.json               which design system is active per role, + app.localPath — gitignored
+│                                 (the Open PR target — a real, separate app clone, not stored here)
 ├── specs/                       *.json spec files — this IS the canvas content
 ├── src/ds/generated.js          AUTO-GENERATED real imports from the active repo (gitignored)
 ├── src/ds/generated.d.ts        hand-written type shim — see comment in the file for why
@@ -110,8 +110,11 @@ Opens with two tabs:
   bare (no props) — variants aren't wired up yet, see below.
 
 Click a card on the Canvas to select it, then **Open PR** serializes its
-spec to JSX and commits it to a new branch in `./app/` (real local git;
-push + actual PR only if `GITHUB_TOKEN` is set and `./app` has a remote).
+spec to JSX and commits it to a new branch in the app repo pointed to by
+`app.localPath` in `workspace.json` — a real, separate local clone, not
+owned or cloned by this tool (same contract as a local-folder design
+system; there's no bundled fallback app). Push + actual PR only if
+`GITHUB_TOKEN` is set and that repo has a remote.
 
 ## The render-config schema
 
