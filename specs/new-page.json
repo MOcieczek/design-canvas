@@ -1,0 +1,56 @@
+{
+  "id": "new-page",
+  "name": "Log in",
+  "root": {
+    "component": "FieldRoot",
+    "props": {
+      "style": {
+        "display": "flex",
+        "flexDirection": "column",
+        "alignItems": "center",
+        "justifyContent": "center",
+        "gap": "var(--space-6)",
+        "minHeight": "100%",
+        "padding": "var(--space-8)",
+        "boxSizing": "border-box"
+      }
+    },
+    "children": [
+      {
+        "component": "Text",
+        "props": { "as": "h1", "size": "xl", "weight": "semibold", "style": { "maxWidth": 300, "width": "100%", "textAlign": "center" } },
+        "children": "Welcome"
+      },
+      {
+        "component": "Text",
+        "props": { "as": "p", "variant": "muted", "size": "md", "style": { "maxWidth": 300, "width": "100%", "textAlign": "center", "marginTop": "calc(-1 * var(--space-4))" } },
+        "children": "Log in with email"
+      },
+      {
+        "component": "Input",
+        "props": {
+          "type": "email",
+          "placeholder": "Email",
+          "style": { "maxWidth": 300, "width": "100%" }
+        }
+      },
+      {
+        "component": "Input",
+        "props": {
+          "type": "password",
+          "placeholder": "Password",
+          "style": { "maxWidth": 300, "width": "100%" }
+        }
+      },
+      {
+        "component": "Button",
+        "props": {
+          "variant": "default",
+          "size": "md",
+          "style": { "maxWidth": 300, "width": "100%" }
+        },
+        "children": "Log in"
+      }
+    ]
+  }
+}

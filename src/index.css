@@ -1,0 +1,89 @@
+@import "tailwindcss";
+
+/*
+  AUTO-GENERATED, points at whatever repo is currently imported (or nothing).
+  ./repos is gitignored (cloned repos aren't tracked by this tool's own git),
+  and Tailwind v4's automatic content detection skips gitignored paths — so
+  without explicit @source lines in here, none of the linked design system's
+  Tailwind classes ever get scanned/generated. See vite-plugins/workspace/.
+*/
+@import "./ds/sources.css";
+
+/*
+  Tokens pulled from the reference Figma file (canvas + floating-panel
+  composition). Used for THIS TOOL's own shell UI only — has nothing to do
+  with the design system being inspected/composed on the canvas.
+*/
+@theme {
+  --color-canvas: #fafafa;
+  --color-surface: #ffffff;
+
+  --color-ink-900: #070d10;
+  --color-ink-800: #323241;
+  --color-ink-800-alt: #25282d;
+  --color-ink-700: #606174;
+  --color-ink-600: #4b5563;
+  --color-ink-600-alt: #5d646f;
+  --color-ink-500: #7e8691;
+  --color-ink-400: #969da6;
+  --color-ink-200: #e5e7eb;
+  --color-ink-100: #f4f5f6;
+
+  --color-divider: #f1f1f2;
+  --color-hairline: rgba(121, 121, 131, 0.1);
+
+  --color-accent-cyan: #12cce5;
+  --color-accent-cyan-fill: rgba(18, 204, 229, 0.19);
+  --color-accent-aqua: #18bed4;
+  --color-accent-steel: #6492b7;
+  --color-success: #00c453;
+
+  --shadow-panel: 0px 1px 3px 0px rgba(62, 65, 86, 0.15), 0px 0px 1px 0px rgba(62, 65, 86, 0.4),
+    0px 4px 13px 0px rgba(96, 96, 116, 0.1);
+  --shadow-small: 0px 1px 3px 0px rgba(62, 65, 86, 0.15), 0px 0px 1px 0px rgba(62, 65, 86, 0.4);
+
+  --radius-panel: 12px;
+  --radius-btn: 9px;
+  --radius-pill: 999px;
+  --radius-row: 10px;
+  --radius-row-active: 6px;
+  --radius-swatch: 4px;
+
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--color-ink-800);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Dot-grid canvas texture, recreated in CSS (source used a 28px image tile) */
+.canvas-texture {
+  background-color: var(--color-canvas);
+  background-image: radial-gradient(circle, rgba(6, 6, 15, 0.14) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.glass-panel {
+  background-color: color-mix(in srgb, var(--color-surface) 92%, transparent);
+  backdrop-filter: blur(6px);
+  box-shadow: var(--shadow-panel);
+}
+
+/*
+  NOTE: an earlier design system (Base UI, headless/zero-CSS) needed a
+  `.ds-showcase` preflight-revert + dashed-outline hack here to make bare,
+  unstyled elements visible at all. Removed now that the active design
+  system (scape-ds) ships its own real CSS via theme.cssEntry — `all:
+  revert` would have discarded that real styling right along with Tailwind's
+  preflight. If a future import is headless again, that visibility problem
+  will resurface and need a config-driven (not blanket) fix.
+*/
