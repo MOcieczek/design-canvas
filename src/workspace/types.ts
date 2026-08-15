@@ -127,4 +127,13 @@ export type WorkspaceState = {
     repoUrl?: string;
     localPath?: string;
   };
+  /**
+   * The PR-export target — a real, separate local clone of the consuming
+   * app, not owned or cloned by this tool (same "read in place" contract as
+   * a local-folder design system). Open PR (vite-plugins/exportApi.ts)
+   * refuses to run without this set; there's no bundled fallback app.
+   */
+  app?: {
+    localPath: string;
+  };
 };

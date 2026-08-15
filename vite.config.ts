@@ -38,15 +38,25 @@ export default defineConfig({
   plugins: [react(), tailwindcss(), exportApiPlugin(), workspacePlugin()],
   resolve: {
     alias: {
-      // react/react-dom (always) + whatever the active render-config
-      // declares — computed fresh on every config eval, never a fixed
-      // path to one specific repo. Listed BEFORE '@': Vite's alias matching
-      // takes the first match, and '@' is a prefix of every "@/..." alias a
-      // render-config might declare (e.g. "@/lib/utils") — if '@' came
-      // first it would shadow all of them.
+      // Whatever the active render-config declares (e.g. "@/lib/utils") —
+      // computed fresh on every config eval, never a fixed path to one
+      // specific repo. Listed BEFORE '@': Vite's alias matching takes the
+      // first match, and '@' is a prefix of every "@/..." alias a
+      // render-config might declare — if '@' came first it would shadow
+      // all of them.
       ...computeAliases(root),
       '@': path.resolve(root, './src'),
     },
+    // A design system's own `npm install` can pull in its own react/
+    // react-dom (declared as peer deps, but nothing stops a real copy
+    // ending up in its node_modules) — dedupe forces every resolution of
+    // these back to this app's single copy, so the browser never ends up
+    // with two React instances (which breaks hooks). This used to be done
+    // via resolve.alias (react -> absolute path into this app's own
+    // node_modules) instead, but that broke /api/export/pr's SSR module
+    // loading — see the comment on computeAliases() in generate.mjs for
+    // why dedupe is the correct tool for this, not alias.
+    dedupe: ['react', 'react-dom'],
   },
   server: {
     // Respect an externally-assigned port (e.g. the Claude Code preview

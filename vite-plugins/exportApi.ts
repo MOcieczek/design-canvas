@@ -45,27 +45,29 @@ export function exportApiPlugin(): Plugin {
           const componentName = specComponentName(spec);
 
           // `app.localPath` in workspace.json (mirrors designSystem.localPath) points
-          // Open PR at a real app repo elsewhere on disk. Falls back to the bundled
-          // ./app mock stand-in when unset.
+          // Open PR at a real app repo elsewhere on disk — not owned or cloned by
+          // this tool, same as a local-folder design system. No bundled fallback:
+          // an app repo not being configured is a real "you haven't set this up
+          // yet" state, not something to paper over with a mock stand-in.
           const ws = loadWorkspace(process.cwd());
-          const appDir = ws.app?.localPath
-            ? path.resolve(ws.app.localPath)
-            : path.resolve(process.cwd(), "app");
-          const appLabel = ws.app?.localPath ? appDir : "./app";
+          if (!ws.app?.localPath) {
+            throw new Error(
+              `No app repo configured. Add { "app": { "localPath": "<absolute path>" } } to workspace.json, pointing at a real local clone of the app to target.`,
+            );
+          }
+          const appDir = path.resolve(ws.app.localPath);
           const appExists = await fs
             .access(appDir)
             .then(() => true)
             .catch(() => false);
           if (!appExists) {
-            throw new Error(
-              `${appLabel} not found. Run ./setup.sh <design-system-repo-url> <app-repo-url> to clone the app repo first.`,
-            );
+            throw new Error(`${appDir} (workspace.json's app.localPath) does not exist.`);
           }
 
           const isGitRepo = await run("git", ["rev-parse", "--is-inside-work-tree"], { cwd: appDir })
             .then(() => true)
             .catch(() => false);
-          if (!isGitRepo) throw new Error(`${appLabel} exists but is not a git repository.`);
+          if (!isGitRepo) throw new Error(`${appDir} exists but is not a git repository.`);
 
           const branch = `design-canvas/${slugify(spec.name)}-${Date.now()}`;
           const relFilePath = path.join("src", "screens", fileName);
@@ -102,7 +104,7 @@ export function exportApiPlugin(): Plugin {
               branch,
               file: relFilePath,
               message: !hasRemote
-                ? `Committed locally on branch "${branch}". ${appLabel} has no "origin" remote configured, so push + PR were skipped.`
+                ? `Committed locally on branch "${branch}". ${appDir} has no "origin" remote configured, so push + PR were skipped.`
                 : `Committed locally on branch "${branch}". Set GITHUB_TOKEN in this dev server's environment to push and open a PR.`,
             });
             return;
@@ -136,7 +138,7 @@ export function exportApiPlugin(): Plugin {
 
           sendJson(res, 200, { ok: true, stage: "pr-opened", branch, url: pr.data.html_url });
         } catch (err: any) {
-          sendJson(res, 400, { ok: false, error: err?.message ?? String(err) });
+          sendJson(res, 400, { ok: false, error: err?.message ?? String(err), stack: err?.stack });
         }
       });
 

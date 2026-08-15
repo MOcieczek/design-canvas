@@ -69,11 +69,25 @@ export function activeDesignSystemRoot(root) {
  * aliases (e.g. "@/lib/utils") are resolved the same way, pointed at the
  * real file inside the design system's root — never rewritten.
  */
+/**
+ * Config-declared aliases only (e.g. "@/lib/utils") — react/react-dom are
+ * NOT included here. They used to be, forced to an absolute path into this
+ * app's own node_modules to stop a design system's own install from
+ * pulling in a second React copy — but resolve.alias is a GLOBAL Vite
+ * option (not per-environment, confirmed straight from Vite's own source:
+ * resolveEnvironmentResolveOptions() unconditionally overwrites every
+ * environment's alias with the top-level one), and aliasing to an absolute
+ * path made the SSR module runner's externalization check
+ * (createIsExternal in vite/dist/node/chunks/node.js — only ever
+ * externalizes a bare, unresolved specifier, never a path) always fail,
+ * forcing it to try to transform-and-run react's real CommonJS entry as
+ * ESM ("module is not defined"). See vite.config.ts's `resolve.dedupe`
+ * for the actual fix — it solves the same "one React copy" problem without
+ * rewriting the specifier, so SSR's externalization still sees a bare
+ * "react"/"react-dom" it can correctly hand to Node's own require().
+ */
 export function computeAliases(root) {
-  const aliases = {
-    react: path.join(root, "node_modules", "react"),
-    "react-dom": path.join(root, "node_modules", "react-dom"),
-  };
+  const aliases = {};
   const { slug, config } = activeSlugAndConfig(root);
   if (config?.aliases) {
     const dsRoot = designSystemRoot(root, slug, config);
