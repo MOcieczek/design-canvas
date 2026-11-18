@@ -2,10 +2,14 @@ import { defineConfig, searchForWorkspaceRoot } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import path from 'node:path'
+import { createHash } from 'node:crypto'
 import { exportApiPlugin } from './vite-plugins/exportApi.ts'
 import { workspacePlugin } from './vite-plugins/workspace/plugin.ts'
 import { computeAliases, regenerate, activeDesignSystemRoot } from './vite-plugins/workspace/generate.mjs'
 
+// The tool root. Passed explicitly to every plugin and to every function that
+// reads workspace.json — nothing downstream falls back to process.cwd(), so
+// where the dev server was launched from can't change which workspace is read.
 const root = import.meta.dirname
 
 // Keep src/ds/generated.ts + src/ds/sources.css in sync with the active
@@ -35,7 +39,12 @@ if (dsRoot && !dsRoot.startsWith(workspaceRoot)) fsAllow.push(dsRoot)
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss(), exportApiPlugin(), workspacePlugin()],
+  // Vite's pre-bundled dependency cache records the absolute paths of whatever
+  // design system was active when it was built. Keyed by that path, so
+  // pointing the tool at a different design system starts a clean cache
+  // instead of re-bundling the previous one's files (which may be gone).
+  cacheDir: path.join(root, 'node_modules', '.vite', createHash('sha1').update(dsRoot ?? '').digest('hex').slice(0, 10)),
+  plugins: [react(), tailwindcss(), exportApiPlugin(root), workspacePlugin(root)],
   resolve: {
     alias: {
       // Whatever the active render-config declares (e.g. "@/lib/utils") —

@@ -1,74 +1,60 @@
 // Plain Node ESM (not TS) so it can be called both from vite.config.ts
 // (synchronously, at config-eval time, for resolve.alias) and from the
-// workspace plugin's file watcher (to regenerate on render-config changes).
+// workspace plugin's file watcher (to regenerate on config changes).
 //
 // This is the ONLY place that turns a render-config into actual Vite wiring
 // (import specifiers, aliases, @source globs). It never reads component
-// source to infer anything — every fact comes from the render-config file.
+// source to infer anything — every fact about HOW to read the design system
+// comes from the render-config; every fact about WHERE it lives comes from
+// workspace.json via config.mjs (the render-config carries no locations).
 import { readFileSync, writeFileSync, existsSync, mkdirSync, statSync } from "node:fs";
 import path from "node:path";
+import { readWorkspace, requireDesignSystemPath } from "./config.mjs";
 
-export function loadWorkspace(root) {
-  const p = path.join(root, "workspace.json");
-  if (!existsSync(p)) return {};
-  try {
-    return JSON.parse(readFileSync(p, "utf-8"));
-  } catch {
-    return {};
-  }
-}
-
-export function renderConfigPath(root, slug) {
-  return path.join(root, "render-configs", `${slug}.json`);
-}
-
-export function loadRenderConfig(root, slug) {
-  const p = renderConfigPath(root, slug);
+/**
+ * Parsed render-config for the workspace, or null if it hasn't been written
+ * yet. Throws on a file that's present but unreadable, or that still carries
+ * the old `repo` block — a leftover location there would silently become a
+ * second answer to "where is the design system".
+ */
+export function loadRenderConfig(config) {
+  const p = config.designSystem.renderConfig;
   if (!existsSync(p)) return null;
+  let parsed;
   try {
-    return JSON.parse(readFileSync(p, "utf-8"));
+    parsed = JSON.parse(readFileSync(p, "utf-8"));
+  } catch (err) {
+    throw new Error(`render-config ${p} is not valid JSON: ${err.message}`);
+  }
+  if ("repo" in parsed) {
+    throw new Error(
+      `render-config ${p} still has a "repo" block. Locations live only in workspace.json now — delete "repo" from the render-config.`,
+    );
+  }
+  return parsed;
+}
+
+/** Workspace + render-config for the tool root, tolerating "nothing there yet"
+ * and bad files (returns nulls) — for callers that must not throw (vite
+ * config evaluation, watchers). Callers that should surface the problem use
+ * readWorkspace()/loadRenderConfig() directly. */
+function activeContext(toolRoot) {
+  const { config } = readWorkspace(toolRoot);
+  if (!config) return { config: null, renderConfig: null };
+  try {
+    return { config, renderConfig: loadRenderConfig(config) };
   } catch {
-    return null;
+    return { config, renderConfig: null };
   }
 }
 
-function activeSlugAndConfig(root) {
-  const ws = loadWorkspace(root);
-  const slug = ws.designSystem?.slug;
-  if (!slug) return { slug: null, config: null };
-  return { slug, config: loadRenderConfig(root, slug) };
+/** The active design system's root, or null if none is configured. Used by
+ * vite.config.ts to widen server.fs.allow — the folder can live anywhere on
+ * disk, outside Vite's default allow list. */
+export function activeDesignSystemRoot(toolRoot) {
+  return readWorkspace(toolRoot).config?.designSystem.path ?? null;
 }
 
-/**
- * The absolute root every path in a render-config resolves against. Two
- * cases: `repo.localPath` set → that path, verbatim, wherever it lives on
- * disk (never owned/copied by this app). Otherwise → `./repos/<slug>/`, the
- * app-managed clone location. This is the ONE place that distinguishes the
- * two source kinds — every caller below just asks for "the design system's
- * root" and gets the right answer either way.
- */
-export function designSystemRoot(root, slug, config) {
-  if (config?.repo?.localPath) return config.repo.localPath;
-  return path.join(root, "repos", slug);
-}
-
-/** The active design system's root (see designSystemRoot), or null if none
- * is active. Used by vite.config.ts to widen server.fs.allow — a local
- * folder can live anywhere on disk, outside Vite's default allow list. */
-export function activeDesignSystemRoot(root) {
-  const { slug, config } = activeSlugAndConfig(root);
-  if (!slug) return null;
-  return designSystemRoot(root, slug, config);
-}
-
-/**
- * resolve.alias entries needed at Vite-config-eval time. react/react-dom are
- * always forced to this app's own node_modules copy — a design system's own
- * `npm install` will likely pull in its own React, and without this, two
- * React instances end up in the module graph (breaks hooks). Config-declared
- * aliases (e.g. "@/lib/utils") are resolved the same way, pointed at the
- * real file inside the design system's root — never rewritten.
- */
 /**
  * Config-declared aliases only (e.g. "@/lib/utils") — react/react-dom are
  * NOT included here. They used to be, forced to an absolute path into this
@@ -86,21 +72,20 @@ export function activeDesignSystemRoot(root) {
  * rewriting the specifier, so SSR's externalization still sees a bare
  * "react"/"react-dom" it can correctly hand to Node's own require().
  */
-export function computeAliases(root) {
+export function computeAliases(toolRoot) {
   const aliases = {};
-  const { slug, config } = activeSlugAndConfig(root);
-  if (config?.aliases) {
-    const dsRoot = designSystemRoot(root, slug, config);
-    for (const [specifier, rel] of Object.entries(config.aliases)) {
-      aliases[specifier] = path.join(dsRoot, rel);
+  const { config, renderConfig } = activeContext(toolRoot);
+  if (config && renderConfig?.aliases) {
+    for (const [specifier, rel] of Object.entries(renderConfig.aliases)) {
+      aliases[specifier] = path.join(config.designSystem.path, rel);
     }
   }
   return aliases;
 }
 
-function relFromGeneratedDir(root, dsRoot, relPath) {
+function relFromGeneratedDir(toolRoot, dsRoot, relPath) {
   const abs = path.join(dsRoot, relPath);
-  const fromDir = path.join(root, "src", "ds");
+  const fromDir = path.join(toolRoot, "src", "ds");
   let rel = path.relative(fromDir, abs).split(path.sep).join("/");
   if (!rel.startsWith(".")) rel = "./" + rel;
   return rel;
@@ -110,10 +95,10 @@ function relFromGeneratedDir(root, dsRoot, relPath) {
  * the workspace plugin know exactly which file to watch for the Theme view's
  * live token data — independent of whether a server/regenerate cycle is
  * currently running. */
-export function activeThemeCssPath(root) {
-  const { slug, config } = activeSlugAndConfig(root);
-  if (!config?.theme?.cssEntry) return null;
-  return path.join(designSystemRoot(root, slug, config), config.theme.cssEntry);
+export function activeThemeCssPath(toolRoot) {
+  const { config, renderConfig } = activeContext(toolRoot);
+  if (!config || !renderConfig?.theme?.cssEntry) return null;
+  return path.join(config.designSystem.path, renderConfig.theme.cssEntry);
 }
 
 const TOKEN_GROUPS = [
@@ -177,6 +162,27 @@ function buildTokensSource(cssAbsPath) {
 }
 
 /**
+ * The design system's spacing scale, read from its own theme CSS: every
+ * `--space-<n>` / `--<prefix>-space-<n>` custom property, resolved to pixels
+ * (px or rem, following var() references). The canvas's built-in showcase
+ * screens ask for spacing in pixels and snap to the nearest of these tokens,
+ * so whatever the design system calls its scale (`--space-4`, `--sk-space-4`…)
+ * the screens end up using ITS tokens. Empty if the theme CSS has none.
+ */
+function buildSpacingScale(cssAbsPath) {
+  const decls = parseRootDeclarations(cssAbsPath);
+  const map = new Map(decls.map((d) => [d.name, d.value]));
+  const scale = [];
+  for (const d of decls) {
+    if (!/^--(?:[a-z0-9]+-)*space-\d+$/.test(d.name)) continue;
+    const m = /^(-?\d*\.?\d+)(px|rem)$/.exec(resolveTokenValue(d.value, map));
+    if (!m) continue;
+    scale.push({ name: d.name, px: Number(m[1]) * (m[2] === "rem" ? 16 : 1) });
+  }
+  return scale.sort((a, b) => a.px - b.px);
+}
+
+/**
  * Writes src/ds/generated.js + src/ds/sources.css from the active
  * render-config (or empty placeholders if none).
  *
@@ -195,19 +201,27 @@ export function regenerate(root) {
   const generatedDir = path.join(root, "src", "ds");
   mkdirSync(generatedDir, { recursive: true });
 
-  const { slug, config } = activeSlugAndConfig(root);
+  const { config: ws, error: workspaceError } = readWorkspace(root);
+  if (workspaceError) throw new Error(workspaceError);
+  const config = ws ? loadRenderConfig(ws) : null;
 
-  if (!config) {
+  if (!ws || !config) {
     writeFileSync(
       path.join(generatedDir, "generated.js"),
       [
         "// AUTO-GENERATED by the workspace plugin — do not edit by hand.",
-        "// No design system imported yet.",
+        ws
+          ? `// ${ws.designSystem.renderConfig} not written yet.`
+          : "// No design system imported yet.",
         "export const components = {};",
         'export const repoLabel = "";',
+        'export const packageName = "";',
         "export const variantsSource = {};",
         "export const compositionsSource = [];",
         "export const tokensSource = [];",
+        "export const spacingSource = [];",
+        "export const showcaseSource = {};",
+        "export const examplesSource = {};",
         "",
       ].join("\n"),
     );
@@ -220,14 +234,14 @@ export function regenerate(root) {
 
   if (!config.entryPoint && !config.components?.length) {
     throw new Error(
-      `render-config for "${slug}" has neither "entryPoint" nor "components" — nothing to render.`,
+      `render-config ${ws.designSystem.renderConfig} has neither "entryPoint" nor "components" — nothing to render.`,
     );
   }
 
-  const dsRoot = designSystemRoot(root, slug, config);
+  const dsRoot = requireDesignSystemPath(ws);
   const jsLines = [
     "// AUTO-GENERATED by the workspace plugin — do not edit by hand.",
-    `// Source: ${config.repo.localPath ?? config.repo.url ?? "(unknown)"}`,
+    `// Source: ${dsRoot}`,
     "",
   ];
 
@@ -272,25 +286,41 @@ export function regenerate(root) {
     }
     jsLines.push("};");
   }
-  // Local imports have no github.com URL to strip a prefix from — show the
-  // real folder path instead, since that IS the honest "where this comes
-  // from" answer for a source that isn't owned/cloned by this app.
-  const repoLabel = config.repo.localPath
-    ? config.repo.localPath
-    : (config.repo.url ?? "").replace(/^https?:\/\/(www\.)?github\.com\//, "");
-  jsLines.push(`export const repoLabel = ${JSON.stringify(repoLabel)};`);
+  // repoLabel is DISPLAY only (the sidebar header). The name exported code
+  // imports the design system by is packageName — kept separate so a folder
+  // path can never leak into an export again.
+  jsLines.push(`export const repoLabel = ${JSON.stringify(dsRoot)};`);
+  jsLines.push(`export const packageName = ${JSON.stringify(ws.designSystem.package)};`);
   jsLines.push(`export const variantsSource = ${JSON.stringify(config.variants ?? {})};`);
   jsLines.push(`export const compositionsSource = ${JSON.stringify(config.compositions ?? [])};`);
   const tokens = config.theme?.cssEntry
     ? buildTokensSource(path.join(dsRoot, config.theme.cssEntry))
     : [];
   jsLines.push(`export const tokensSource = ${JSON.stringify(tokens)};`);
+  const spacing = config.theme?.cssEntry
+    ? buildSpacingScale(path.join(dsRoot, config.theme.cssEntry))
+    : [];
+  jsLines.push(`export const spacingSource = ${JSON.stringify(spacing)};`);
+  jsLines.push(`export const showcaseSource = ${JSON.stringify(config.showcase ?? {})};`);
+  // The design system's own example modules — lazy (loaded when a component is
+  // selected), so nothing here costs the Canvas page anything.
+  jsLines.push(
+    config.examples
+      ? `export const examplesSource = import.meta.glob(${JSON.stringify(relFromGeneratedDir(root, dsRoot, config.examples))});`
+      : "export const examplesSource = {};",
+  );
   jsLines.push("");
   writeFileSync(path.join(generatedDir, "generated.js"), jsLines.join("\n"));
 
   const cssLines = ["/* AUTO-GENERATED by the workspace plugin — do not edit by hand. */"];
   if (config.theme?.cssEntry) {
     cssLines.push(`@import ${JSON.stringify(relFromGeneratedDir(root, dsRoot, config.theme.cssEntry))};`);
+  }
+  // Further real stylesheets the design system needs loaded after its theme
+  // (e.g. a separate component-rules sheet), in the order declared — order
+  // matters when later sheets assume the earlier one's custom properties.
+  for (const rel of config.theme?.stylesheets ?? []) {
+    cssLines.push(`@import ${JSON.stringify(relFromGeneratedDir(root, dsRoot, rel))};`);
   }
   // Whole design-system root, not a per-component file list — Tailwind
   // classes can appear anywhere in it, and with entryPoint-based discovery

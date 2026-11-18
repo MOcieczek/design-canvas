@@ -1,6 +1,7 @@
-import { getRepoLabel, listComponentNames } from "../ds/registry";
+import { getPackageName, listComponentNames } from "../ds/registry";
 import { collectUnknownComponents } from "./renderSpec";
-import type { Spec, SpecNode } from "./types";
+import { isFrameProp } from "./frameContext";
+import { isSlotProp, type Spec, type SpecNode } from "./types";
 
 function toPascalCase(input: string): string {
   const words = input.match(/[A-Za-z0-9]+/g) ?? ["Screen"];
@@ -9,12 +10,14 @@ function toPascalCase(input: string): string {
 
 function serializeProps(props: Record<string, unknown> | undefined): string {
   if (!props) return "";
-  const entries = Object.entries(props);
+  // `{ $frame }` (portal into the artboard) has no meaning in exported code.
+  const entries = Object.entries(props).filter(([, v]) => !isFrameProp(v));
   if (entries.length === 0) return "";
   return (
     " " +
     entries
       .map(([key, value]) => {
+        if (isSlotProp(value)) return `${key}={${serializeNode(value.$node, 0)}}`;
         if (value === true) return key;
         if (typeof value === "string") return `${key}=${JSON.stringify(value)}`;
         return `${key}={${JSON.stringify(value)}}`;
@@ -35,14 +38,17 @@ function serializeNode(node: SpecNode, indent: number): string {
     return `${pad}${openTag}>${node.children}</${node.component}>`;
   }
 
-  const childLines = node.children.map((child) => serializeNode(child, indent + 1)).join("\n");
+  const childLines = node.children.map((child) => (typeof child === "string" ? `${"  ".repeat(indent + 1)}${child}` : serializeNode(child, indent + 1))).join("\n");
   return `${pad}${openTag}>\n${childLines}\n${pad}</${node.component}>`;
 }
 
 function collectComponentNames(node: SpecNode, found: Set<string> = new Set()): Set<string> {
   found.add(node.component);
+  for (const value of Object.values(node.props ?? {})) {
+    if (isSlotProp(value)) collectComponentNames(value.$node, found);
+  }
   if (Array.isArray(node.children)) {
-    for (const child of node.children) collectComponentNames(child, found);
+    for (const child of node.children) if (typeof child !== "string") collectComponentNames(child, found);
   }
   return found;
 }
@@ -63,11 +69,11 @@ export function serializeSpecToJSX(spec: Spec): string {
   }
 
   const usedNames = Array.from(collectComponentNames(spec.root)).sort();
-  // There's no npm package to import from anymore (components render from a
-  // real clone via direct file paths, not a package) — this import specifier
-  // is a placeholder that won't resolve in a real app as-is. Fixing that
-  // properly is follow-up work for the App-role side of this loop.
-  const importSource = getRepoLabel();
+  // The app imports the design system by its package name (workspace.json
+  // designSystem.package), resolved through the app's own link to the same
+  // folder the canvas reads — never by a filesystem path.
+  const importSource = getPackageName();
+  if (!importSource) throw new Error("No design system configured — nothing to import exported components from.");
   const componentName = toPascalCase(spec.name);
   const body = serializeNode(spec.root, 2);
 

@@ -1,9 +1,27 @@
+export type AppLinkReport = {
+  configured: boolean;
+  ok: boolean;
+  package?: string;
+  expected?: string;
+  declared?: string | null;
+  canvasReads?: string | null;
+  appResolves?: string | null;
+  version?: { commit: string; dirty: boolean } | null;
+  problems: string[];
+};
+
 export type WorkspaceStatus = {
   ok: true;
+  /** workspace.json exists but is invalid — what's wrong with it. */
+  error: string | null;
   designSystem: {
-    slug: string;
-    repoUrl: string | null;
-    localPath: string | null;
+    name: string;
+    path: string;
+    url: string | null;
+    /** render-config path as written in workspace.json. */
+    renderConfig: string;
+    package: string;
+    /** The configured folder exists on disk. */
     cloned: boolean;
     configured: boolean;
     /** null for an entryPoint-based config — the real count is only known
@@ -16,13 +34,14 @@ export type WorkspaceStatus = {
       | { status: "building" }
       | { status: "ready" }
       | { status: "error"; message: string };
+    appLink: AppLinkReport | null;
   } | null;
 };
 
 export type ImportResult =
   | {
       ok: true;
-      slug: string;
+      name: string;
       alreadyCloned: boolean;
       alreadyConfigured: boolean;
       instructions: string;

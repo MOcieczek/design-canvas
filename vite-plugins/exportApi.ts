@@ -4,7 +4,8 @@ import path from "node:path";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { readJsonBody, sendJson } from "./httpUtil.ts";
-import { loadWorkspace } from "./workspace/generate.mjs";
+import { readWorkspace, requireApp } from "./workspace/config.mjs";
+import { describeAppLink } from "./workspace/appLink.mjs";
 
 const run = promisify(execFile);
 
@@ -22,7 +23,7 @@ function slugify(name: string): string {
  * modules via ssrLoadModule so there's exactly one implementation of
  * "spec -> component tree -> output" for the canvas and for exports.
  */
-export function exportApiPlugin(): Plugin {
+export function exportApiPlugin(toolRoot: string): Plugin {
   return {
     name: "design-canvas-export-api",
     configureServer(server: ViteDevServer) {
@@ -44,25 +45,15 @@ export function exportApiPlugin(): Plugin {
           const fileName = specFileName(spec);
           const componentName = specComponentName(spec);
 
-          // `app.localPath` in workspace.json (mirrors designSystem.localPath) points
-          // Open PR at a real app repo elsewhere on disk — not owned or cloned by
-          // this tool, same as a local-folder design system. No bundled fallback:
-          // an app repo not being configured is a real "you haven't set this up
-          // yet" state, not something to paper over with a mock stand-in.
-          const ws = loadWorkspace(process.cwd());
-          if (!ws.app?.localPath) {
-            throw new Error(
-              `No app repo configured. Add { "app": { "localPath": "<absolute path>" } } to workspace.json, pointing at a real local clone of the app to target.`,
-            );
-          }
-          const appDir = path.resolve(ws.app.localPath);
-          const appExists = await fs
-            .access(appDir)
-            .then(() => true)
-            .catch(() => false);
-          if (!appExists) {
-            throw new Error(`${appDir} (workspace.json's app.localPath) does not exist.`);
-          }
+          // The app comes ONLY from workspace.json (app.path) — read in place,
+          // not owned or cloned by this tool. No fallback: an app that isn't
+          // configured is a real "not set up yet" state, not something to
+          // paper over with a stand-in.
+          const { config: ws, error: workspaceError } = readWorkspace(toolRoot);
+          if (workspaceError) throw new Error(workspaceError);
+          if (!ws) throw new Error("No workspace.json — import a design system and configure an app first.");
+          const app = requireApp(ws);
+          const appDir = app.path;
 
           const isGitRepo = await run("git", ["rev-parse", "--is-inside-work-tree"], { cwd: appDir })
             .then(() => true)
@@ -70,7 +61,7 @@ export function exportApiPlugin(): Plugin {
           if (!isGitRepo) throw new Error(`${appDir} exists but is not a git repository.`);
 
           const branch = `design-canvas/${slugify(spec.name)}-${Date.now()}`;
-          const relFilePath = path.join("src", "screens", fileName);
+          const relFilePath = path.join(app.screensDir, fileName);
           const absFilePath = path.join(appDir, relFilePath);
 
           await run("git", ["checkout", "-b", branch], { cwd: appDir });
@@ -97,12 +88,17 @@ export function exportApiPlugin(): Plugin {
           }).catch(() => ({ stdout: "" }));
           const hasRemote = Boolean(remoteOut.trim());
 
+          // Canvas and app must render the same design system; say so if they don't.
+          const link = await describeAppLink(ws);
+          const linkWarnings = link.ok ? [] : link.problems;
+
           if (!token || !hasRemote) {
             sendJson(res, 200, {
               ok: true,
               stage: "local-commit",
               branch,
               file: relFilePath,
+              linkWarnings,
               message: !hasRemote
                 ? `Committed locally on branch "${branch}". ${appDir} has no "origin" remote configured, so push + PR were skipped.`
                 : `Committed locally on branch "${branch}". Set GITHUB_TOKEN in this dev server's environment to push and open a PR.`,
@@ -136,7 +132,7 @@ export function exportApiPlugin(): Plugin {
             body: `Composed on the Design Canvas from the linked design system. Spec: \`${spec.id}\`.`,
           });
 
-          sendJson(res, 200, { ok: true, stage: "pr-opened", branch, url: pr.data.html_url });
+          sendJson(res, 200, { ok: true, stage: "pr-opened", branch, url: pr.data.html_url, linkWarnings });
         } catch (err: any) {
           sendJson(res, 400, { ok: false, error: err?.message ?? String(err), stack: err?.stack });
         }
@@ -148,7 +144,7 @@ export function exportApiPlugin(): Plugin {
           const { specId } = await readJsonBody(req);
           if (!specId) throw new Error("Missing specId");
 
-          const specsDir = path.resolve(process.cwd(), "specs");
+          const specsDir = path.join(toolRoot, "specs");
           const files = await fs.readdir(specsDir);
 
           let targetFile: string | null = null;
@@ -169,7 +165,7 @@ export function exportApiPlugin(): Plugin {
           if (!targetFile) throw new Error(`No spec file found for id "${specId}"`);
 
           await fs.unlink(targetFile);
-          sendJson(res, 200, { ok: true, file: path.relative(process.cwd(), targetFile) });
+          sendJson(res, 200, { ok: true, file: path.relative(toolRoot, targetFile) });
         } catch (err: any) {
           sendJson(res, 400, { ok: false, error: err?.message ?? String(err) });
         }

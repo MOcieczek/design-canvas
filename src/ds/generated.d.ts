@@ -5,6 +5,7 @@
 // regenerate() in vite-plugins/workspace/generate.mjs for why.
 export const components: Record<string, unknown>;
 export const repoLabel: string;
+export const packageName: string;
 export const variantsSource: Record<string, { label: string; props: Record<string, unknown> }[]>;
 
 export type CompositionNode = {
@@ -23,3 +24,19 @@ export type ThemeToken = {
   group: ThemeTokenGroup;
 };
 export const tokensSource: ThemeToken[];
+
+/** The design system's own spacing tokens, resolved to px, ascending. */
+export type SpacingToken = { name: string; px: number };
+export const spacingSource: SpacingToken[];
+
+export const showcaseSource: Record<
+  string,
+  {
+    component?: string;
+    fixedProps?: Record<string, unknown>;
+    props?: Record<string, { prop?: string; values?: Record<string, unknown> }>;
+  }
+>;
+
+/** The design system's example modules, keyed by path, each a lazy loader. */
+export const examplesSource: Record<string, () => Promise<Record<string, unknown>>>;
