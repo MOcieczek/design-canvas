@@ -96,7 +96,7 @@ function Sidebar({
   onSelect: (selection: Selection) => void;
 }) {
   return (
-    <aside className="w-64 shrink-0 flex flex-col overflow-hidden border-r border-(--color-divider)">
+    <aside className="w-64 shrink-0 m-4 rounded-(--radius-panel) bg-(--color-surface) shadow-(--shadow-panel) overflow-hidden flex flex-col">
       <div className="flex items-center gap-1.5 px-3 pt-3 pb-2 border-b border-(--color-divider)">
         <FolderIcon />
         <Text size="xs" variant="muted" className="truncate" >
@@ -446,33 +446,29 @@ export function DesignSystem() {
     return <GuidedSetup onReady={() => window.location.reload()} />;
   }
 
-  // The app shell the design system's composition rules describe: the header
-  // (the top bar) sits on the page background, and everything else lives on a
-  // white sheet — rounded at the top, inset a little from the edges. The nav is
-  // part of that sheet (no floating panel of its own).
+  // A flat grey canvas edge to edge, with the component list floating on it as
+  // a panel on the left.
   return (
-    <div className="h-full flex flex-col pt-16">
-      <div className="flex-1 min-h-0 mx-2 mb-2 flex overflow-hidden rounded-t-(--radius-panel) bg-(--color-surface)">
-        <Sidebar
-          repoLabel={repoLabel}
-          themeGroups={themeGroups}
-          componentNames={names}
-          selection={selection}
-          onSelect={setSelection}
-        />
-        <div className="flex-1 min-w-0">
-          <Scroll className="ds-showcase min-h-full flex items-center justify-center p-8">
-            {selection?.kind === "theme" ? (
-              <ThemeGroupView group={selection.group} />
-            ) : selection?.kind === "component" ? (
-              <ComponentShowcase name={selection.name} />
-            ) : (
-              <Text size="sm" variant="muted">
-                No components found.
-              </Text>
-            )}
-          </Scroll>
-        </div>
+    <div className="h-full flex">
+      <Sidebar
+        repoLabel={repoLabel}
+        themeGroups={themeGroups}
+        componentNames={names}
+        selection={selection}
+        onSelect={setSelection}
+      />
+      <div className="flex-1 min-w-0 canvas-texture">
+        <Scroll className="ds-showcase min-h-full flex items-center justify-center p-8">
+          {selection?.kind === "theme" ? (
+            <ThemeGroupView group={selection.group} />
+          ) : selection?.kind === "component" ? (
+            <ComponentShowcase name={selection.name} />
+          ) : (
+            <Text size="sm" variant="muted">
+              No components found.
+            </Text>
+          )}
+        </Scroll>
       </div>
     </div>
   );

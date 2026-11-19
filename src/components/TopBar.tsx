@@ -30,7 +30,7 @@ export function TopBar() {
   // take pointer events, so panning/dragging right up to the top still works.
   // The tabs are the active design system's own Tabs.
   return (
-    <header className="absolute inset-x-0 top-0 z-20 h-16 flex items-center justify-center pointer-events-none">
+    <header className="absolute inset-x-0 top-0 z-20 h-12 flex items-center justify-center pointer-events-none">
       <TabsRoot value={value} onValueChange={(next: string) => navigate(`/${next}`)} className="pointer-events-auto">
         <TabsList>
           <TabsTab value="design-system">Design System</TabsTab>
