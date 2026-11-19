@@ -35,7 +35,10 @@
 //   Layout follows the design system's COMPOSITION rules where it has them: app
 //   header, overlay choice (Modal = one task, Drawer = tabs + sections, Popover =
 //   anchored picker), floating surfaces on the overlay elevation.
-//   Surface{tone: canvas | floating | toolbar | pill, + Stack's layout props}  Thumbnail (a logo tile)
+//   Surface{tone: canvas (editor grey) | page (app background) | sheet (the app's white content canvas)
+//           | plain (a flat surface fill) | card (flat bordered card, no shadow) | floating | toolbar | pill,
+//           + Stack's layout props}
+//   Thumbnail{size sm|md|lg|xl, shape square|circle} + ThumbnailFallback (a logo/avatar tile)
 //   SelectRoot{items, defaultValue}  SelectTrigger  SelectValue  SelectIcon
 //   Icon{size sm|md|lg} wraps a canvas-owned Glyph{name} svg (chevron-down, settings, search,
 //   user, mail, lock, calendar, plus, star, archive, trash, reply, bell, share, hand)
@@ -92,7 +95,6 @@ const icon = (name: string, size: "sm" | "md" | "lg" = "md") => node("Icon", { s
 const iconButton = (name: string, label: string, variant = "ghost", size = "md") =>
   node("IconButton", { variant, size, label }, [icon(name, size === "sm" ? "sm" : "md")]);
 
-const avatar = (initials: string, size = "md") => node("Avatar", { label: initials, size }, initials);
 
 /** A tooltip around any trigger element (the trigger renders as that element). */
 const tip = (label: string, trigger: RoleNode) =>
@@ -114,10 +116,53 @@ const chip = (label: string, o: { icon?: string; trailing?: string; selected?: b
 
 const labelled = (children: RoleNode[]) => node("FieldRoot", undefined, [node("FieldItem", undefined, children)]);
 
-const surface = (tone: "canvas" | "floating" | "toolbar" | "pill", children: RoleNode[], o: { dir?: "row" | "column"; gap?: number; align?: string; justify?: string; style?: Style } = {}) =>
+const surface = (tone: "canvas" | "page" | "sheet" | "plain" | "card" | "floating" | "toolbar" | "pill", children: RoleNode[], o: { dir?: "row" | "column"; gap?: number; align?: string; justify?: string; style?: Style } = {}) =>
   node("Surface", { tone, direction: o.dir ?? "row", ...(o.align ? { align: o.align } : {}), ...(o.justify ? { justify: o.justify } : {}), style: { gap: o.gap ?? 4, ...o.style } }, children);
 
 const sectionLabel = (t: string, style?: Style) => text(t, { variant: "subtle", size: "xs", weight: "semibold", style });
+
+// ───────────────────── App shell (from the design system's composition rules) ─────────────────────
+// A fixed 64px header on the page background, then the content canvas: a white
+// sheet, rounded at the top and inset a little from the edges. Content columns
+// are 672px; sections sit far apart, a heading sits close to its content.
+
+/** A Thumbnail tile with its fallback: initials, or an icon. */
+const thumb = (o: { shape?: "circle"; size?: "sm" | "md" | "lg" | "xl"; initials?: string; glyph?: string; label?: string } = {}) =>
+  node("Thumbnail", { ...(o.shape ? { shape: o.shape } : {}), ...(o.size ? { size: o.size } : {}), "aria-label": o.label ?? o.initials ?? "Logo" }, [
+    node("ThumbnailFallback", undefined, o.glyph ? [glyph(o.glyph)] : (o.initials ?? "")),
+  ]);
+
+const appHeader = (o: { name: string; placeholder: string; initials: string; extra?: RoleNode[] }) =>
+  stack(
+    [
+      stack([thumb({ glyph: "building", label: o.name }), button([o.name, icon("chevron-down", "sm")], "ghost")], { dir: "row", gap: 8, align: "center", style: { width: 280 } }),
+      stack([node("Search", { label: o.placeholder, placeholder: o.placeholder, style: { width: 672, maxWidth: "100%" } })], { dir: "row", justify: "center", style: { flex: 1, minWidth: 0 } }),
+      stack([...(o.extra ?? []), thumb({ shape: "circle", initials: o.initials })], { dir: "row", gap: 8, align: "center", justify: "end", style: { width: 280 } }),
+    ],
+    { dir: "row", align: "center", justify: "between", gap: 16, style: { height: 64, padding: [0, 16], boxSizing: "border-box", flexShrink: 0 } },
+  );
+
+const appShell = (header: RoleNode, body: RoleNode[], dir: "row" | "column" = "column") =>
+  surface(
+    "page",
+    [header, surface("sheet", body, { dir, gap: 0, style: { flex: 1, minHeight: 0, margin: [0, 8, 8], overflow: "hidden" } })],
+    { dir: "column", gap: 0, style: { height: "100%", overflow: "hidden" } },
+  );
+
+/** The generic "row with a leading thumbnail and two-line text": title, muted
+ * subtitle, optional actions. Rows butt directly against each other. */
+const listRow = (o: { lead: RoleNode; title: string; subtitle: (RoleNode | string)[]; actions?: RoleNode[] }) =>
+  stack(
+    [
+      o.lead,
+      stack([text(o.title, { size: "lg", weight: "medium" }), stack(o.subtitle.map((x) => (typeof x === "string" ? text(x, { variant: "muted", size: "md" }) : x)), { dir: "row", gap: 6, align: "center" })], {
+        gap: 0,
+        style: { flex: 1, minWidth: 0 },
+      }),
+      ...(o.actions ? [stack(o.actions, { dir: "row", gap: 0, align: "center" })] : []),
+    ],
+    { dir: "row", gap: 16, align: "center", style: { padding: [12, 16], boxSizing: "border-box" } },
+  );
 
 // ───────────────────────────── Inbox ─────────────────────────────
 
@@ -134,15 +179,7 @@ const nav = (label: string, glyphName: string, count?: string, active = false) =
 
 const sidebar = stack(
   [
-    stack(
-      [
-        stack([avatar("MO", "sm"), stack([text("Monika", { size: "sm", weight: "semibold" }), text("monika@scape.app", { variant: "muted", size: "xs" })], { gap: 0 })], { dir: "row", gap: 10, align: "center" }),
-        iconButton("bell", "Notifications", "ghost", "sm"),
-      ],
-      { dir: "row", gap: 8, align: "center", justify: "between" },
-    ),
     button([icon("plus", "sm"), "Compose"], "default", "md", { width: "100%" }),
-    node("Search", { label: "Search mail", placeholder: "Search mail", style: { width: "100%" } }),
     stack([sectionLabel("Mail", { padding: [0, 8] }), nav("Inbox", "mail", "10", true), nav("Starred", "star"), nav("Reminders", "bell", "8"), nav("Replies", "reply", "3"), nav("Archive", "archive"), nav("Trash", "trash")], { gap: 2 }),
     stack(
       [
@@ -160,7 +197,7 @@ type Mail = { from: string; initials: string; time: string; subject: string; sni
 const mailRow = (m: Mail) =>
   stack(
     [
-      avatar(m.initials, "sm"),
+      thumb({ shape: "circle", size: "md", initials: m.initials, label: m.from }),
       stack(
         [
           stack(
@@ -197,7 +234,6 @@ const yesterday: Mail[] = [
   { from: "Tom", initials: "T", time: "9:15 AM", subject: "Speed feedback", snippet: "Absolutely blown away by the speed!!!!! Also loving the reply suggestions, not sure how it managed to catch that we", tags: [["Customers", "green"]], count: "26" },
 ];
 
-const withDividers = (rows: RoleNode[]) => rows.flatMap((r, i) => (i === 0 ? [r] : [separator(), r]));
 const groupLabel = (t: string) => sectionLabel(t, { padding: [12, 16, 6] });
 
 const threadList = stack(
@@ -213,7 +249,7 @@ const threadList = stack(
       { gap: 12, style: { padding: 16 } },
     ),
     separator(),
-    stack([groupLabel("Today"), ...withDividers(today.map(mailRow)), separator(), groupLabel("Yesterday"), ...withDividers(yesterday.map(mailRow))], {
+    stack([groupLabel("Today"), ...today.map(mailRow), groupLabel("Yesterday"), ...yesterday.map(mailRow)], {
       gap: 0,
       style: { overflowY: "auto", flex: 1, minHeight: 0 },
     }),
@@ -235,7 +271,7 @@ const reading = stack(
     separator(),
     stack(
       [
-        stack([heading("Next steps - Scape", 2, 3), stack([avatar("M", "sm"), stack([text("Melvin, Josh, Nate", { size: "sm", weight: "semibold" }), text("to me · 2:31 PM", { variant: "muted", size: "xs" })], { gap: 0 })], { dir: "row", gap: 10, align: "center" })], { gap: 10 }),
+        stack([heading("Next steps - Scape", 2, 3), stack([thumb({ shape: "circle", size: "sm", initials: "M", label: "Melvin" }), stack([text("Melvin, Josh, Nate", { size: "sm", weight: "semibold" }), text("to me · 2:31 PM", { variant: "muted", size: "xs" })], { gap: 0 })], { dir: "row", gap: 10, align: "center" })], { gap: 10 }),
         stack([badge("Customers", "green"), badge("Reply", "red")], { dir: "row", gap: 6 }),
       ],
       { dir: "row", gap: 16, align: "start", justify: "between" },
@@ -269,7 +305,7 @@ const inbox: ShowcaseScreen = {
   id: "showcase-inbox",
   name: "Inbox",
   frame: { width: 1280, height: 800 },
-  root: stack([sidebar, separator("vertical"), threadList, separator("vertical"), reading], { dir: "row", gap: 0, style: { height: "100%", overflow: "hidden" } }),
+  root: appShell(appHeader({ name: "Acme Mail", placeholder: "Search mail", initials: "MO" }), [sidebar, separator("vertical"), threadList, separator("vertical"), reading], "row"),
 };
 
 // ───────────────────────────── Log in ─────────────────────────────
@@ -343,7 +379,7 @@ const shareModal = node("ModalRoot", undefined, [
   ]),
 ]);
 
-const header = stack(
+const editorHeader = stack(
   [
     stack([node("Thumbnail"), projectPicker], { dir: "row", gap: 8, align: "center" }),
     node("TabsRoot", { defaultValue: "design", style: { position: "absolute", left: "50%", transform: "translateX(-50%)" } }, [node("TabsList", undefined, [node("TabsTab", { value: "design" }, "Design"), node("TabsTab", { value: "prototype" }, "Prototype")])]),
@@ -371,121 +407,135 @@ const editor: ShowcaseScreen = {
   id: "showcase-editor",
   name: "Design canvas",
   frame: { width: 1280, height: 800 },
-  root: surface("canvas", [header, toolbar], { dir: "column", gap: 0, style: { position: "relative", height: "100%", overflow: "hidden" } }),
+  root: surface("canvas", [editorHeader, toolbar], { dir: "column", gap: 0, style: { position: "relative", height: "100%", overflow: "hidden" } }),
 };
 
-// ───────────────────────────── Settings ─────────────────────────────
-// An app page with a plan-settings Drawer open over it, laid out the way the
-// design system's COMPOSITION rules describe: the app header (§3), then a
-// Drawer holding Header → Tabs → labelled sections (§6) — sections spaced
-// wider than the fields inside them, each label with its divider below it.
+// ───────────────────────────── Dashboard ─────────────────────────────
+// The app shell with a dashboard in it (greeting, a status row, a list of
+// recent plans, flat knowledge-base cards, filterable templates) and the edge
+// Settings drawer open over it (Header → Tabs → labelled sections).
 
-const radioOption = (value: string, label: string) => labelled([node("Radio", { value }), node("FieldLabel", undefined, label)]);
-const toggleRow = (label: string, hint: string, on: boolean) =>
-  stack([stack([text(label, { size: "sm", weight: "medium" }), text(hint, { variant: "muted", size: "xs" })], { gap: 2 }), node("Switch", { ...(on ? { defaultChecked: true } : {}), "aria-label": label })], {
-    dir: "row",
-    align: "center",
-    justify: "between",
-    gap: 16,
+const sectionHead = (t: string, trailing?: RoleNode) =>
+  trailing ? stack([heading(t, 2, 3), trailing], { dir: "row", align: "center", justify: "between" }) : heading(t, 2, 3);
+
+const planRow = (name: string, initials: string, first = false) =>
+  listRow({
+    lead: thumb({ initials, label: name }),
+    title: name,
+    subtitle: [icon("play", "sm"), "Active"],
+    actions: first ? [button("Open", "ghost"), iconButton("more", "More", "ghost")] : undefined,
   });
 
-const appHeader = stack(
+const templateRow = (name: string, edited: string, withActions = false) =>
+  listRow({
+    lead: thumb({ glyph: "page", label: name }),
+    title: name,
+    subtitle: ["Draft", "·", `Edited ${edited}`],
+    actions: withActions ? [button("Share", "ghost"), iconButton("edit", "Edit", "ghost"), iconButton("more", "More", "ghost")] : undefined,
+  });
+
+const kbCard = (title: string, description: string) =>
+  surface("card", [thumb({ shape: "circle", glyph: "archive", label: title }), text(title, { size: "lg", weight: "medium" }), text(description, { variant: "muted", size: "md" })], {
+    dir: "column",
+    gap: 16,
+    style: { flex: 1, padding: 16, boxSizing: "border-box" },
+  });
+
+const dashboardColumn = stack(
   [
+    heading("Hey, Eugene", 1, 1),
+    listRow({ lead: thumb({ glyph: "building", label: "HubSpot" }), title: "HubSpot synced", subtitle: ["3 connections", "·", "Last sync: 10:46 PM May 21st"] }),
     stack(
       [
-        avatar("AC", "lg"),
-        stack([text("Acme workspace", { size: "lg", weight: "medium" }), text("Plans and billing", { variant: "muted", size: "xs" })], { gap: 0 }),
-        chip("Team plan"),
+        sectionHead("Recent plans"),
+        stack([planRow("Onboarding plan for Passport Ltd", "P", true), planRow("Onboarding plan for Kaspi Bank", "K"), planRow("Onboarding plan for Arrows Inc", "A")], { gap: 0 }),
+        button("View 6 more plans", "ghost", "md", { width: "100%" }),
       ],
-      { dir: "row", gap: 16, align: "center" },
+      { gap: 24 },
     ),
-    stack([button("Invite", "outline"), button("Export", "outline"), separator("vertical", 32), button("New plan", "default")], { dir: "row", gap: 8, align: "center" }),
-  ],
-  { dir: "row", align: "center", justify: "between", style: { height: 64, padding: [0, 16], boxSizing: "border-box", flexShrink: 0 } },
-);
-
-const planRow = (name: string, owner: string, status: [string, string], members: string, first = false) =>
-  stack(
-    [
-      stack([avatar(name.slice(0, 2).toUpperCase(), "md"), stack([text(name, { size: "md", weight: "medium" }), text(owner, { variant: "muted", size: "xs" })], { gap: 0 })], { dir: "row", gap: 12, align: "center", style: { flex: 1, minWidth: 0 } }),
-      badge(status[0], status[1]),
-      text(members, { variant: "muted", size: "sm", style: { width: 96 } }),
-      first ? node("DrawerTrigger", { render: slot(button("Plan settings", "outline", "sm")) }) : button("Plan settings", "outline", "sm"),
-    ],
-    { dir: "row", gap: 16, align: "center", style: { padding: [12, 0] } },
-  );
-
-const plansPage = stack(
-  [
-    stack([stack([heading("Plans", 1, 3), text("Onboarding plans for your customers.", { variant: "muted", size: "sm" })], { gap: 4 }), node("Search", { label: "Search plans", placeholder: "Search plans", style: { width: 280 } })], {
-      dir: "row",
-      align: "center",
-      justify: "between",
-    }),
     stack(
-      withDividers([
-        planRow("Onboarding for OpenPurpose", "OpenPurpose", ["Active", "green"], "6 members", true),
-        planRow("Q4 customer rollout", "Northwind", ["Draft", "gray"], "3 members"),
-        planRow("Enterprise security review", "Contoso", ["In review", "blue"], "9 members"),
-        planRow("Partner enablement", "Fabrikam", ["Active", "green"], "4 members"),
-        planRow("Annual renewal prep", "Adventure Works", ["Paused", "red"], "2 members"),
-      ]),
-      { gap: 0 },
+      [
+        sectionHead("Knowledge base"),
+        stack([kbCard("How-to use templates", "A few best practices for getting the most out of Arrows templates."), kbCard("Invite your customers", "Share a plan with the people who need to follow it."), iconButton("chevron-right", "Next", "outline")], {
+          dir: "row",
+          gap: 16,
+          align: "center",
+        }),
+      ],
+      { gap: 24 },
+    ),
+    stack(
+      [
+        sectionHead("Templates", stack([chip("My templates", { selected: true }), chip("Archive", { icon: "archive" })], { dir: "row", gap: 8 })),
+        stack([templateRow("Onboarding plan for Passport Ltd", "4 min ago"), templateRow("Onboarding plan for Kaspi Bank", "2 days ago", true), templateRow("Onboarding plan for Arrows Inc", "2 days ago")], { gap: 0 }),
+      ],
+      { gap: 24 },
     ),
   ],
-  { gap: 24, style: { flex: 1, minWidth: 0, padding: 24, boxSizing: "border-box" } },
+  { gap: 48, style: { width: 672, flexShrink: 0 } },
 );
 
-// A drawer section: label row, its divider directly below, then the content.
-const drawerSection = (label: string, content: RoleNode[]) =>
-  stack([text(label, { size: "sm", weight: "medium" }), separator(), ...content], { gap: 16 });
+// One section of a drawer: its label, the divider directly under it, then the content.
+const drawerSection = (label: string, content: RoleNode[]) => stack([text(label, { size: "md", weight: "medium" }), separator(), ...content], { gap: 16 });
+
+const optionRow = (value: string, label: string, indent = false) =>
+  node("FieldRoot", { style: { width: "100%" } }, [
+    node("FieldItem", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%", ...(indent ? { paddingLeft: 16 } : {}) } }, [
+      node("FieldLabel", undefined, label),
+      value === "check" ? node("Checkbox") : node("Radio", { value }),
+    ]),
+  ]);
+
+const member = (name: string, ago: string, email: string) =>
+  listRow({
+    lead: thumb({ shape: "circle", initials: name[0], label: name }),
+    title: name,
+    subtitle: [email],
+    actions: [button([ago ? "Admin" : "Admin", icon("chevron-down", "sm")], "ghost"), iconButton("more", "More", "ghost")],
+  });
 
 const drawerPanel = node("DrawerPortal", { container: { $frame: true } }, [
   node("DrawerBackdrop"),
-  node("DrawerPopup", { "aria-labelledby": "plan-settings-title", style: { height: "100%" } }, [
-    stack([node("DrawerTitle", { id: "plan-settings-title", style: { padding: 0 } }, "Plan settings"), node("DrawerClose", { render: slot(iconButton("close", "Close", "ghost", "sm")) })], {
+  node("DrawerPopup", { "aria-labelledby": "settings-title", style: { height: "100%" } }, [
+    surface("plain", [node("DrawerTitle", { id: "settings-title", style: { padding: 0 } }, "Settings"), node("DrawerClose", { render: slot(iconButton("close", "Close", "ghost", "sm")) })], {
       dir: "row",
       justify: "between",
       align: "center",
-      style: { padding: [16, 24, 0] },
+      style: { position: "sticky", top: 0, zIndex: 1, padding: [16, 24] },
     }),
-    node("TabsRoot", { defaultValue: "general", style: { padding: [16, 24, 24] } }, [
-      node("TabsList", undefined, [node("TabsTab", { value: "general" }, "General"), node("TabsTab", { value: "access" }, "Access"), node("TabsTab", { value: "billing" }, "Billing")]),
-      node("TabsPanel", { value: "general" }, [
+    node("TabsRoot", { defaultValue: "members", style: { padding: [0, 24, 24] } }, [
+      node("TabsList", undefined, ["Profile", "Company", "Members", "Attributes", "Billing"].map((t) => node("TabsTab", { value: t.toLowerCase(), style: { flex: 1 } }, t))),
+      node("TabsPanel", { value: "members" }, [
         stack(
           [
-            drawerSection("Plan details", [
-              node("TextField", { label: "Plan name", defaultValue: "Onboarding for OpenPurpose", style: { width: "100%" } }),
-              node("TextField", { label: "Customer", defaultValue: "OpenPurpose", icon: slot(glyph("user")), helperText: "Shown on invoices.", style: { width: "100%" } }),
-              node("RichTextarea", { label: "Description", optional: true, placeholder: "What is this plan for?", style: { width: "100%", boxSizing: "border-box" } }),
+            drawerSection("Invite team members", [
+              stack([node("TextField", { "aria-label": "Email", placeholder: "name@company.com", style: { flex: 1 } }), button("Invite", "default")], { dir: "row", gap: 12, align: "center" }),
             ]),
+            drawerSection("Your team", [member("Farzad Ban", "16 hrs ago", "farzad@openpurpose.com"), member("Eugene Olefir", "2 days ago", "eugene@openpurpose.com")]),
             drawerSection("Who can access plans by default", [
-              node("RadioGroup", { "aria-label": "Default access", defaultValue: "team", style: { gap: 12 } }, [radioOption("everyone", "Everyone in the workspace"), radioOption("team", "Only my team"), radioOption("invited", "Invited people")]),
+              node("RadioGroup", { "aria-label": "Default access", defaultValue: "invited", style: { gap: 16 } }, [
+                optionRow("url", "Anyone with URL"),
+                optionRow("invited", "Only invited participants"),
+                optionRow("check", "Allow external participants to invite others", true),
+                optionRow("check", "Allow anyone with an email from the customer domain", true),
+              ]),
             ]),
-            drawerSection("Notifications", [
-              toggleRow("Email notifications", "Replies and mentions.", true),
-              toggleRow("Weekly digest", "A summary every Monday.", true),
-            ]),
-            drawerSection("Documents", [node("Dropzone", { label: "Attachments", description: "PDF or DOCX, up to 25 MB", style: { width: "100%" } })]),
-            stack([button("Cancel", "secondary"), button("Save changes", "default")], { dir: "row", justify: "end", gap: 12 }),
           ],
-          { gap: 32, style: { paddingTop: 24 } },
+          { gap: 48, style: { paddingTop: 24 } },
         ),
       ]),
-      node("TabsPanel", { value: "access" }, "Who can see and edit this plan."),
-      node("TabsPanel", { value: "billing" }, "Seats, invoices and renewal."),
     ]),
   ]),
 ]);
 
-const settings: ShowcaseScreen = {
-  id: "showcase-settings",
-  name: "Plan settings",
+const dashboard: ShowcaseScreen = {
+  id: "showcase-dashboard",
+  name: "Dashboard",
   frame: { width: 1280, height: 800 },
-  root: stack([appHeader, separator(), node("DrawerRoot", { defaultOpen: true, modal: false, disablePointerDismissal: true }, [plansPage, drawerPanel])], {
-    gap: 0,
-    style: { height: "100%", overflow: "hidden" },
-  }),
+  root: node("DrawerRoot", { defaultOpen: true, modal: false, disablePointerDismissal: true }, [
+    appShell(appHeader({ name: "Wayward Group", placeholder: "Search plan, customers, templates", initials: "E" }), [stack([dashboardColumn], { align: "center", style: { flex: 1, minHeight: 0, overflowY: "auto", padding: [48, 24], boxSizing: "border-box" } })]),
+    drawerPanel,
+  ]),
 };
 
-export const SHOWCASE_SCREENS: ShowcaseScreen[] = [inbox, login, editor, settings];
+export const SHOWCASE_SCREENS: ShowcaseScreen[] = [inbox, login, editor, dashboard];

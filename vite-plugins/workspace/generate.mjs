@@ -9,6 +9,7 @@
 // workspace.json via config.mjs (the render-config carries no locations).
 import { readFileSync, writeFileSync, existsSync, mkdirSync, statSync } from "node:fs";
 import path from "node:path";
+import { createRequire } from "node:module";
 import { readWorkspace, requireDesignSystemPath } from "./config.mjs";
 
 /**
@@ -56,6 +57,40 @@ export function activeDesignSystemRoot(toolRoot) {
 }
 
 /**
+ * Absolute directory of the design system's icon library (render-config
+ * `icons.package`, e.g. "iconoir-react"), resolved from where the design
+ * system itself installed it (`icons.resolveFrom`, relative to its root) — the
+ * canvas has no copy of its own, and must render the very same icons. Null if
+ * the render-config declares none or it can't be found.
+ */
+export function resolveIconPackageDir(dsRoot, icons) {
+  if (!icons?.package) return null;
+  try {
+    const from = path.join(dsRoot, icons.resolveFrom ?? "", "package.json");
+    const req = createRequire(from);
+    // A package's "exports" may hide its package.json — resolve its entry
+    // instead and walk up to the folder whose package.json carries its name.
+    let dir = path.dirname(req.resolve(icons.package));
+    for (let i = 0; i < 8; i++) {
+      const pkgFile = path.join(dir, "package.json");
+      if (existsSync(pkgFile)) {
+        try {
+          if (JSON.parse(readFileSync(pkgFile, "utf-8")).name === icons.package) return dir;
+        } catch {
+          // keep walking
+        }
+      }
+      const parent = path.dirname(dir);
+      if (parent === dir) break;
+      dir = parent;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Config-declared aliases only (e.g. "@/lib/utils") — react/react-dom are
  * NOT included here. They used to be, forced to an absolute path into this
  * app's own node_modules to stop a design system's own install from
@@ -79,6 +114,13 @@ export function computeAliases(toolRoot) {
     for (const [specifier, rel] of Object.entries(renderConfig.aliases)) {
       aliases[specifier] = path.join(config.designSystem.path, rel);
     }
+  }
+  // The design system's icon library lives in the design system's own
+  // node_modules; alias the bare specifier to that real directory so the
+  // generated module can import it.
+  if (config && renderConfig?.icons?.package) {
+    const dir = resolveIconPackageDir(config.designSystem.path, renderConfig.icons);
+    if (dir) aliases[renderConfig.icons.package] = dir;
   }
   return aliases;
 }
@@ -222,6 +264,10 @@ export function regenerate(root) {
         "export const spacingSource = [];",
         "export const showcaseSource = {};",
         "export const examplesSource = {};",
+        "export const metaSource = {};",
+        "export const iconsSource = {};",
+        'export const iconsPackage = "";',
+        "export const iconNameMap = {};",
         "",
       ].join("\n"),
     );
@@ -309,6 +355,27 @@ export function regenerate(root) {
       ? `export const examplesSource = import.meta.glob(${JSON.stringify(relFromGeneratedDir(root, dsRoot, config.examples))});`
       : "export const examplesSource = {};",
   );
+  // Each component's metadata module (`*.meta.ts`: its props and their allowed
+  // values) — lazy, read by the inspector when a node is selected.
+  jsLines.push(
+    config.meta
+      ? `export const metaSource = import.meta.glob(${JSON.stringify(relFromGeneratedDir(root, dsRoot, config.meta))});`
+      : "export const metaSource = {};",
+  );
+  // The design system's own icon library, imported whole (the picker lists its
+  // exports). iconNameMap translates the canvas's neutral icon names (used by
+  // the example screens) into this library's names.
+  const iconDir = resolveIconPackageDir(dsRoot, config.icons);
+  if (config.icons?.package && iconDir) {
+    jsLines.unshift(`import * as ICONS from ${JSON.stringify(config.icons.package)};`);
+    jsLines.push("export const iconsSource = ICONS;");
+    jsLines.push(`export const iconsPackage = ${JSON.stringify(config.icons.package)};`);
+    jsLines.push(`export const iconNameMap = ${JSON.stringify(config.icons.names ?? {})};`);
+  } else {
+    jsLines.push("export const iconsSource = {};");
+    jsLines.push('export const iconsPackage = "";');
+    jsLines.push("export const iconNameMap = {};");
+  }
   jsLines.push("");
   writeFileSync(path.join(generatedDir, "generated.js"), jsLines.join("\n"));
 

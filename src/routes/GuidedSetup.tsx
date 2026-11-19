@@ -21,7 +21,7 @@ function StepBadge({ done, active }: { done: boolean; active: boolean }) {
 
 function StepCard({ children }: { children: ReactNode }) {
   return (
-    <Stack gap="6" className="bg-(--color-surface) rounded-(--radius-panel) shadow-(--shadow-panel) p-5">
+    <Stack gap="6" className="rounded-(--radius-panel) border border-(--color-divider) p-4">
       {children}
     </Stack>
   );
@@ -127,9 +127,11 @@ export function GuidedSetup({ onReady }: { onReady: () => void }) {
   const showWaitStep = showRepoStep && (instructions !== null || status !== null);
 
   return (
-    <div className="h-full w-full canvas-texture">
-      <Scroll className="max-w-xl mx-auto px-6 py-12">
-        <Stack gap="8">
+    <div className="h-full w-full pt-16 pb-2 px-2">
+      <div className="h-full rounded-t-(--radius-panel) bg-(--color-surface) overflow-hidden">
+      <Scroll className="px-6 py-12">
+        {/* A single 672px column; sections sit far apart, a heading close to its content. */}
+        <Stack gap="8" style={{ width: "100%", maxWidth: 672, margin: "0 auto", gap: "var(--sk-space-10, 40px)" }}>
           <Stack gap="2">
             <Heading level={1} size={3}>
               Import a design system
@@ -273,6 +275,7 @@ export function GuidedSetup({ onReady }: { onReady: () => void }) {
           </StepTitle>
         </Stack>
       </Scroll>
+      </div>
     </div>
   );
 }

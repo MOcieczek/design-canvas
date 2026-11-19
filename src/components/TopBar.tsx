@@ -1,9 +1,28 @@
 import { useLocation, useNavigate } from "react-router-dom";
-import { TabsList, TabsRoot, TabsTab } from "../ui";
+import { getComponent } from "../ds/registry";
+import { Icon, TabsList, TabsRoot, TabsTab, Toggle, ToggleGroup } from "../ui";
+import { useSelection } from "../state/selection";
+
+/** One mode of the view / edit switch: an icon-only toggle. */
+function ModeToggle({ value, label, icon, fallback }: { value: string; label: string; icon: string; fallback: string }) {
+  const Glyph = getComponent(`icon:${icon}`);
+  return (
+    <Toggle value={value} aria-label={label}>
+      {Glyph ? (
+        <Icon size="md">
+          <Glyph />
+        </Icon>
+      ) : (
+        fallback
+      )}
+    </Toggle>
+  );
+}
 
 export function TopBar() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const { editMode, setEditMode } = useSelection();
   const value = pathname.startsWith("/design-system") ? "design-system" : "canvas";
 
   // Floats over the page (no bar background, no border): the canvas / design
@@ -11,13 +30,28 @@ export function TopBar() {
   // take pointer events, so panning/dragging right up to the top still works.
   // The tabs are the active design system's own Tabs.
   return (
-    <header className="absolute inset-x-0 top-0 z-20 h-12 flex items-center justify-center pointer-events-none">
+    <header className="absolute inset-x-0 top-0 z-20 h-16 flex items-center justify-center pointer-events-none">
       <TabsRoot value={value} onValueChange={(next: string) => navigate(`/${next}`)} className="pointer-events-auto">
         <TabsList>
           <TabsTab value="design-system">Design System</TabsTab>
           <TabsTab value="canvas">Canvas</TabsTab>
         </TabsList>
       </TabsRoot>
+      {value === "canvas" && (
+        <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-auto">
+          {/* View / edit: exactly one is always on — pressing the active one does nothing. */}
+          <ToggleGroup
+            aria-label="Canvas mode"
+            value={[editMode ? "edit" : "view"]}
+            onValueChange={(next: string[]) => {
+              if (next.length > 0) setEditMode(next[0] === "edit");
+            }}
+          >
+            <ModeToggle value="view" label="View" icon="Eye" fallback="View" />
+            <ModeToggle value="edit" label="Edit" icon="EditPencil" fallback="Edit" />
+          </ToggleGroup>
+        </div>
+      )}
     </header>
   );
 }

@@ -1,5 +1,6 @@
 import { createElement, type ComponentType, type Key, type ReactNode } from "react";
 import { isFrameProp, useFrameElement } from "./frameContext";
+import { pathKey, type NodePath } from "./ops";
 import { getComponent } from "../ds/registry";
 import { Text } from "../ui";
 import { isSlotProp, type SpecNode } from "./types";
@@ -32,8 +33,12 @@ function CanvasStack({ direction = "column", align, justify, wrap, style, childr
  * frame behind it — the design system's own components sit on top. */
 function CanvasSurface({ tone = "floating", direction, align, justify, wrap, style, children, ...rest }: any) {
   const base =
-    tone === "canvas"
+    tone === "canvas" || tone === "page"
       ? { background: "#f4f4f5" }
+      : tone === "plain" || tone === "sheet"
+      ? { background: "#ffffff" }
+      : tone === "card"
+      ? { border: "1px solid rgba(121,121,131,0.16)", borderRadius: 12 }
       : tone === "pill"
         ? {
             background: "#ffffff",
@@ -209,11 +214,17 @@ function FrameBound({ Component, props, children }: { Component: ComponentType<a
   return children === undefined ? createElement(Component, bound) : createElement(Component, bound, children);
 }
 
-export function renderSpecNode(node: SpecNode, key?: Key): ReactNode {
+/** How a spec is rendered. In `edit` mode every element is tagged with its
+ * place in the tree (`data-spec-path`), so a click can be mapped back to it. */
+export type RenderOptions = { specId?: string; edit?: boolean };
+
+export const SPEC_PATH_ATTR = "data-spec-path";
+
+export function renderSpecNode(node: SpecNode, key?: Key, path: NodePath = [], opts: RenderOptions = {}): ReactNode {
   const Component = BUILTINS[node.component] ?? getComponent(node.component);
 
   const children = Array.isArray(node.children)
-    ? node.children.map((child, i) => (typeof child === "string" ? child : renderSpecNode(child, i)))
+    ? node.children.map((child, i) => (typeof child === "string" ? child : renderSpecNode(child, i, [...path, i], opts)))
     : node.children;
 
   if (!Component) {
@@ -223,8 +234,9 @@ export function renderSpecNode(node: SpecNode, key?: Key): ReactNode {
   // Slot props ({ $node }) become real elements.
   const props: Record<string, unknown> = {};
   for (const [name, value] of Object.entries(node.props ?? {})) {
-    props[name] = isSlotProp(value) ? renderSpecNode(value.$node) : value;
+    props[name] = isSlotProp(value) ? renderSpecNode(value.$node, undefined, [...path, name], opts) : value;
   }
+  if (opts.edit) props[SPEC_PATH_ATTR] = `${opts.specId ?? ""}|${pathKey(path)}`;
 
   if (Object.values(props).some(isFrameProp)) {
     return createElement(FrameBound, { key, Component, props, children });
@@ -235,8 +247,8 @@ export function renderSpecNode(node: SpecNode, key?: Key): ReactNode {
   return children === undefined ? createElement(Component, { ...props, key }) : createElement(Component, { ...props, key }, children);
 }
 
-export function renderSpec(spec: { root: SpecNode }): ReactNode {
-  return renderSpecNode(spec.root);
+export function renderSpec(spec: { id?: string; root: SpecNode }, opts: RenderOptions = {}): ReactNode {
+  return renderSpecNode(spec.root, undefined, [], { specId: spec.id, ...opts });
 }
 
 /** Walks a spec tree and collects every component name that isn't in the registry. */

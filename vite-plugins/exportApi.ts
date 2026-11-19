@@ -24,20 +24,41 @@ function slugify(name: string): string {
  * "spec -> component tree -> output" for the canvas and for exports.
  */
 export function exportApiPlugin(toolRoot: string): Plugin {
+  const specsDir = path.join(toolRoot, "specs");
+
+  /** Every spec file, parsed (read straight from disk — never imported, so the
+   * spec files stay out of Vite's module graph and saving one can't reload the page). */
+  async function readSpecs(): Promise<any[]> {
+    const out: any[] = [];
+    for (const file of (await fs.readdir(specsDir).catch(() => [] as string[])).sort()) {
+      if (!file.endsWith(".json")) continue;
+      try {
+        out.push(JSON.parse(await fs.readFile(path.join(specsDir, file), "utf-8")));
+      } catch {
+        // not a spec file we understand
+      }
+    }
+    return out;
+  }
+
   return {
     name: "design-canvas-export-api",
+    // A spec file changing is announced to the canvas by the watcher below; it
+    // must not make Vite reload the page and lose the live editing state.
+    handleHotUpdate({ file }) {
+      if (file.startsWith(specsDir) && file.endsWith(".json")) return [];
+    },
     configureServer(server: ViteDevServer) {
       server.middlewares.use("/api/export/pr", async (req, res) => {
         if (req.method !== "POST") return sendJson(res, 405, { ok: false, error: "POST only" });
         try {
           const { specId } = await readJsonBody(req);
 
-          const { loadSpecs } = await server.ssrLoadModule("/src/spec/loadSpecs.ts");
           const { serializeSpecToJSX, specFileName, specComponentName } = await server.ssrLoadModule(
             "/src/spec/serializeToJSX.ts",
           );
 
-          const spec = loadSpecs().find((s: any) => s.id === specId);
+          const spec = await readSpecs().then((all) => all.find((s: any) => s.id === specId));
           if (!spec) throw new Error(`Unknown spec id "${specId}"`);
 
           // Throws if the spec references anything outside the design system.
@@ -138,13 +159,65 @@ export function exportApiPlugin(toolRoot: string): Plugin {
         }
       });
 
+      // All spec files, parsed — the canvas editor loads its frames from here
+      // (not via an import, so saving a frame doesn't hot-reload the app).
+      server.middlewares.use("/api/specs/list", async (_req, res) => {
+        try {
+          sendJson(res, 200, { ok: true, specs: await readSpecs() });
+        } catch (err: any) {
+          sendJson(res, 400, { ok: false, error: err?.message ?? String(err) });
+        }
+      });
+      // Tell the page when a spec file changes on disk (an edit from outside the canvas).
+      server.watcher.add(specsDir);
+      const notify = (file: string) => {
+        if (file.startsWith(specsDir) && file.endsWith(".json")) server.ws.send({ type: "custom", event: "design-canvas:specs-changed", data: {} });
+      };
+      server.watcher.on("add", notify);
+      server.watcher.on("change", notify);
+      server.watcher.on("unlink", notify);
+
+      // Create or overwrite a spec file (the canvas editor's save, and seeding
+      // the example screens). The file is named after the spec id the first time.
+      server.middlewares.use("/api/specs/save", async (req, res) => {
+        if (req.method !== "POST") return sendJson(res, 405, { ok: false, error: "POST only" });
+        try {
+          const { spec } = await readJsonBody(req);
+          if (!spec || typeof spec.id !== "string" || !spec.id || !spec.root || typeof spec.name !== "string") {
+            throw new Error("A spec needs an id, a name and a root");
+          }
+          await fs.mkdir(specsDir, { recursive: true });
+          let target: string | null = null;
+          for (const file of await fs.readdir(specsDir)) {
+            if (!file.endsWith(".json")) continue;
+            try {
+              const parsed = JSON.parse(await fs.readFile(path.join(specsDir, file), "utf-8"));
+              if (parsed.id === spec.id) {
+                target = path.join(specsDir, file);
+                break;
+              }
+            } catch {
+              // not a spec file
+            }
+          }
+          if (!target) target = path.join(specsDir, `${slugify(spec.id) || "spec"}.json`);
+          // Write to a temp file and rename it into place, so a reader (the
+          // canvas refreshing on the file-changed notice) never sees half a file.
+          const tmp = `${target}.tmp`;
+          await fs.writeFile(tmp, JSON.stringify(spec, null, 2) + "\n", "utf-8");
+          await fs.rename(tmp, target);
+          sendJson(res, 200, { ok: true, file: path.relative(toolRoot, target) });
+        } catch (err: any) {
+          sendJson(res, 400, { ok: false, error: err?.message ?? String(err) });
+        }
+      });
+
       server.middlewares.use("/api/specs/delete", async (req, res) => {
         if (req.method !== "POST") return sendJson(res, 405, { ok: false, error: "POST only" });
         try {
           const { specId } = await readJsonBody(req);
           if (!specId) throw new Error("Missing specId");
 
-          const specsDir = path.join(toolRoot, "specs");
           const files = await fs.readdir(specsDir);
 
           let targetFile: string | null = null;

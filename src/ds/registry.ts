@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import { components as rawComponents, repoLabel, packageName, variantsSource, compositionsSource, tokensSource, spacingSource, showcaseSource, examplesSource } from "./generated";
+import { components as rawComponents, iconsSource, iconsPackage, iconNameMap, metaSource, repoLabel, packageName, variantsSource, compositionsSource, tokensSource, spacingSource, showcaseSource, examplesSource } from "./generated";
 import type { Composition, CompositionNode, ThemeToken, ThemeTokenGroup } from "./generated";
 
 export type { Composition, CompositionNode, ThemeToken, ThemeTokenGroup };
@@ -141,14 +141,52 @@ export function getNavCompanions(name: string): string[] {
   return companionsOf[name] ?? [];
 }
 
+/** The compound family a part belongs to ("SelectTrigger" → "Select"), or undefined. */
+export function getFamilyOf(name: string): string | undefined {
+  return familyOfPart.get(name);
+}
+
 /** The parts of a compound family ("Toast" → ToastRoot, ToastTitle…), or
  * undefined if `name` isn't a family. */
 export function getFamilyParts(name: string): string[] | undefined {
   return families[name];
 }
 
+/** Spec component names for the design system's icons: "icon:NavArrowDown". */
+export const ICON_PREFIX = "icon:";
+
+export function isIconName(name: string): boolean {
+  return name.startsWith(ICON_PREFIX) && isComponentType((iconsSource as Record<string, unknown>)[name.slice(ICON_PREFIX.length)]);
+}
+
 export function getComponent(name: string): ComponentType<any> | undefined {
+  if (name.startsWith(ICON_PREFIX)) {
+    const icon = (iconsSource as Record<string, unknown>)[name.slice(ICON_PREFIX.length)];
+    return isComponentType(icon) ? icon : undefined;
+  }
   return components[name];
+}
+
+/** Every icon in the design system's icon library, as spec component names. */
+export function listIconNames(): string[] {
+  return Object.keys(iconsSource).filter((n) => /^[A-Z]/.test(n) && isComponentType((iconsSource as Record<string, unknown>)[n])).map((n) => ICON_PREFIX + n);
+}
+
+/** The package exported code imports icons from ("" = the design system has none). */
+export function getIconsPackage(): string {
+  return iconsPackage;
+}
+
+/** The design system's icon for one of the canvas's neutral icon names, as a spec component name. */
+export function iconForNeutralName(neutral: string): string | undefined {
+  const mapped = iconNameMap[neutral];
+  const name = mapped ? ICON_PREFIX + mapped : undefined;
+  return name && isIconName(name) ? name : undefined;
+}
+
+/** True for anything a spec may name: a component, an icon. */
+export function isKnownComponent(name: string): boolean {
+  return Boolean(getComponent(name));
 }
 
 /**
@@ -263,4 +301,65 @@ function exampleRank(label: string): number {
   if (/^(sizes|weights|row)/.test(l)) return 1;
   if (/(disabled|loading|error|invalid|indeterminate)/.test(l)) return 3;
   return 2;
+}
+
+// ───────────────────────── Component metadata ─────────────────────────
+
+/** One editable prop of a component, as its design system describes it. */
+export type PropSpec = { name: string } & (
+  | { kind: "enum"; options: string[] }
+  | { kind: "boolean" }
+  | { kind: "text" }
+  | { kind: "slot" } // an element (an icon)
+);
+
+export type ComponentInfo = {
+  name: string;
+  description: string;
+  props: PropSpec[];
+  usage?: { do: string[]; dont: string[] };
+};
+
+const metaFiles = Object.keys(metaSource)
+  .map((path) => ({ base: /([^/]+)\.meta\.[tj]sx?$/.exec(path)?.[1] ?? "", path }))
+  .filter((f) => f.base)
+  .sort((a, b) => b.base.length - a.base.length);
+
+const infoCache = new Map<string, Promise<ComponentInfo | null>>();
+
+/** Reads one `props` entry of a design system's meta: an array lists the
+ * allowed values; "boolean…" / "string…" describe the type; "ReactNode" is an
+ * element slot. Anything else (callbacks, objects) isn't editable here. */
+function toPropSpec(name: string, raw: unknown): PropSpec | null {
+  if (Array.isArray(raw)) return { name, kind: "enum", options: raw.map(String) };
+  if (typeof raw !== "string") return null;
+  const type = raw.trim().toLowerCase();
+  if (type.startsWith("boolean")) return { name, kind: "boolean" };
+  if (type.startsWith("string")) return { name, kind: "text" };
+  if (type === "reactnode" || type.startsWith("reactnode")) return { name, kind: "slot" };
+  return null;
+}
+
+/**
+ * What the design system says about a component (its editable props and usage
+ * notes), read from its `*.meta.ts`. A part of a compound family (SelectTrigger)
+ * finds its family's file by prefix, like examples do. Null when none exists.
+ */
+export function loadComponentInfo(name: string): Promise<ComponentInfo | null> {
+  const key = name;
+  const cached = infoCache.get(key);
+  if (cached) return cached;
+  const file = metaFiles.find((f) => name === f.base || name.startsWith(f.base));
+  const pending: Promise<ComponentInfo | null> = file
+    ? metaSource[file.path]().then((mod) => {
+        const meta = (mod.meta ?? mod.default) as { name?: string; description?: string; props?: Record<string, unknown>; usage?: ComponentInfo["usage"] } | undefined;
+        if (!meta) return null;
+        const props = Object.entries(meta.props ?? {})
+          .map(([propName, raw]) => toPropSpec(propName, raw))
+          .filter((p): p is PropSpec => p !== null);
+        return { name: meta.name ?? name, description: meta.description ?? "", props, usage: meta.usage };
+      })
+    : Promise.resolve(null);
+  infoCache.set(key, pending);
+  return pending;
 }

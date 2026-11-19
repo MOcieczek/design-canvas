@@ -9,6 +9,14 @@
 */
 @import "./ds/sources.css";
 
+/*
+  Frames live as JSON in ./specs and are rewritten on every edit. Tailwind scans
+  project files for class names and reloads the whole page when a scanned file
+  changes — which would throw away the editor's live state on every save. Nothing
+  in a spec is a Tailwind class, so keep them out of the scan.
+*/
+@source not "../specs";
+
 /* Tokens for THIS TOOL's own shell UI. */
 @theme {
   /*
@@ -89,3 +97,17 @@ body {
   preflight. If a future import is headless again, that visibility problem
   will resurface and need a config-driven (not blanket) fix.
 */
+
+/*
+  Edit mode: the pointer over a frame's contents is a magnifier — you're
+  inspecting, not using. A cursor image can't read CSS variables, so its colors
+  are fixed (dark glass on a white halo, readable on any background); the
+  hotspot is the centre of the lens. zoom-in is the fallback.
+*/
+.inspect-cursor,
+.inspect-cursor * {
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke-linecap='round'%3E%3Ccircle cx='10' cy='10' r='6.5' stroke='white' stroke-width='4'/%3E%3Cpath d='m15 15 5.5 5.5' stroke='white' stroke-width='4'/%3E%3Ccircle cx='10' cy='10' r='6.5' stroke='%2318181b' stroke-width='2'/%3E%3Cpath d='m15 15 5.5 5.5' stroke='%2318181b' stroke-width='2'/%3E%3C/svg%3E")
+      10 10,
+    zoom-in !important;
+}

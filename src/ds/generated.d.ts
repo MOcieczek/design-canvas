@@ -40,3 +40,13 @@ export const showcaseSource: Record<
 
 /** The design system's example modules, keyed by path, each a lazy loader. */
 export const examplesSource: Record<string, () => Promise<Record<string, unknown>>>;
+
+/** Each component's metadata module (`*.meta.ts`), keyed by path, lazy. */
+export const metaSource: Record<string, () => Promise<Record<string, unknown>>>;
+
+/** The design system's icon library as a module namespace (name → component). */
+export const iconsSource: Record<string, unknown>;
+/** The package an exported spec imports icons from ("" = the design system has none). */
+export const iconsPackage: string;
+/** Neutral icon name (used by the example screens) → this library's export name. */
+export const iconNameMap: Record<string, string>;

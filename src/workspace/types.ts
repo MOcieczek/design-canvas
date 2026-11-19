@@ -92,6 +92,21 @@ export type RenderConfig = {
    */
   examples?: string;
   /**
+   * Glob (relative to the design system root) of its component metadata
+   * modules, e.g. "packages/ui/src/components/**\/*.meta.ts". Each exports a
+   * `meta` object with the component's `name` and `props` (an array of allowed
+   * values for an enumerated prop, or a short "boolean…"/"string…" description).
+   * The inspector builds its option lists from these.
+   */
+  meta?: string;
+  /**
+   * The design system's icon library: the npm `package` (e.g. "iconoir-react"),
+   * `resolveFrom` (a folder under the design system root whose node_modules
+   * holds it), and optionally `names` mapping the canvas's neutral icon names
+   * (chevron-down, settings, …) to that library's export names.
+   */
+  icons?: { package: string; resolveFrom?: string; names?: Record<string, string> };
+  /**
    * For compound component families (e.g. Base UI's Accordion.Root/Item/
    * Header/Trigger/Panel) where a single part throws or renders nothing when
    * shown standalone — it needs its ancestor parts. A composition is a demo

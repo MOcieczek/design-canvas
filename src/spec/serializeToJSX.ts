@@ -1,4 +1,4 @@
-import { getPackageName, listComponentNames } from "../ds/registry";
+import { getIconsPackage, getPackageName, ICON_PREFIX, isKnownComponent } from "../ds/registry";
 import { collectUnknownComponents } from "./renderSpec";
 import { isFrameProp } from "./frameContext";
 import { isSlotProp, type Spec, type SpecNode } from "./types";
@@ -28,18 +28,19 @@ function serializeProps(props: Record<string, unknown> | undefined): string {
 
 function serializeNode(node: SpecNode, indent: number): string {
   const pad = "  ".repeat(indent);
-  const openTag = `<${node.component}${serializeProps(node.props)}`;
+  const tag = node.component.startsWith(ICON_PREFIX) ? node.component.slice(ICON_PREFIX.length) : node.component;
+  const openTag = `<${tag}${serializeProps(node.props)}`;
 
   if (node.children == null || (Array.isArray(node.children) && node.children.length === 0)) {
     return `${pad}${openTag} />`;
   }
 
   if (typeof node.children === "string") {
-    return `${pad}${openTag}>${node.children}</${node.component}>`;
+    return `${pad}${openTag}>${node.children}</${tag}>`;
   }
 
   const childLines = node.children.map((child) => (typeof child === "string" ? `${"  ".repeat(indent + 1)}${child}` : serializeNode(child, indent + 1))).join("\n");
-  return `${pad}${openTag}>\n${childLines}\n${pad}</${node.component}>`;
+  return `${pad}${openTag}>\n${childLines}\n${pad}</${tag}>`;
 }
 
 function collectComponentNames(node: SpecNode, found: Set<string> = new Set()): Set<string> {
@@ -60,15 +61,16 @@ function collectComponentNames(node: SpecNode, found: Set<string> = new Set()): 
  * design system," matching the render-time guard in renderSpec.
  */
 export function serializeSpecToJSX(spec: Spec): string {
-  const knownNames = new Set(listComponentNames());
-  const unknown = collectUnknownComponents(spec.root, (n) => knownNames.has(n));
+  const unknown = collectUnknownComponents(spec.root, (n) => isKnownComponent(n));
   if (unknown.size > 0) {
     throw new Error(
       `Cannot export "${spec.name}": references components not in the design system: ${Array.from(unknown).join(", ")}`,
     );
   }
 
-  const usedNames = Array.from(collectComponentNames(spec.root)).sort();
+  const allUsed = Array.from(collectComponentNames(spec.root)).sort();
+  const usedNames = allUsed.filter((n) => !n.startsWith(ICON_PREFIX));
+  const usedIcons = allUsed.filter((n) => n.startsWith(ICON_PREFIX)).map((n) => n.slice(ICON_PREFIX.length));
   // The app imports the design system by its package name (workspace.json
   // designSystem.package), resolved through the app's own link to the same
   // folder the canvas reads — never by a filesystem path.
@@ -79,6 +81,7 @@ export function serializeSpecToJSX(spec: Spec): string {
 
   return [
     `import { ${usedNames.join(", ")} } from "${importSource}";`,
+    ...(usedIcons.length > 0 ? [`import { ${usedIcons.join(", ")} } from "${getIconsPackage()}";`] : []),
     "",
     `export default function ${componentName}() {`,
     `  return (`,

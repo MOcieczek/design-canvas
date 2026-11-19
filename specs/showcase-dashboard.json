@@ -1,0 +1,1826 @@
+{
+  "id": "showcase-dashboard",
+  "name": "Dashboard",
+  "frame": {
+    "width": 1280,
+    "height": 800
+  },
+  "root": {
+    "component": "DrawerRoot",
+    "props": {
+      "defaultOpen": true,
+      "modal": false,
+      "disablePointerDismissal": true
+    },
+    "children": [
+      {
+        "component": "Stack",
+        "props": {
+          "style": {
+            "background": "var(--sk-color-bg-subtle)",
+            "gap": "0",
+            "height": "100%",
+            "overflow": "hidden"
+          },
+          "direction": "column"
+        },
+        "children": [
+          {
+            "component": "Stack",
+            "props": {
+              "direction": "row",
+              "align": "center",
+              "justify": "between",
+              "style": {
+                "gap": "var(--sk-space-6)",
+                "height": 64,
+                "padding": "0 var(--sk-space-6)",
+                "boxSizing": "border-box",
+                "flexShrink": 0
+              }
+            },
+            "children": [
+              {
+                "component": "Stack",
+                "props": {
+                  "direction": "row",
+                  "align": "center",
+                  "style": {
+                    "gap": "var(--sk-space-4)",
+                    "width": 280
+                  }
+                },
+                "children": [
+                  {
+                    "component": "ThumbnailRoot",
+                    "props": {
+                      "aria-label": "Wayward Group"
+                    },
+                    "children": [
+                      {
+                        "component": "ThumbnailFallback",
+                        "children": [
+                          {
+                            "component": "icon:Building"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "component": "Button",
+                    "props": {
+                      "variant": "ghost",
+                      "size": "md"
+                    },
+                    "children": [
+                      "Wayward Group",
+                      {
+                        "component": "Icon",
+                        "props": {
+                          "size": "sm"
+                        },
+                        "children": [
+                          {
+                            "component": "icon:NavArrowDown"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "component": "Stack",
+                "props": {
+                  "direction": "row",
+                  "justify": "center",
+                  "style": {
+                    "gap": "var(--sk-space-4)",
+                    "flex": 1,
+                    "minWidth": 0
+                  }
+                },
+                "children": [
+                  {
+                    "component": "Search",
+                    "props": {
+                      "label": "Search plan, customers, templates",
+                      "placeholder": "Search plan, customers, templates",
+                      "style": {
+                        "width": 672,
+                        "maxWidth": "100%"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "component": "Stack",
+                "props": {
+                  "direction": "row",
+                  "align": "center",
+                  "justify": "end",
+                  "style": {
+                    "gap": "var(--sk-space-4)",
+                    "width": 280
+                  }
+                },
+                "children": [
+                  {
+                    "component": "ThumbnailRoot",
+                    "props": {
+                      "shape": "circle",
+                      "aria-label": "E"
+                    },
+                    "children": [
+                      {
+                        "component": "ThumbnailFallback",
+                        "children": "E"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "component": "Stack",
+            "props": {
+              "style": {
+                "background": "var(--sk-color-surface)",
+                "borderTopLeftRadius": "var(--sk-radius-xxl)",
+                "borderTopRightRadius": "var(--sk-radius-xxl)",
+                "gap": "0",
+                "flex": 1,
+                "minHeight": 0,
+                "margin": "0 var(--sk-space-4) var(--sk-space-4)",
+                "overflow": "hidden"
+              },
+              "direction": "column"
+            },
+            "children": [
+              {
+                "component": "Stack",
+                "props": {
+                  "direction": "column",
+                  "align": "center",
+                  "style": {
+                    "gap": "var(--sk-space-4)",
+                    "flex": 1,
+                    "minHeight": 0,
+                    "overflowY": "auto",
+                    "padding": "var(--sk-space-10) var(--sk-space-8)",
+                    "boxSizing": "border-box"
+                  }
+                },
+                "children": [
+                  {
+                    "component": "Stack",
+                    "props": {
+                      "direction": "column",
+                      "style": {
+                        "gap": "var(--sk-space-10)",
+                        "width": 672,
+                        "flexShrink": 0
+                      }
+                    },
+                    "children": [
+                      {
+                        "component": "Heading",
+                        "props": {
+                          "level": 1,
+                          "size": 1
+                        },
+                        "children": "Hey, Eugene"
+                      },
+                      {
+                        "component": "Stack",
+                        "props": {
+                          "direction": "row",
+                          "align": "center",
+                          "style": {
+                            "gap": "var(--sk-space-6)",
+                            "padding": "var(--sk-space-5) var(--sk-space-6)",
+                            "boxSizing": "border-box"
+                          }
+                        },
+                        "children": [
+                          {
+                            "component": "ThumbnailRoot",
+                            "props": {
+                              "aria-label": "HubSpot"
+                            },
+                            "children": [
+                              {
+                                "component": "ThumbnailFallback",
+                                "children": [
+                                  {
+                                    "component": "icon:Building"
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Stack",
+                            "props": {
+                              "direction": "column",
+                              "style": {
+                                "gap": "0",
+                                "flex": 1,
+                                "minWidth": 0
+                              }
+                            },
+                            "children": [
+                              {
+                                "component": "Text",
+                                "props": {
+                                  "size": "lg",
+                                  "weight": "medium"
+                                },
+                                "children": "HubSpot synced"
+                              },
+                              {
+                                "component": "Stack",
+                                "props": {
+                                  "direction": "row",
+                                  "align": "center",
+                                  "style": {
+                                    "gap": "var(--sk-space-3)"
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "component": "Text",
+                                    "props": {
+                                      "variant": "muted",
+                                      "size": "md"
+                                    },
+                                    "children": "3 connections"
+                                  },
+                                  {
+                                    "component": "Text",
+                                    "props": {
+                                      "variant": "muted",
+                                      "size": "md"
+                                    },
+                                    "children": "·"
+                                  },
+                                  {
+                                    "component": "Text",
+                                    "props": {
+                                      "variant": "muted",
+                                      "size": "md"
+                                    },
+                                    "children": "Last sync: 10:46 PM May 21st"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "component": "Stack",
+                        "props": {
+                          "direction": "column",
+                          "style": {
+                            "gap": "var(--sk-space-8)"
+                          }
+                        },
+                        "children": [
+                          {
+                            "component": "Heading",
+                            "props": {
+                              "level": 2,
+                              "size": 3
+                            },
+                            "children": "Recent plans"
+                          },
+                          {
+                            "component": "Stack",
+                            "props": {
+                              "direction": "column",
+                              "style": {
+                                "gap": "0"
+                              }
+                            },
+                            "children": [
+                              {
+                                "component": "Stack",
+                                "props": {
+                                  "direction": "row",
+                                  "align": "center",
+                                  "style": {
+                                    "gap": "var(--sk-space-6)",
+                                    "padding": "var(--sk-space-5) var(--sk-space-6)",
+                                    "boxSizing": "border-box"
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "component": "ThumbnailRoot",
+                                    "props": {
+                                      "aria-label": "Onboarding plan for Passport Ltd"
+                                    },
+                                    "children": [
+                                      {
+                                        "component": "ThumbnailFallback",
+                                        "children": "P"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "component": "Stack",
+                                    "props": {
+                                      "direction": "column",
+                                      "style": {
+                                        "gap": "0",
+                                        "flex": 1,
+                                        "minWidth": 0
+                                      }
+                                    },
+                                    "children": [
+                                      {
+                                        "component": "Text",
+                                        "props": {
+                                          "size": "lg",
+                                          "weight": "medium"
+                                        },
+                                        "children": "Onboarding plan for Passport Ltd"
+                                      },
+                                      {
+                                        "component": "Stack",
+                                        "props": {
+                                          "direction": "row",
+                                          "align": "center",
+                                          "style": {
+                                            "gap": "var(--sk-space-3)"
+                                          }
+                                        },
+                                        "children": [
+                                          {
+                                            "component": "Icon",
+                                            "props": {
+                                              "size": "sm"
+                                            },
+                                            "children": [
+                                              {
+                                                "component": "icon:PlaySolid"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "component": "Text",
+                                            "props": {
+                                              "variant": "muted",
+                                              "size": "md"
+                                            },
+                                            "children": "Active"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "component": "Stack",
+                                    "props": {
+                                      "direction": "row",
+                                      "align": "center",
+                                      "style": {
+                                        "gap": "0"
+                                      }
+                                    },
+                                    "children": [
+                                      {
+                                        "component": "Button",
+                                        "props": {
+                                          "variant": "ghost",
+                                          "size": "md"
+                                        },
+                                        "children": "Open"
+                                      },
+                                      {
+                                        "component": "Button",
+                                        "props": {
+                                          "variant": "ghost",
+                                          "size": "md",
+                                          "label": "More",
+                                          "icon": true
+                                        },
+                                        "children": [
+                                          {
+                                            "component": "Icon",
+                                            "props": {
+                                              "size": "md"
+                                            },
+                                            "children": [
+                                              {
+                                                "component": "icon:MoreVert"
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "component": "Stack",
+                                "props": {
+                                  "direction": "row",
+                                  "align": "center",
+                                  "style": {
+                                    "gap": "var(--sk-space-6)",
+                                    "padding": "var(--sk-space-5) var(--sk-space-6)",
+                                    "boxSizing": "border-box"
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "component": "ThumbnailRoot",
+                                    "props": {
+                                      "aria-label": "Onboarding plan for Kaspi Bank"
+                                    },
+                                    "children": [
+                                      {
+                                        "component": "ThumbnailFallback",
+                                        "children": "K"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "component": "Stack",
+                                    "props": {
+                                      "direction": "column",
+                                      "style": {
+                                        "gap": "0",
+                                        "flex": 1,
+                                        "minWidth": 0
+                                      }
+                                    },
+                                    "children": [
+                                      {
+                                        "component": "Text",
+                                        "props": {
+                                          "size": "lg",
+                                          "weight": "medium"
+                                        },
+                                        "children": "Onboarding plan for Kaspi Bank"
+                                      },
+                                      {
+                                        "component": "Stack",
+                                        "props": {
+                                          "direction": "row",
+                                          "align": "center",
+                                          "style": {
+                                            "gap": "var(--sk-space-3)"
+                                          }
+                                        },
+                                        "children": [
+                                          {
+                                            "component": "Icon",
+                                            "props": {
+                                              "size": "sm"
+                                            },
+                                            "children": [
+                                              {
+                                                "component": "icon:PlaySolid"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "component": "Text",
+                                            "props": {
+                                              "variant": "muted",
+                                              "size": "md"
+                                            },
+                                            "children": "Active"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "component": "Stack",
+                                "props": {
+                                  "direction": "row",
+                                  "align": "center",
+                                  "style": {
+                                    "gap": "var(--sk-space-6)",
+                                    "padding": "var(--sk-space-5) var(--sk-space-6)",
+                                    "boxSizing": "border-box"
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "component": "ThumbnailRoot",
+                                    "props": {
+                                      "aria-label": "Onboarding plan for Arrows Inc"
+                                    },
+                                    "children": [
+                                      {
+                                        "component": "ThumbnailFallback",
+                                        "children": "A"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "component": "Stack",
+                                    "props": {
+                                      "direction": "column",
+                                      "style": {
+                                        "gap": "0",
+                                        "flex": 1,
+                                        "minWidth": 0
+                                      }
+                                    },
+                                    "children": [
+                                      {
+                                        "component": "Text",
+                                        "props": {
+                                          "size": "lg",
+                                          "weight": "medium"
+                                        },
+                                        "children": "Onboarding plan for Arrows Inc"
+                                      },
+                                      {
+                                        "component": "Stack",
+                                        "props": {
+                                          "direction": "row",
+                                          "align": "center",
+                                          "style": {
+                                            "gap": "var(--sk-space-3)"
+                                          }
+                                        },
+                                        "children": [
+                                          {
+                                            "component": "Icon",
+                                            "props": {
+                                              "size": "sm"
+                                            },
+                                            "children": [
+                                              {
+                                                "component": "icon:PlaySolid"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "component": "Text",
+                                            "props": {
+                                              "variant": "muted",
+                                              "size": "md"
+                                            },
+                                            "children": "Active"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Button",
+                            "props": {
+                              "variant": "ghost",
+                              "size": "md",
+                              "style": {
+                                "width": "100%"
+                              }
+                            },
+                            "children": "View 6 more plans"
+                          }
+                        ]
+                      },
+                      {
+                        "component": "Stack",
+                        "props": {
+                          "direction": "column",
+                          "style": {
+                            "gap": "var(--sk-space-8)"
+                          }
+                        },
+                        "children": [
+                          {
+                            "component": "Heading",
+                            "props": {
+                              "level": 2,
+                              "size": 3
+                            },
+                            "children": "Knowledge base"
+                          },
+                          {
+                            "component": "Stack",
+                            "props": {
+                              "direction": "row",
+                              "align": "center",
+                              "style": {
+                                "gap": "var(--sk-space-6)"
+                              }
+                            },
+                            "children": [
+                              {
+                                "component": "Stack",
+                                "props": {
+                                  "style": {
+                                    "border": "1px solid var(--sk-color-border-subtle)",
+                                    "borderRadius": "var(--sk-radius-xxl)",
+                                    "gap": "var(--sk-space-6)",
+                                    "flex": 1,
+                                    "padding": "var(--sk-space-6)",
+                                    "boxSizing": "border-box"
+                                  },
+                                  "direction": "column"
+                                },
+                                "children": [
+                                  {
+                                    "component": "ThumbnailRoot",
+                                    "props": {
+                                      "shape": "circle",
+                                      "aria-label": "How-to use templates"
+                                    },
+                                    "children": [
+                                      {
+                                        "component": "ThumbnailFallback",
+                                        "children": [
+                                          {
+                                            "component": "icon:Archive"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "component": "Text",
+                                    "props": {
+                                      "size": "lg",
+                                      "weight": "medium"
+                                    },
+                                    "children": "How-to use templates"
+                                  },
+                                  {
+                                    "component": "Text",
+                                    "props": {
+                                      "variant": "muted",
+                                      "size": "md"
+                                    },
+                                    "children": "A few best practices for getting the most out of Arrows templates."
+                                  }
+                                ]
+                              },
+                              {
+                                "component": "Stack",
+                                "props": {
+                                  "style": {
+                                    "border": "1px solid var(--sk-color-border-subtle)",
+                                    "borderRadius": "var(--sk-radius-xxl)",
+                                    "gap": "var(--sk-space-6)",
+                                    "flex": 1,
+                                    "padding": "var(--sk-space-6)",
+                                    "boxSizing": "border-box"
+                                  },
+                                  "direction": "column"
+                                },
+                                "children": [
+                                  {
+                                    "component": "ThumbnailRoot",
+                                    "props": {
+                                      "shape": "circle",
+                                      "aria-label": "Invite your customers"
+                                    },
+                                    "children": [
+                                      {
+                                        "component": "ThumbnailFallback",
+                                        "children": [
+                                          {
+                                            "component": "icon:Archive"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "component": "Text",
+                                    "props": {
+                                      "size": "lg",
+                                      "weight": "medium"
+                                    },
+                                    "children": "Invite your customers"
+                                  },
+                                  {
+                                    "component": "Text",
+                                    "props": {
+                                      "variant": "muted",
+                                      "size": "md"
+                                    },
+                                    "children": "Share a plan with the people who need to follow it."
+                                  }
+                                ]
+                              },
+                              {
+                                "component": "Button",
+                                "props": {
+                                  "variant": "outline",
+                                  "size": "md",
+                                  "label": "Next",
+                                  "icon": true
+                                },
+                                "children": [
+                                  {
+                                    "component": "Icon",
+                                    "props": {
+                                      "size": "md"
+                                    },
+                                    "children": [
+                                      {
+                                        "component": "icon:NavArrowRight"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "component": "Stack",
+                        "props": {
+                          "direction": "column",
+                          "style": {
+                            "gap": "var(--sk-space-8)"
+                          }
+                        },
+                        "children": [
+                          {
+                            "component": "Stack",
+                            "props": {
+                              "direction": "row",
+                              "align": "center",
+                              "justify": "between",
+                              "style": {
+                                "gap": "var(--sk-space-4)"
+                              }
+                            },
+                            "children": [
+                              {
+                                "component": "Heading",
+                                "props": {
+                                  "level": 2,
+                                  "size": 3
+                                },
+                                "children": "Templates"
+                              },
+                              {
+                                "component": "Stack",
+                                "props": {
+                                  "direction": "row",
+                                  "style": {
+                                    "gap": "var(--sk-space-4)"
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "component": "Chip",
+                                    "props": {
+                                      "selected": true
+                                    },
+                                    "children": "My templates"
+                                  },
+                                  {
+                                    "component": "Chip",
+                                    "props": {
+                                      "leadingIcon": {
+                                        "$node": {
+                                          "component": "icon:Archive"
+                                        }
+                                      }
+                                    },
+                                    "children": "Archive"
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Stack",
+                            "props": {
+                              "direction": "column",
+                              "style": {
+                                "gap": "0"
+                              }
+                            },
+                            "children": [
+                              {
+                                "component": "Stack",
+                                "props": {
+                                  "direction": "row",
+                                  "align": "center",
+                                  "style": {
+                                    "gap": "var(--sk-space-6)",
+                                    "padding": "var(--sk-space-5) var(--sk-space-6)",
+                                    "boxSizing": "border-box"
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "component": "ThumbnailRoot",
+                                    "props": {
+                                      "aria-label": "Onboarding plan for Passport Ltd"
+                                    },
+                                    "children": [
+                                      {
+                                        "component": "ThumbnailFallback",
+                                        "children": [
+                                          {
+                                            "component": "icon:Page"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "component": "Stack",
+                                    "props": {
+                                      "direction": "column",
+                                      "style": {
+                                        "gap": "0",
+                                        "flex": 1,
+                                        "minWidth": 0
+                                      }
+                                    },
+                                    "children": [
+                                      {
+                                        "component": "Text",
+                                        "props": {
+                                          "size": "lg",
+                                          "weight": "medium"
+                                        },
+                                        "children": "Onboarding plan for Passport Ltd"
+                                      },
+                                      {
+                                        "component": "Stack",
+                                        "props": {
+                                          "direction": "row",
+                                          "align": "center",
+                                          "style": {
+                                            "gap": "var(--sk-space-3)"
+                                          }
+                                        },
+                                        "children": [
+                                          {
+                                            "component": "Text",
+                                            "props": {
+                                              "variant": "muted",
+                                              "size": "md"
+                                            },
+                                            "children": "Draft"
+                                          },
+                                          {
+                                            "component": "Text",
+                                            "props": {
+                                              "variant": "muted",
+                                              "size": "md"
+                                            },
+                                            "children": "·"
+                                          },
+                                          {
+                                            "component": "Text",
+                                            "props": {
+                                              "variant": "muted",
+                                              "size": "md"
+                                            },
+                                            "children": "Edited 4 min ago"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "component": "Stack",
+                                "props": {
+                                  "direction": "row",
+                                  "align": "center",
+                                  "style": {
+                                    "gap": "var(--sk-space-6)",
+                                    "padding": "var(--sk-space-5) var(--sk-space-6)",
+                                    "boxSizing": "border-box"
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "component": "ThumbnailRoot",
+                                    "props": {
+                                      "aria-label": "Onboarding plan for Kaspi Bank"
+                                    },
+                                    "children": [
+                                      {
+                                        "component": "ThumbnailFallback",
+                                        "children": [
+                                          {
+                                            "component": "icon:Page"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "component": "Stack",
+                                    "props": {
+                                      "direction": "column",
+                                      "style": {
+                                        "gap": "0",
+                                        "flex": 1,
+                                        "minWidth": 0
+                                      }
+                                    },
+                                    "children": [
+                                      {
+                                        "component": "Text",
+                                        "props": {
+                                          "size": "lg",
+                                          "weight": "medium"
+                                        },
+                                        "children": "Onboarding plan for Kaspi Bank"
+                                      },
+                                      {
+                                        "component": "Stack",
+                                        "props": {
+                                          "direction": "row",
+                                          "align": "center",
+                                          "style": {
+                                            "gap": "var(--sk-space-3)"
+                                          }
+                                        },
+                                        "children": [
+                                          {
+                                            "component": "Text",
+                                            "props": {
+                                              "variant": "muted",
+                                              "size": "md"
+                                            },
+                                            "children": "Draft"
+                                          },
+                                          {
+                                            "component": "Text",
+                                            "props": {
+                                              "variant": "muted",
+                                              "size": "md"
+                                            },
+                                            "children": "·"
+                                          },
+                                          {
+                                            "component": "Text",
+                                            "props": {
+                                              "variant": "muted",
+                                              "size": "md"
+                                            },
+                                            "children": "Edited 2 days ago"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "component": "Stack",
+                                    "props": {
+                                      "direction": "row",
+                                      "align": "center",
+                                      "style": {
+                                        "gap": "0"
+                                      }
+                                    },
+                                    "children": [
+                                      {
+                                        "component": "Button",
+                                        "props": {
+                                          "variant": "ghost",
+                                          "size": "md"
+                                        },
+                                        "children": "Share"
+                                      },
+                                      {
+                                        "component": "Button",
+                                        "props": {
+                                          "variant": "ghost",
+                                          "size": "md",
+                                          "label": "Edit",
+                                          "icon": true
+                                        },
+                                        "children": [
+                                          {
+                                            "component": "Icon",
+                                            "props": {
+                                              "size": "md"
+                                            },
+                                            "children": [
+                                              {
+                                                "component": "icon:EditPencil"
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "component": "Button",
+                                        "props": {
+                                          "variant": "ghost",
+                                          "size": "md",
+                                          "label": "More",
+                                          "icon": true
+                                        },
+                                        "children": [
+                                          {
+                                            "component": "Icon",
+                                            "props": {
+                                              "size": "md"
+                                            },
+                                            "children": [
+                                              {
+                                                "component": "icon:MoreVert"
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "component": "Stack",
+                                "props": {
+                                  "direction": "row",
+                                  "align": "center",
+                                  "style": {
+                                    "gap": "var(--sk-space-6)",
+                                    "padding": "var(--sk-space-5) var(--sk-space-6)",
+                                    "boxSizing": "border-box"
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "component": "ThumbnailRoot",
+                                    "props": {
+                                      "aria-label": "Onboarding plan for Arrows Inc"
+                                    },
+                                    "children": [
+                                      {
+                                        "component": "ThumbnailFallback",
+                                        "children": [
+                                          {
+                                            "component": "icon:Page"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "component": "Stack",
+                                    "props": {
+                                      "direction": "column",
+                                      "style": {
+                                        "gap": "0",
+                                        "flex": 1,
+                                        "minWidth": 0
+                                      }
+                                    },
+                                    "children": [
+                                      {
+                                        "component": "Text",
+                                        "props": {
+                                          "size": "lg",
+                                          "weight": "medium"
+                                        },
+                                        "children": "Onboarding plan for Arrows Inc"
+                                      },
+                                      {
+                                        "component": "Stack",
+                                        "props": {
+                                          "direction": "row",
+                                          "align": "center",
+                                          "style": {
+                                            "gap": "var(--sk-space-3)"
+                                          }
+                                        },
+                                        "children": [
+                                          {
+                                            "component": "Text",
+                                            "props": {
+                                              "variant": "muted",
+                                              "size": "md"
+                                            },
+                                            "children": "Draft"
+                                          },
+                                          {
+                                            "component": "Text",
+                                            "props": {
+                                              "variant": "muted",
+                                              "size": "md"
+                                            },
+                                            "children": "·"
+                                          },
+                                          {
+                                            "component": "Text",
+                                            "props": {
+                                              "variant": "muted",
+                                              "size": "md"
+                                            },
+                                            "children": "Edited 2 days ago"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "component": "DrawerPortal",
+        "props": {
+          "container": {
+            "$frame": true
+          }
+        },
+        "children": [
+          {
+            "component": "DrawerBackdrop"
+          },
+          {
+            "component": "DrawerPopup",
+            "props": {
+              "aria-labelledby": "settings-title",
+              "style": {
+                "height": "100%"
+              }
+            },
+            "children": [
+              {
+                "component": "Stack",
+                "props": {
+                  "style": {
+                    "background": "var(--sk-color-surface)",
+                    "gap": "var(--sk-space-2)",
+                    "position": "sticky",
+                    "top": "0",
+                    "zIndex": 1,
+                    "padding": "var(--sk-space-6) var(--sk-space-8)"
+                  },
+                  "direction": "row",
+                  "align": "center",
+                  "justify": "between"
+                },
+                "children": [
+                  {
+                    "component": "DrawerTitle",
+                    "props": {
+                      "id": "settings-title",
+                      "style": {
+                        "padding": "0"
+                      }
+                    },
+                    "children": "Settings"
+                  },
+                  {
+                    "component": "DrawerClose",
+                    "props": {
+                      "render": {
+                        "$node": {
+                          "component": "Button",
+                          "props": {
+                            "variant": "ghost",
+                            "size": "sm",
+                            "label": "Close",
+                            "icon": true
+                          },
+                          "children": [
+                            {
+                              "component": "Icon",
+                              "props": {
+                                "size": "sm"
+                              },
+                              "children": [
+                                {
+                                  "component": "icon:Xmark"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "component": "TabsRoot",
+                "props": {
+                  "defaultValue": "members",
+                  "style": {
+                    "padding": "0 var(--sk-space-8) var(--sk-space-8)"
+                  }
+                },
+                "children": [
+                  {
+                    "component": "TabsList",
+                    "children": [
+                      {
+                        "component": "TabsTab",
+                        "props": {
+                          "value": "profile",
+                          "style": {
+                            "flex": 1
+                          }
+                        },
+                        "children": "Profile"
+                      },
+                      {
+                        "component": "TabsTab",
+                        "props": {
+                          "value": "company",
+                          "style": {
+                            "flex": 1
+                          }
+                        },
+                        "children": "Company"
+                      },
+                      {
+                        "component": "TabsTab",
+                        "props": {
+                          "value": "members",
+                          "style": {
+                            "flex": 1
+                          }
+                        },
+                        "children": "Members"
+                      },
+                      {
+                        "component": "TabsTab",
+                        "props": {
+                          "value": "attributes",
+                          "style": {
+                            "flex": 1
+                          }
+                        },
+                        "children": "Attributes"
+                      },
+                      {
+                        "component": "TabsTab",
+                        "props": {
+                          "value": "billing",
+                          "style": {
+                            "flex": 1
+                          }
+                        },
+                        "children": "Billing"
+                      }
+                    ]
+                  },
+                  {
+                    "component": "TabsPanel",
+                    "props": {
+                      "value": "members"
+                    },
+                    "children": [
+                      {
+                        "component": "Stack",
+                        "props": {
+                          "direction": "column",
+                          "style": {
+                            "gap": "var(--sk-space-10)",
+                            "paddingTop": "var(--sk-space-8)"
+                          }
+                        },
+                        "children": [
+                          {
+                            "component": "Stack",
+                            "props": {
+                              "direction": "column",
+                              "style": {
+                                "gap": "var(--sk-space-6)"
+                              }
+                            },
+                            "children": [
+                              {
+                                "component": "Text",
+                                "props": {
+                                  "size": "md",
+                                  "weight": "medium"
+                                },
+                                "children": "Invite team members"
+                              },
+                              {
+                                "component": "Separator",
+                                "props": {
+                                  "orientation": "horizontal",
+                                  "style": {
+                                    "alignSelf": "stretch"
+                                  }
+                                }
+                              },
+                              {
+                                "component": "Stack",
+                                "props": {
+                                  "direction": "row",
+                                  "align": "center",
+                                  "style": {
+                                    "gap": "var(--sk-space-5)"
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "component": "TextField",
+                                    "props": {
+                                      "aria-label": "Email",
+                                      "placeholder": "name@company.com",
+                                      "style": {
+                                        "flex": 1
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "component": "Button",
+                                    "props": {
+                                      "variant": "default",
+                                      "size": "md"
+                                    },
+                                    "children": "Invite"
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Stack",
+                            "props": {
+                              "direction": "column",
+                              "style": {
+                                "gap": "var(--sk-space-6)"
+                              }
+                            },
+                            "children": [
+                              {
+                                "component": "Text",
+                                "props": {
+                                  "size": "md",
+                                  "weight": "medium"
+                                },
+                                "children": "Your team"
+                              },
+                              {
+                                "component": "Separator",
+                                "props": {
+                                  "orientation": "horizontal",
+                                  "style": {
+                                    "alignSelf": "stretch"
+                                  }
+                                }
+                              },
+                              {
+                                "component": "Stack",
+                                "props": {
+                                  "direction": "row",
+                                  "align": "center",
+                                  "style": {
+                                    "gap": "var(--sk-space-6)",
+                                    "padding": "var(--sk-space-5) var(--sk-space-6)",
+                                    "boxSizing": "border-box"
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "component": "ThumbnailRoot",
+                                    "props": {
+                                      "shape": "circle",
+                                      "aria-label": "Farzad Ban"
+                                    },
+                                    "children": [
+                                      {
+                                        "component": "ThumbnailFallback",
+                                        "children": "F"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "component": "Stack",
+                                    "props": {
+                                      "direction": "column",
+                                      "style": {
+                                        "gap": "0",
+                                        "flex": 1,
+                                        "minWidth": 0
+                                      }
+                                    },
+                                    "children": [
+                                      {
+                                        "component": "Text",
+                                        "props": {
+                                          "size": "lg",
+                                          "weight": "medium"
+                                        },
+                                        "children": "Farzad Ban"
+                                      },
+                                      {
+                                        "component": "Stack",
+                                        "props": {
+                                          "direction": "row",
+                                          "align": "center",
+                                          "style": {
+                                            "gap": "var(--sk-space-3)"
+                                          }
+                                        },
+                                        "children": [
+                                          {
+                                            "component": "Text",
+                                            "props": {
+                                              "variant": "muted",
+                                              "size": "md"
+                                            },
+                                            "children": "farzad@openpurpose.com"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "component": "Stack",
+                                    "props": {
+                                      "direction": "row",
+                                      "align": "center",
+                                      "style": {
+                                        "gap": "0"
+                                      }
+                                    },
+                                    "children": [
+                                      {
+                                        "component": "Button",
+                                        "props": {
+                                          "variant": "ghost",
+                                          "size": "md"
+                                        },
+                                        "children": [
+                                          "Admin",
+                                          {
+                                            "component": "Icon",
+                                            "props": {
+                                              "size": "sm"
+                                            },
+                                            "children": [
+                                              {
+                                                "component": "icon:NavArrowDown"
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "component": "Button",
+                                        "props": {
+                                          "variant": "ghost",
+                                          "size": "md",
+                                          "label": "More",
+                                          "icon": true
+                                        },
+                                        "children": [
+                                          {
+                                            "component": "Icon",
+                                            "props": {
+                                              "size": "md"
+                                            },
+                                            "children": [
+                                              {
+                                                "component": "icon:MoreVert"
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "component": "Stack",
+                                "props": {
+                                  "direction": "row",
+                                  "align": "center",
+                                  "style": {
+                                    "gap": "var(--sk-space-6)",
+                                    "padding": "var(--sk-space-5) var(--sk-space-6)",
+                                    "boxSizing": "border-box"
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "component": "ThumbnailRoot",
+                                    "props": {
+                                      "shape": "circle",
+                                      "aria-label": "Eugene Olefir"
+                                    },
+                                    "children": [
+                                      {
+                                        "component": "ThumbnailFallback",
+                                        "children": "E"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "component": "Stack",
+                                    "props": {
+                                      "direction": "column",
+                                      "style": {
+                                        "gap": "0",
+                                        "flex": 1,
+                                        "minWidth": 0
+                                      }
+                                    },
+                                    "children": [
+                                      {
+                                        "component": "Text",
+                                        "props": {
+                                          "size": "lg",
+                                          "weight": "medium"
+                                        },
+                                        "children": "Eugene Olefir"
+                                      },
+                                      {
+                                        "component": "Stack",
+                                        "props": {
+                                          "direction": "row",
+                                          "align": "center",
+                                          "style": {
+                                            "gap": "var(--sk-space-3)"
+                                          }
+                                        },
+                                        "children": [
+                                          {
+                                            "component": "Text",
+                                            "props": {
+                                              "variant": "muted",
+                                              "size": "md"
+                                            },
+                                            "children": "eugene@openpurpose.com"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "component": "Stack",
+                                    "props": {
+                                      "direction": "row",
+                                      "align": "center",
+                                      "style": {
+                                        "gap": "0"
+                                      }
+                                    },
+                                    "children": [
+                                      {
+                                        "component": "Button",
+                                        "props": {
+                                          "variant": "ghost",
+                                          "size": "md"
+                                        },
+                                        "children": [
+                                          "Admin",
+                                          {
+                                            "component": "Icon",
+                                            "props": {
+                                              "size": "sm"
+                                            },
+                                            "children": [
+                                              {
+                                                "component": "icon:NavArrowDown"
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "component": "Button",
+                                        "props": {
+                                          "variant": "ghost",
+                                          "size": "md",
+                                          "label": "More",
+                                          "icon": true
+                                        },
+                                        "children": [
+                                          {
+                                            "component": "Icon",
+                                            "props": {
+                                              "size": "md"
+                                            },
+                                            "children": [
+                                              {
+                                                "component": "icon:MoreVert"
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Stack",
+                            "props": {
+                              "direction": "column",
+                              "style": {
+                                "gap": "var(--sk-space-6)"
+                              }
+                            },
+                            "children": [
+                              {
+                                "component": "Text",
+                                "props": {
+                                  "size": "md",
+                                  "weight": "medium"
+                                },
+                                "children": "Who can access plans by default"
+                              },
+                              {
+                                "component": "Separator",
+                                "props": {
+                                  "orientation": "horizontal",
+                                  "style": {
+                                    "alignSelf": "stretch"
+                                  }
+                                }
+                              },
+                              {
+                                "component": "RadioGroup",
+                                "props": {
+                                  "aria-label": "Default access",
+                                  "defaultValue": "invited",
+                                  "style": {
+                                    "gap": "var(--sk-space-6)"
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "component": "FieldRoot",
+                                    "props": {
+                                      "style": {
+                                        "width": "100%"
+                                      }
+                                    },
+                                    "children": [
+                                      {
+                                        "component": "FieldItem",
+                                        "props": {
+                                          "style": {
+                                            "display": "flex",
+                                            "justifyContent": "space-between",
+                                            "alignItems": "center",
+                                            "width": "100%"
+                                          }
+                                        },
+                                        "children": [
+                                          {
+                                            "component": "FieldLabel",
+                                            "children": "Anyone with URL"
+                                          },
+                                          {
+                                            "component": "Radio",
+                                            "props": {
+                                              "value": "url"
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "component": "FieldRoot",
+                                    "props": {
+                                      "style": {
+                                        "width": "100%"
+                                      }
+                                    },
+                                    "children": [
+                                      {
+                                        "component": "FieldItem",
+                                        "props": {
+                                          "style": {
+                                            "display": "flex",
+                                            "justifyContent": "space-between",
+                                            "alignItems": "center",
+                                            "width": "100%"
+                                          }
+                                        },
+                                        "children": [
+                                          {
+                                            "component": "FieldLabel",
+                                            "children": "Only invited participants"
+                                          },
+                                          {
+                                            "component": "Radio",
+                                            "props": {
+                                              "value": "invited"
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "component": "FieldRoot",
+                                    "props": {
+                                      "style": {
+                                        "width": "100%"
+                                      }
+                                    },
+                                    "children": [
+                                      {
+                                        "component": "FieldItem",
+                                        "props": {
+                                          "style": {
+                                            "display": "flex",
+                                            "justifyContent": "space-between",
+                                            "alignItems": "center",
+                                            "width": "100%",
+                                            "paddingLeft": "var(--sk-space-6)"
+                                          }
+                                        },
+                                        "children": [
+                                          {
+                                            "component": "FieldLabel",
+                                            "children": "Allow external participants to invite others"
+                                          },
+                                          {
+                                            "component": "Checkbox"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "component": "FieldRoot",
+                                    "props": {
+                                      "style": {
+                                        "width": "100%"
+                                      }
+                                    },
+                                    "children": [
+                                      {
+                                        "component": "FieldItem",
+                                        "props": {
+                                          "style": {
+                                            "display": "flex",
+                                            "justifyContent": "space-between",
+                                            "alignItems": "center",
+                                            "width": "100%",
+                                            "paddingLeft": "var(--sk-space-6)"
+                                          }
+                                        },
+                                        "children": [
+                                          {
+                                            "component": "FieldLabel",
+                                            "children": "Allow anyone with an email from the customer domain"
+                                          },
+                                          {
+                                            "component": "Checkbox"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

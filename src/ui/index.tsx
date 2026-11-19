@@ -100,3 +100,31 @@ export function Scroll({ children, className }: { children?: ReactNode; classNam
     </ScrollAreaRoot>
   );
 }
+
+export const Switch = pick("Switch", plain("input", () => ({ type: "checkbox" })));
+export const Toggle = pick("Toggle", plain("button", () => ({ type: "button" })));
+export const ToggleGroup = pick("ToggleGroup", plain("div"));
+export const Search = pick("Search", plain("input", () => ({ type: "search" })));
+
+export const SelectRoot = pick("SelectRoot", Passthrough);
+export const SelectTrigger = pick("SelectTrigger", plain("button", () => ({ type: "button" })));
+export const SelectValue = pick("SelectValue", plain("span"));
+export const SelectIcon = pick("SelectIcon", plain("span"));
+export const SelectPortal = pick("SelectPortal", Passthrough);
+export const SelectPositioner = pick("SelectPositioner", plain("div"));
+export const SelectPopup = pick("SelectPopup", plain("div"));
+export const SelectList = pick("SelectList", plain("div"));
+export const SelectItem = pick("SelectItem", plain("div"));
+export const SelectItemText = pick("SelectItemText", plain("span"));
+
+export const DrawerRoot = pick("DrawerRoot", Passthrough);
+export const DrawerPortal = pick("DrawerPortal", Passthrough);
+export const DrawerPopup = pick("DrawerPopup", plain("aside"));
+export const DrawerTitle = pick("DrawerTitle", plain("h2"));
+/** Whether the design system ships a Drawer (else the inspector draws its own panel). */
+export const hasDrawer = Boolean(getComponent("DrawerRoot") && getComponent("DrawerPopup"));
+
+export const PopoverRoot = pick("PopoverRoot", Passthrough);
+export const PopoverPortal = pick("PopoverPortal", Passthrough);
+export const PopoverPositioner = pick("PopoverPositioner", plain("div"));
+export const PopoverPopup = pick("PopoverPopup", plain("div"));

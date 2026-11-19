@@ -1,8 +1,9 @@
 import { useState, type MouseEvent } from "react";
 import type { Spec } from "../spec/types";
 import { FrameContext } from "../spec/frameContext";
-import { renderSpec, collectUnknownComponents, isBuiltinComponent } from "../spec/renderSpec";
-import { listComponentNames } from "../ds/registry";
+import { renderSpec, collectUnknownComponents, isBuiltinComponent, SPEC_PATH_ATTR } from "../spec/renderSpec";
+import { useSelection, type NodeRef } from "../state/selection";
+import { isKnownComponent } from "../ds/registry";
 import { ErrorBoundary } from "../components/ErrorBoundary";
 import { Button, Stack, Text, TooltipPopup, TooltipPortal, TooltipPositioner, TooltipRoot, TooltipTrigger } from "../ui";
 
@@ -37,8 +38,49 @@ export function SpecCard({
   onDeleteClick,
 }: SpecCardProps) {
   const [frameEl, setFrameEl] = useState<HTMLElement | null>(null);
+  const { editMode, setSelectedNode, setHoveredNode, setSelectedSpecId } = useSelection();
+
+  // Edit mode: the frame's contents stop reacting (no opening a modal, no
+  // typing) and clicks pick the component under the pointer instead.
+  const nodeAt = (e: { clientX: number; clientY: number; target: EventTarget | null }): NodeRef | null => {
+    // Everything under the pointer, topmost first — skipping a modal's backdrop,
+    // which covers the whole frame but isn't what you meant to pick.
+    const stack = document.elementsFromPoint(e.clientX, e.clientY);
+    const candidates = stack.length > 0 ? stack : [e.target as Element];
+    for (const el of candidates) {
+      const value = el.getAttribute?.(SPEC_PATH_ATTR);
+      if (!value || (el.getAttribute("data-slot") ?? "").endsWith("backdrop")) continue;
+      const [specId, path] = value.split("|");
+      if (specId === spec.id) return { specId, path };
+    }
+    return null;
+  };
+  const swallow = (e: { stopPropagation: () => void }) => e.stopPropagation();
+  const editHandlers = editMode
+    ? {
+        onClickCapture: (e: MouseEvent) => {
+          e.preventDefault();
+          e.stopPropagation();
+          setSelectedSpecId(spec.id);
+          setSelectedNode(nodeAt(e) ?? { specId: spec.id, path: "" });
+        },
+        onMouseDownCapture: (e: MouseEvent) => {
+          e.preventDefault();
+          e.stopPropagation();
+        },
+        onMouseMoveCapture: (e: MouseEvent) => setHoveredNode(nodeAt(e)),
+        onMouseLeave: () => setHoveredNode(null),
+        onPointerDownCapture: swallow,
+        onPointerUpCapture: swallow,
+        onMouseUpCapture: swallow,
+        onDoubleClickCapture: swallow,
+        onKeyDownCapture: swallow,
+        onKeyUpCapture: swallow,
+        onContextMenuCapture: swallow,
+      }
+    : {};
   const unknown = live
-    ? collectUnknownComponents(spec.root, (n) => isBuiltinComponent(n) || new Set(listComponentNames()).has(n))
+    ? collectUnknownComponents(spec.root, (n) => isBuiltinComponent(n) || isKnownComponent(n))
     : new Set<string>();
 
   return (
@@ -72,7 +114,7 @@ export function SpecCard({
           <Text size="xs" style={{ color: "inherit", opacity: 0.6 }}>
             {Math.round(width)}×{Math.round(height)}
           </Text>
-          {!spec.builtin && (
+          {(
             <TooltipRoot>
               <TooltipTrigger
                 render={
@@ -113,6 +155,8 @@ export function SpecCard({
       <div style={{ position: "relative", width, height }}>
         <div
           ref={setFrameEl}
+          className={editMode ? "inspect-cursor" : undefined}
+          {...editHandlers}
           style={{
             position: "absolute",
             inset: 0,
@@ -140,7 +184,7 @@ export function SpecCard({
                 </Text>
               )}
             >
-              <FrameContext.Provider value={frameEl}>{renderSpec(spec)}</FrameContext.Provider>
+              <FrameContext.Provider value={frameEl}>{renderSpec(spec, { edit: editMode })}</FrameContext.Provider>
             </ErrorBoundary>
           ) : (
             <div style={{ width: "100%", height: "100%", background: "var(--color-ink-100)" }} />

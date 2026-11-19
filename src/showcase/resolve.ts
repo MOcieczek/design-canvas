@@ -1,4 +1,4 @@
-import { getComponent, getShowcaseMappings, getSpacingScale } from "../ds/registry";
+import { getComponent, getShowcaseMappings, getSpacingScale, iconForNeutralName } from "../ds/registry";
 import { isSlotProp, type Spec, type SpecNode } from "../spec/types";
 import type { RoleNode, ShowcaseScreen } from "./types";
 
@@ -77,6 +77,13 @@ function mergeStyle(base: unknown, extra: unknown): unknown {
 }
 
 function resolveNode(node: RoleNode): SpecNode {
+  // Glyph{name} is a neutral icon. With the design system's icon library
+  // available it becomes the real icon (its own export); otherwise the
+  // canvas's drawn stand-in.
+  if (node.role === "Glyph") {
+    const real = iconForNeutralName(String(node.props?.name));
+    if (real) return { component: real };
+  }
   const mapping = getShowcaseMappings()[node.role];
   // The Glyph role is canvas-owned (an svg icon-library stand-in): it has no
   // design-system equivalent, and always sits inside the Icon role.
@@ -121,5 +128,5 @@ function resolveNode(node: RoleNode): SpecNode {
 
 /** The built-in screens, resolved against the active design system. */
 export function resolveShowcase(screens: ShowcaseScreen[]): Spec[] {
-  return screens.map((s) => ({ id: s.id, name: s.name, frame: s.frame, builtin: true, root: resolveNode(s.root) }));
+  return screens.map((s) => ({ id: s.id, name: s.name, frame: s.frame, root: resolveNode(s.root) }));
 }

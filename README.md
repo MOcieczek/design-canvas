@@ -318,3 +318,32 @@ the Design System tab uses and falls back to a plain element when the design
 system has no such component. The remaining shell styling (`@theme` in
 `src/index.css`) is re-pointed at the design system's tokens (`--sk-*` for
 Skeptic DS), each with a neutral fallback.
+
+## Edit mode: inspect, swap, delete
+
+Frames are ordinary spec files in `./specs` — the example screens too (seeded
+once on first run, or with "Add example screens"; they're resolved against the
+design system active at that moment). Turn on **Edit** in the top bar and click
+any component in a frame: the inspector shows what it is and offers
+- **Delete** it,
+- **swap** it for another component (props the new one doesn't take are dropped,
+  and it says which),
+- change its **options** (variant, size, booleans, text — read from the design
+  system's `*.meta.ts` via the render-config's `meta` glob),
+- swap an **icon** from the design system's own icon library (`icons`).
+Undo/redo with Cmd/Ctrl+Z; edits save straight back to the spec file. Icons are
+referenced as `icon:<Export>` in a spec and exported as imports from the icon
+package. Spec files are excluded from Tailwind's source scan (`@source not`), so
+saving one doesn't reload the page.
+
+## Following the design system's visual references
+
+The example screens and the tool's own interface follow the design system's
+composition guide and its `visual-references/` screenshots, where it has them
+(Skeptic DS: `COMPOSITION.md` and `visual-references/`): a 64px header on the
+page background with the content on a white sheet rounded at the top; 672px
+content columns; a thumbnail-led list row with no gaps between rows; flat
+bordered cards (never shadowed) on the sheet; floating panels on the overlay
+elevation; section labels with their divider underneath; far-apart sections and
+a heading close to its content. The Inspector is the design system's floating
+Drawer (inset, no backdrop, non-blocking).

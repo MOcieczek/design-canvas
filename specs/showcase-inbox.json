@@ -1,0 +1,2367 @@
+{
+  "id": "showcase-inbox",
+  "name": "Inbox",
+  "frame": {
+    "width": 1280,
+    "height": 800
+  },
+  "root": {
+    "component": "Stack",
+    "props": {
+      "style": {
+        "background": "var(--sk-color-bg-subtle)",
+        "gap": "0",
+        "height": "100%",
+        "overflow": "hidden"
+      },
+      "direction": "column"
+    },
+    "children": [
+      {
+        "component": "Stack",
+        "props": {
+          "direction": "row",
+          "align": "center",
+          "justify": "between",
+          "style": {
+            "gap": "var(--sk-space-6)",
+            "height": 64,
+            "padding": "0 var(--sk-space-6)",
+            "boxSizing": "border-box",
+            "flexShrink": 0
+          }
+        },
+        "children": [
+          {
+            "component": "Stack",
+            "props": {
+              "direction": "row",
+              "align": "center",
+              "style": {
+                "gap": "var(--sk-space-4)",
+                "width": 280
+              }
+            },
+            "children": [
+              {
+                "component": "ThumbnailRoot",
+                "props": {
+                  "aria-label": "Acme Mail"
+                },
+                "children": [
+                  {
+                    "component": "ThumbnailFallback",
+                    "children": [
+                      {
+                        "component": "icon:Building"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "component": "Button",
+                "props": {
+                  "variant": "ghost",
+                  "size": "md"
+                },
+                "children": [
+                  "Acme Mail",
+                  {
+                    "component": "Icon",
+                    "props": {
+                      "size": "sm"
+                    },
+                    "children": [
+                      {
+                        "component": "icon:NavArrowDown"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "component": "Stack",
+            "props": {
+              "direction": "row",
+              "justify": "center",
+              "style": {
+                "gap": "var(--sk-space-4)",
+                "flex": 1,
+                "minWidth": 0
+              }
+            },
+            "children": [
+              {
+                "component": "Search",
+                "props": {
+                  "label": "Search mail",
+                  "placeholder": "Search mail",
+                  "style": {
+                    "width": 672,
+                    "maxWidth": "100%"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "component": "Stack",
+            "props": {
+              "direction": "row",
+              "align": "center",
+              "justify": "end",
+              "style": {
+                "gap": "var(--sk-space-4)",
+                "width": 280
+              }
+            },
+            "children": [
+              {
+                "component": "ThumbnailRoot",
+                "props": {
+                  "shape": "circle",
+                  "aria-label": "MO"
+                },
+                "children": [
+                  {
+                    "component": "ThumbnailFallback",
+                    "children": "MO"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "component": "Stack",
+        "props": {
+          "style": {
+            "background": "var(--sk-color-surface)",
+            "borderTopLeftRadius": "var(--sk-radius-xxl)",
+            "borderTopRightRadius": "var(--sk-radius-xxl)",
+            "gap": "0",
+            "flex": 1,
+            "minHeight": 0,
+            "margin": "0 var(--sk-space-4) var(--sk-space-4)",
+            "overflow": "hidden"
+          },
+          "direction": "row"
+        },
+        "children": [
+          {
+            "component": "Stack",
+            "props": {
+              "direction": "column",
+              "style": {
+                "gap": "var(--sk-space-6)",
+                "width": 264,
+                "flexShrink": 0,
+                "padding": "var(--sk-space-6)",
+                "overflowY": "auto",
+                "boxSizing": "border-box"
+              }
+            },
+            "children": [
+              {
+                "component": "Button",
+                "props": {
+                  "variant": "default",
+                  "size": "md",
+                  "style": {
+                    "width": "100%"
+                  }
+                },
+                "children": [
+                  {
+                    "component": "Icon",
+                    "props": {
+                      "size": "sm"
+                    },
+                    "children": [
+                      {
+                        "component": "icon:Plus"
+                      }
+                    ]
+                  },
+                  "Compose"
+                ]
+              },
+              {
+                "component": "Stack",
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "gap": "var(--sk-space-1)"
+                  }
+                },
+                "children": [
+                  {
+                    "component": "Text",
+                    "props": {
+                      "variant": "subtle",
+                      "size": "xs",
+                      "weight": "semibold",
+                      "style": {
+                        "padding": "0 var(--sk-space-4)"
+                      }
+                    },
+                    "children": "Mail"
+                  },
+                  {
+                    "component": "Button",
+                    "props": {
+                      "variant": "secondary",
+                      "size": "sm",
+                      "style": {
+                        "width": "100%",
+                        "justifyContent": "space-between"
+                      }
+                    },
+                    "children": [
+                      {
+                        "component": "Stack",
+                        "props": {
+                          "direction": "row",
+                          "align": "center",
+                          "style": {
+                            "gap": "var(--sk-space-4)"
+                          }
+                        },
+                        "children": [
+                          {
+                            "component": "Icon",
+                            "props": {
+                              "size": "sm"
+                            },
+                            "children": [
+                              {
+                                "component": "icon:Mail"
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Text",
+                            "props": {
+                              "size": "sm",
+                              "weight": "medium"
+                            },
+                            "children": "Inbox"
+                          }
+                        ]
+                      },
+                      {
+                        "component": "Text",
+                        "props": {
+                          "variant": "muted",
+                          "size": "xs"
+                        },
+                        "children": "10"
+                      }
+                    ]
+                  },
+                  {
+                    "component": "Button",
+                    "props": {
+                      "variant": "ghost",
+                      "size": "sm",
+                      "style": {
+                        "width": "100%",
+                        "justifyContent": "space-between"
+                      }
+                    },
+                    "children": [
+                      {
+                        "component": "Stack",
+                        "props": {
+                          "direction": "row",
+                          "align": "center",
+                          "style": {
+                            "gap": "var(--sk-space-4)"
+                          }
+                        },
+                        "children": [
+                          {
+                            "component": "Icon",
+                            "props": {
+                              "size": "sm"
+                            },
+                            "children": [
+                              {
+                                "component": "icon:Star"
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Text",
+                            "props": {
+                              "size": "sm",
+                              "weight": "normal"
+                            },
+                            "children": "Starred"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "component": "Button",
+                    "props": {
+                      "variant": "ghost",
+                      "size": "sm",
+                      "style": {
+                        "width": "100%",
+                        "justifyContent": "space-between"
+                      }
+                    },
+                    "children": [
+                      {
+                        "component": "Stack",
+                        "props": {
+                          "direction": "row",
+                          "align": "center",
+                          "style": {
+                            "gap": "var(--sk-space-4)"
+                          }
+                        },
+                        "children": [
+                          {
+                            "component": "Icon",
+                            "props": {
+                              "size": "sm"
+                            },
+                            "children": [
+                              {
+                                "component": "icon:Bell"
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Text",
+                            "props": {
+                              "size": "sm",
+                              "weight": "normal"
+                            },
+                            "children": "Reminders"
+                          }
+                        ]
+                      },
+                      {
+                        "component": "Text",
+                        "props": {
+                          "variant": "muted",
+                          "size": "xs"
+                        },
+                        "children": "8"
+                      }
+                    ]
+                  },
+                  {
+                    "component": "Button",
+                    "props": {
+                      "variant": "ghost",
+                      "size": "sm",
+                      "style": {
+                        "width": "100%",
+                        "justifyContent": "space-between"
+                      }
+                    },
+                    "children": [
+                      {
+                        "component": "Stack",
+                        "props": {
+                          "direction": "row",
+                          "align": "center",
+                          "style": {
+                            "gap": "var(--sk-space-4)"
+                          }
+                        },
+                        "children": [
+                          {
+                            "component": "Icon",
+                            "props": {
+                              "size": "sm"
+                            },
+                            "children": [
+                              {
+                                "component": "icon:Undo"
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Text",
+                            "props": {
+                              "size": "sm",
+                              "weight": "normal"
+                            },
+                            "children": "Replies"
+                          }
+                        ]
+                      },
+                      {
+                        "component": "Text",
+                        "props": {
+                          "variant": "muted",
+                          "size": "xs"
+                        },
+                        "children": "3"
+                      }
+                    ]
+                  },
+                  {
+                    "component": "Button",
+                    "props": {
+                      "variant": "ghost",
+                      "size": "sm",
+                      "style": {
+                        "width": "100%",
+                        "justifyContent": "space-between"
+                      }
+                    },
+                    "children": [
+                      {
+                        "component": "Stack",
+                        "props": {
+                          "direction": "row",
+                          "align": "center",
+                          "style": {
+                            "gap": "var(--sk-space-4)"
+                          }
+                        },
+                        "children": [
+                          {
+                            "component": "Icon",
+                            "props": {
+                              "size": "sm"
+                            },
+                            "children": [
+                              {
+                                "component": "icon:Archive"
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Text",
+                            "props": {
+                              "size": "sm",
+                              "weight": "normal"
+                            },
+                            "children": "Archive"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "component": "Button",
+                    "props": {
+                      "variant": "ghost",
+                      "size": "sm",
+                      "style": {
+                        "width": "100%",
+                        "justifyContent": "space-between"
+                      }
+                    },
+                    "children": [
+                      {
+                        "component": "Stack",
+                        "props": {
+                          "direction": "row",
+                          "align": "center",
+                          "style": {
+                            "gap": "var(--sk-space-4)"
+                          }
+                        },
+                        "children": [
+                          {
+                            "component": "Icon",
+                            "props": {
+                              "size": "sm"
+                            },
+                            "children": [
+                              {
+                                "component": "icon:Trash"
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Text",
+                            "props": {
+                              "size": "sm",
+                              "weight": "normal"
+                            },
+                            "children": "Trash"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "component": "Stack",
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "gap": "var(--sk-space-4)"
+                  }
+                },
+                "children": [
+                  {
+                    "component": "Text",
+                    "props": {
+                      "variant": "subtle",
+                      "size": "xs",
+                      "weight": "semibold",
+                      "style": {
+                        "padding": "0 var(--sk-space-4)"
+                      }
+                    },
+                    "children": "Labels"
+                  },
+                  {
+                    "component": "Stack",
+                    "props": {
+                      "direction": "row",
+                      "wrap": true,
+                      "style": {
+                        "gap": "var(--sk-space-3)",
+                        "padding": "0 var(--sk-space-4)"
+                      }
+                    },
+                    "children": [
+                      {
+                        "component": "Chip",
+                        "props": {
+                          "leadingIcon": {
+                            "$node": {
+                              "component": "icon:User"
+                            }
+                          }
+                        },
+                        "children": "Customers"
+                      },
+                      {
+                        "component": "Chip",
+                        "props": {
+                          "leadingIcon": {
+                            "$node": {
+                              "component": "icon:Star"
+                            }
+                          }
+                        },
+                        "children": "User feedback"
+                      },
+                      {
+                        "component": "Chip",
+                        "props": {
+                          "leadingIcon": {
+                            "$node": {
+                              "component": "icon:User"
+                            }
+                          }
+                        },
+                        "children": "Team"
+                      },
+                      {
+                        "component": "Chip",
+                        "children": "Receipts"
+                      },
+                      {
+                        "component": "Chip",
+                        "children": "Newsletters"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "component": "Separator",
+            "props": {
+              "orientation": "vertical",
+              "style": {
+                "alignSelf": "stretch"
+              }
+            }
+          },
+          {
+            "component": "Stack",
+            "props": {
+              "direction": "column",
+              "style": {
+                "gap": "0",
+                "width": 440,
+                "flexShrink": 0,
+                "minHeight": 0
+              }
+            },
+            "children": [
+              {
+                "component": "Stack",
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "gap": "var(--sk-space-5)",
+                    "padding": "var(--sk-space-6)"
+                  }
+                },
+                "children": [
+                  {
+                    "component": "Stack",
+                    "props": {
+                      "direction": "row",
+                      "align": "center",
+                      "justify": "between",
+                      "style": {
+                        "gap": "var(--sk-space-4)"
+                      }
+                    },
+                    "children": [
+                      {
+                        "component": "Heading",
+                        "props": {
+                          "level": 2,
+                          "size": 3
+                        },
+                        "children": "Inbox"
+                      },
+                      {
+                        "component": "Badge",
+                        "props": {
+                          "variant": "tag",
+                          "color": "blue"
+                        },
+                        "children": "10 unread"
+                      }
+                    ]
+                  },
+                  {
+                    "component": "TabsRoot",
+                    "props": {
+                      "defaultValue": "all"
+                    },
+                    "children": [
+                      {
+                        "component": "TabsList",
+                        "children": [
+                          {
+                            "component": "TabsTab",
+                            "props": {
+                              "value": "all"
+                            },
+                            "children": "All"
+                          },
+                          {
+                            "component": "TabsTab",
+                            "props": {
+                              "value": "unread"
+                            },
+                            "children": "Unread"
+                          },
+                          {
+                            "component": "TabsTab",
+                            "props": {
+                              "value": "mentions"
+                            },
+                            "children": "Mentions"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "component": "Stack",
+                    "props": {
+                      "direction": "row",
+                      "wrap": true,
+                      "style": {
+                        "gap": "var(--sk-space-3)"
+                      }
+                    },
+                    "children": [
+                      {
+                        "component": "Chip",
+                        "props": {
+                          "leadingIcon": {
+                            "$node": {
+                              "component": "icon:User"
+                            }
+                          },
+                          "selected": true
+                        },
+                        "children": "Customers"
+                      },
+                      {
+                        "component": "Chip",
+                        "props": {
+                          "leadingIcon": {
+                            "$node": {
+                              "component": "icon:Undo"
+                            }
+                          }
+                        },
+                        "children": "Reply"
+                      },
+                      {
+                        "component": "Chip",
+                        "props": {
+                          "leadingIcon": {
+                            "$node": {
+                              "component": "icon:Calendar"
+                            }
+                          },
+                          "trailingIcon": {
+                            "$node": {
+                              "component": "icon:NavArrowDown"
+                            }
+                          }
+                        },
+                        "children": "This week"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "component": "Separator",
+                "props": {
+                  "orientation": "horizontal",
+                  "style": {
+                    "alignSelf": "stretch"
+                  }
+                }
+              },
+              {
+                "component": "Stack",
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "gap": "0",
+                    "overflowY": "auto",
+                    "flex": 1,
+                    "minHeight": 0
+                  }
+                },
+                "children": [
+                  {
+                    "component": "Text",
+                    "props": {
+                      "variant": "subtle",
+                      "size": "xs",
+                      "weight": "semibold",
+                      "style": {
+                        "padding": "var(--sk-space-5) var(--sk-space-6) var(--sk-space-3)"
+                      }
+                    },
+                    "children": "Today"
+                  },
+                  {
+                    "component": "Stack",
+                    "props": {
+                      "direction": "row",
+                      "align": "start",
+                      "style": {
+                        "gap": "var(--sk-space-5)",
+                        "padding": "var(--sk-space-5) var(--sk-space-6)",
+                        "boxSizing": "border-box"
+                      }
+                    },
+                    "children": [
+                      {
+                        "component": "ThumbnailRoot",
+                        "props": {
+                          "shape": "circle",
+                          "size": "md",
+                          "aria-label": "Nate"
+                        },
+                        "children": [
+                          {
+                            "component": "ThumbnailFallback",
+                            "children": "N"
+                          }
+                        ]
+                      },
+                      {
+                        "component": "Stack",
+                        "props": {
+                          "direction": "column",
+                          "style": {
+                            "gap": "var(--sk-space-2)",
+                            "flex": 1,
+                            "minWidth": 0
+                          }
+                        },
+                        "children": [
+                          {
+                            "component": "Stack",
+                            "props": {
+                              "direction": "row",
+                              "align": "baseline",
+                              "justify": "between",
+                              "style": {
+                                "gap": "var(--sk-space-4)"
+                              }
+                            },
+                            "children": [
+                              {
+                                "component": "Stack",
+                                "props": {
+                                  "direction": "row",
+                                  "align": "baseline",
+                                  "style": {
+                                    "gap": "var(--sk-space-3)"
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "component": "Text",
+                                    "props": {
+                                      "size": "sm",
+                                      "weight": "semibold"
+                                    },
+                                    "children": "Nate"
+                                  }
+                                ]
+                              },
+                              {
+                                "component": "Text",
+                                "props": {
+                                  "variant": "muted",
+                                  "size": "xs"
+                                },
+                                "children": "3:05 PM"
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Text",
+                            "props": {
+                              "size": "sm",
+                              "weight": "semibold",
+                              "style": {
+                                "display": "block",
+                                "overflow": "hidden",
+                                "textOverflow": "ellipsis",
+                                "whiteSpace": "nowrap"
+                              }
+                            },
+                            "children": "Scape - demo?"
+                          },
+                          {
+                            "component": "Text",
+                            "props": {
+                              "variant": "muted",
+                              "size": "sm",
+                              "style": {
+                                "display": "block",
+                                "overflow": "hidden",
+                                "textOverflow": "ellipsis",
+                                "whiteSpace": "nowrap"
+                              }
+                            },
+                            "children": "Hey - I'm leading sales/GTM and would be interested to see a demo of Scape. How is early next week?"
+                          },
+                          {
+                            "component": "Stack",
+                            "props": {
+                              "direction": "row",
+                              "wrap": true,
+                              "style": {
+                                "gap": "var(--sk-space-3)"
+                              }
+                            },
+                            "children": [
+                              {
+                                "component": "Badge",
+                                "props": {
+                                  "variant": "tag",
+                                  "color": "red"
+                                },
+                                "children": "Reply"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "component": "Stack",
+                    "props": {
+                      "direction": "row",
+                      "align": "start",
+                      "style": {
+                        "gap": "var(--sk-space-5)",
+                        "padding": "var(--sk-space-5) var(--sk-space-6)",
+                        "boxSizing": "border-box"
+                      }
+                    },
+                    "children": [
+                      {
+                        "component": "ThumbnailRoot",
+                        "props": {
+                          "shape": "circle",
+                          "size": "md",
+                          "aria-label": "Felix, Moritz, Elis"
+                        },
+                        "children": [
+                          {
+                            "component": "ThumbnailFallback",
+                            "children": "F"
+                          }
+                        ]
+                      },
+                      {
+                        "component": "Stack",
+                        "props": {
+                          "direction": "column",
+                          "style": {
+                            "gap": "var(--sk-space-2)",
+                            "flex": 1,
+                            "minWidth": 0
+                          }
+                        },
+                        "children": [
+                          {
+                            "component": "Stack",
+                            "props": {
+                              "direction": "row",
+                              "align": "baseline",
+                              "justify": "between",
+                              "style": {
+                                "gap": "var(--sk-space-4)"
+                              }
+                            },
+                            "children": [
+                              {
+                                "component": "Stack",
+                                "props": {
+                                  "direction": "row",
+                                  "align": "baseline",
+                                  "style": {
+                                    "gap": "var(--sk-space-3)"
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "component": "Text",
+                                    "props": {
+                                      "size": "sm",
+                                      "weight": "normal"
+                                    },
+                                    "children": "Felix, Moritz, Elis"
+                                  },
+                                  {
+                                    "component": "Text",
+                                    "props": {
+                                      "variant": "muted",
+                                      "size": "xs"
+                                    },
+                                    "children": "13"
+                                  }
+                                ]
+                              },
+                              {
+                                "component": "Text",
+                                "props": {
+                                  "variant": "muted",
+                                  "size": "xs"
+                                },
+                                "children": "2:52 PM"
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Text",
+                            "props": {
+                              "size": "sm",
+                              "weight": "normal",
+                              "style": {
+                                "display": "block",
+                                "overflow": "hidden",
+                                "textOverflow": "ellipsis",
+                                "whiteSpace": "nowrap"
+                              }
+                            },
+                            "children": "Feedback on this draft"
+                          },
+                          {
+                            "component": "Text",
+                            "props": {
+                              "variant": "muted",
+                              "size": "sm",
+                              "style": {
+                                "display": "block",
+                                "overflow": "hidden",
+                                "textOverflow": "ellipsis",
+                                "whiteSpace": "nowrap"
+                              }
+                            },
+                            "children": "Will be out in the next release! Thanks for sharing the feedback."
+                          },
+                          {
+                            "component": "Stack",
+                            "props": {
+                              "direction": "row",
+                              "wrap": true,
+                              "style": {
+                                "gap": "var(--sk-space-3)"
+                              }
+                            },
+                            "children": [
+                              {
+                                "component": "Badge",
+                                "props": {
+                                  "variant": "tag",
+                                  "color": "blue"
+                                },
+                                "children": "User feedback"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "component": "Stack",
+                    "props": {
+                      "direction": "row",
+                      "align": "start",
+                      "style": {
+                        "gap": "var(--sk-space-5)",
+                        "padding": "var(--sk-space-5) var(--sk-space-6)",
+                        "boxSizing": "border-box"
+                      }
+                    },
+                    "children": [
+                      {
+                        "component": "ThumbnailRoot",
+                        "props": {
+                          "shape": "circle",
+                          "size": "md",
+                          "aria-label": "Melvin, Josh, Nate"
+                        },
+                        "children": [
+                          {
+                            "component": "ThumbnailFallback",
+                            "children": "M"
+                          }
+                        ]
+                      },
+                      {
+                        "component": "Stack",
+                        "props": {
+                          "direction": "column",
+                          "style": {
+                            "gap": "var(--sk-space-2)",
+                            "flex": 1,
+                            "minWidth": 0
+                          }
+                        },
+                        "children": [
+                          {
+                            "component": "Stack",
+                            "props": {
+                              "direction": "row",
+                              "align": "baseline",
+                              "justify": "between",
+                              "style": {
+                                "gap": "var(--sk-space-4)"
+                              }
+                            },
+                            "children": [
+                              {
+                                "component": "Stack",
+                                "props": {
+                                  "direction": "row",
+                                  "align": "baseline",
+                                  "style": {
+                                    "gap": "var(--sk-space-3)"
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "component": "Text",
+                                    "props": {
+                                      "size": "sm",
+                                      "weight": "semibold"
+                                    },
+                                    "children": "Melvin, Josh, Nate"
+                                  },
+                                  {
+                                    "component": "Text",
+                                    "props": {
+                                      "variant": "muted",
+                                      "size": "xs"
+                                    },
+                                    "children": "26"
+                                  }
+                                ]
+                              },
+                              {
+                                "component": "Text",
+                                "props": {
+                                  "variant": "muted",
+                                  "size": "xs"
+                                },
+                                "children": "2:31 PM"
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Text",
+                            "props": {
+                              "size": "sm",
+                              "weight": "semibold",
+                              "style": {
+                                "display": "block",
+                                "overflow": "hidden",
+                                "textOverflow": "ellipsis",
+                                "whiteSpace": "nowrap"
+                              }
+                            },
+                            "children": "Next steps - Scape"
+                          },
+                          {
+                            "component": "Text",
+                            "props": {
+                              "variant": "muted",
+                              "size": "sm",
+                              "style": {
+                                "display": "block",
+                                "overflow": "hidden",
+                                "textOverflow": "ellipsis",
+                                "whiteSpace": "nowrap"
+                              }
+                            },
+                            "children": "Looped in our RevOps lead too. We suggest an expansion to 200 seats as a next step, and that we"
+                          },
+                          {
+                            "component": "Stack",
+                            "props": {
+                              "direction": "row",
+                              "wrap": true,
+                              "style": {
+                                "gap": "var(--sk-space-3)"
+                              }
+                            },
+                            "children": [
+                              {
+                                "component": "Badge",
+                                "props": {
+                                  "variant": "tag",
+                                  "color": "green"
+                                },
+                                "children": "Customers"
+                              },
+                              {
+                                "component": "Badge",
+                                "props": {
+                                  "variant": "tag",
+                                  "color": "red"
+                                },
+                                "children": "Reply"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "component": "Stack",
+                    "props": {
+                      "direction": "row",
+                      "align": "start",
+                      "style": {
+                        "gap": "var(--sk-space-5)",
+                        "padding": "var(--sk-space-5) var(--sk-space-6)",
+                        "boxSizing": "border-box"
+                      }
+                    },
+                    "children": [
+                      {
+                        "component": "ThumbnailRoot",
+                        "props": {
+                          "shape": "circle",
+                          "size": "md",
+                          "aria-label": "Ludvig, Theo"
+                        },
+                        "children": [
+                          {
+                            "component": "ThumbnailFallback",
+                            "children": "L"
+                          }
+                        ]
+                      },
+                      {
+                        "component": "Stack",
+                        "props": {
+                          "direction": "column",
+                          "style": {
+                            "gap": "var(--sk-space-2)",
+                            "flex": 1,
+                            "minWidth": 0
+                          }
+                        },
+                        "children": [
+                          {
+                            "component": "Stack",
+                            "props": {
+                              "direction": "row",
+                              "align": "baseline",
+                              "justify": "between",
+                              "style": {
+                                "gap": "var(--sk-space-4)"
+                              }
+                            },
+                            "children": [
+                              {
+                                "component": "Stack",
+                                "props": {
+                                  "direction": "row",
+                                  "align": "baseline",
+                                  "style": {
+                                    "gap": "var(--sk-space-3)"
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "component": "Text",
+                                    "props": {
+                                      "size": "sm",
+                                      "weight": "semibold"
+                                    },
+                                    "children": "Ludvig, Theo"
+                                  },
+                                  {
+                                    "component": "Text",
+                                    "props": {
+                                      "variant": "muted",
+                                      "size": "xs"
+                                    },
+                                    "children": "3"
+                                  }
+                                ]
+                              },
+                              {
+                                "component": "Text",
+                                "props": {
+                                  "variant": "muted",
+                                  "size": "xs"
+                                },
+                                "children": "2:10 PM"
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Text",
+                            "props": {
+                              "size": "sm",
+                              "weight": "semibold",
+                              "style": {
+                                "display": "block",
+                                "overflow": "hidden",
+                                "textOverflow": "ellipsis",
+                                "whiteSpace": "nowrap"
+                              }
+                            },
+                            "children": "Improved email ingestion latencies"
+                          },
+                          {
+                            "component": "Text",
+                            "props": {
+                              "variant": "muted",
+                              "size": "sm",
+                              "style": {
+                                "display": "block",
+                                "overflow": "hidden",
+                                "textOverflow": "ellipsis",
+                                "whiteSpace": "nowrap"
+                              }
+                            },
+                            "children": "Yes, that would be an easy fix from here. Not sure if anyone has managed to make it this fast,"
+                          },
+                          {
+                            "component": "Stack",
+                            "props": {
+                              "direction": "row",
+                              "wrap": true,
+                              "style": {
+                                "gap": "var(--sk-space-3)"
+                              }
+                            },
+                            "children": [
+                              {
+                                "component": "Badge",
+                                "props": {
+                                  "variant": "tag",
+                                  "color": "purple"
+                                },
+                                "children": "Team"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "component": "Stack",
+                    "props": {
+                      "direction": "row",
+                      "align": "start",
+                      "style": {
+                        "gap": "var(--sk-space-5)",
+                        "padding": "var(--sk-space-5) var(--sk-space-6)",
+                        "boxSizing": "border-box"
+                      }
+                    },
+                    "children": [
+                      {
+                        "component": "ThumbnailRoot",
+                        "props": {
+                          "shape": "circle",
+                          "size": "md",
+                          "aria-label": "Hugo"
+                        },
+                        "children": [
+                          {
+                            "component": "ThumbnailFallback",
+                            "children": "H"
+                          }
+                        ]
+                      },
+                      {
+                        "component": "Stack",
+                        "props": {
+                          "direction": "column",
+                          "style": {
+                            "gap": "var(--sk-space-2)",
+                            "flex": 1,
+                            "minWidth": 0
+                          }
+                        },
+                        "children": [
+                          {
+                            "component": "Stack",
+                            "props": {
+                              "direction": "row",
+                              "align": "baseline",
+                              "justify": "between",
+                              "style": {
+                                "gap": "var(--sk-space-4)"
+                              }
+                            },
+                            "children": [
+                              {
+                                "component": "Stack",
+                                "props": {
+                                  "direction": "row",
+                                  "align": "baseline",
+                                  "style": {
+                                    "gap": "var(--sk-space-3)"
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "component": "Text",
+                                    "props": {
+                                      "size": "sm",
+                                      "weight": "semibold"
+                                    },
+                                    "children": "Hugo"
+                                  }
+                                ]
+                              },
+                              {
+                                "component": "Text",
+                                "props": {
+                                  "variant": "muted",
+                                  "size": "xs"
+                                },
+                                "children": "12:50 PM"
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Text",
+                            "props": {
+                              "size": "sm",
+                              "weight": "semibold",
+                              "style": {
+                                "display": "block",
+                                "overflow": "hidden",
+                                "textOverflow": "ellipsis",
+                                "whiteSpace": "nowrap"
+                              }
+                            },
+                            "children": "Congrats on the launch"
+                          },
+                          {
+                            "component": "Text",
+                            "props": {
+                              "variant": "muted",
+                              "size": "sm",
+                              "style": {
+                                "display": "block",
+                                "overflow": "hidden",
+                                "textOverflow": "ellipsis",
+                                "whiteSpace": "nowrap"
+                              }
+                            },
+                            "children": "Congrats on launching Scape! Been trying it and really loved using it so far - the replies are"
+                          },
+                          {
+                            "component": "Stack",
+                            "props": {
+                              "direction": "row",
+                              "wrap": true,
+                              "style": {
+                                "gap": "var(--sk-space-3)"
+                              }
+                            },
+                            "children": [
+                              {
+                                "component": "Badge",
+                                "props": {
+                                  "variant": "tag",
+                                  "color": "blue"
+                                },
+                                "children": "User feedback"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "component": "Text",
+                    "props": {
+                      "variant": "subtle",
+                      "size": "xs",
+                      "weight": "semibold",
+                      "style": {
+                        "padding": "var(--sk-space-5) var(--sk-space-6) var(--sk-space-3)"
+                      }
+                    },
+                    "children": "Yesterday"
+                  },
+                  {
+                    "component": "Stack",
+                    "props": {
+                      "direction": "row",
+                      "align": "start",
+                      "style": {
+                        "gap": "var(--sk-space-5)",
+                        "padding": "var(--sk-space-5) var(--sk-space-6)",
+                        "boxSizing": "border-box"
+                      }
+                    },
+                    "children": [
+                      {
+                        "component": "ThumbnailRoot",
+                        "props": {
+                          "shape": "circle",
+                          "size": "md",
+                          "aria-label": "Ebba"
+                        },
+                        "children": [
+                          {
+                            "component": "ThumbnailFallback",
+                            "children": "E"
+                          }
+                        ]
+                      },
+                      {
+                        "component": "Stack",
+                        "props": {
+                          "direction": "column",
+                          "style": {
+                            "gap": "var(--sk-space-2)",
+                            "flex": 1,
+                            "minWidth": 0
+                          }
+                        },
+                        "children": [
+                          {
+                            "component": "Stack",
+                            "props": {
+                              "direction": "row",
+                              "align": "baseline",
+                              "justify": "between",
+                              "style": {
+                                "gap": "var(--sk-space-4)"
+                              }
+                            },
+                            "children": [
+                              {
+                                "component": "Stack",
+                                "props": {
+                                  "direction": "row",
+                                  "align": "baseline",
+                                  "style": {
+                                    "gap": "var(--sk-space-3)"
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "component": "Text",
+                                    "props": {
+                                      "size": "sm",
+                                      "weight": "normal"
+                                    },
+                                    "children": "Ebba"
+                                  }
+                                ]
+                              },
+                              {
+                                "component": "Text",
+                                "props": {
+                                  "variant": "muted",
+                                  "size": "xs"
+                                },
+                                "children": "11:20 AM"
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Text",
+                            "props": {
+                              "size": "sm",
+                              "weight": "normal",
+                              "style": {
+                                "display": "block",
+                                "overflow": "hidden",
+                                "textOverflow": "ellipsis",
+                                "whiteSpace": "nowrap"
+                              }
+                            },
+                            "children": "Re: Offsite dates"
+                          },
+                          {
+                            "component": "Text",
+                            "props": {
+                              "variant": "muted",
+                              "size": "sm",
+                              "style": {
+                                "display": "block",
+                                "overflow": "hidden",
+                                "textOverflow": "ellipsis",
+                                "whiteSpace": "nowrap"
+                              }
+                            },
+                            "children": "It's planned for the 11-13th of September - would be so fun if you could make it."
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "component": "Stack",
+                    "props": {
+                      "direction": "row",
+                      "align": "start",
+                      "style": {
+                        "gap": "var(--sk-space-5)",
+                        "padding": "var(--sk-space-5) var(--sk-space-6)",
+                        "boxSizing": "border-box"
+                      }
+                    },
+                    "children": [
+                      {
+                        "component": "ThumbnailRoot",
+                        "props": {
+                          "shape": "circle",
+                          "size": "md",
+                          "aria-label": "Theo, Rebecca"
+                        },
+                        "children": [
+                          {
+                            "component": "ThumbnailFallback",
+                            "children": "T"
+                          }
+                        ]
+                      },
+                      {
+                        "component": "Stack",
+                        "props": {
+                          "direction": "column",
+                          "style": {
+                            "gap": "var(--sk-space-2)",
+                            "flex": 1,
+                            "minWidth": 0
+                          }
+                        },
+                        "children": [
+                          {
+                            "component": "Stack",
+                            "props": {
+                              "direction": "row",
+                              "align": "baseline",
+                              "justify": "between",
+                              "style": {
+                                "gap": "var(--sk-space-4)"
+                              }
+                            },
+                            "children": [
+                              {
+                                "component": "Stack",
+                                "props": {
+                                  "direction": "row",
+                                  "align": "baseline",
+                                  "style": {
+                                    "gap": "var(--sk-space-3)"
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "component": "Text",
+                                    "props": {
+                                      "size": "sm",
+                                      "weight": "normal"
+                                    },
+                                    "children": "Theo, Rebecca"
+                                  },
+                                  {
+                                    "component": "Text",
+                                    "props": {
+                                      "variant": "muted",
+                                      "size": "xs"
+                                    },
+                                    "children": "2"
+                                  }
+                                ]
+                              },
+                              {
+                                "component": "Text",
+                                "props": {
+                                  "variant": "muted",
+                                  "size": "xs"
+                                },
+                                "children": "10:42 AM"
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Text",
+                            "props": {
+                              "size": "sm",
+                              "weight": "normal",
+                              "style": {
+                                "display": "block",
+                                "overflow": "hidden",
+                                "textOverflow": "ellipsis",
+                                "whiteSpace": "nowrap"
+                              }
+                            },
+                            "children": "Calendar invite moved"
+                          },
+                          {
+                            "component": "Text",
+                            "props": {
+                              "variant": "muted",
+                              "size": "sm",
+                              "style": {
+                                "display": "block",
+                                "overflow": "hidden",
+                                "textOverflow": "ellipsis",
+                                "whiteSpace": "nowrap"
+                              }
+                            },
+                            "children": "All good! Moved the invite, does that time work?"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "component": "Stack",
+                    "props": {
+                      "direction": "row",
+                      "align": "start",
+                      "style": {
+                        "gap": "var(--sk-space-5)",
+                        "padding": "var(--sk-space-5) var(--sk-space-6)",
+                        "boxSizing": "border-box"
+                      }
+                    },
+                    "children": [
+                      {
+                        "component": "ThumbnailRoot",
+                        "props": {
+                          "shape": "circle",
+                          "size": "md",
+                          "aria-label": "Tom"
+                        },
+                        "children": [
+                          {
+                            "component": "ThumbnailFallback",
+                            "children": "T"
+                          }
+                        ]
+                      },
+                      {
+                        "component": "Stack",
+                        "props": {
+                          "direction": "column",
+                          "style": {
+                            "gap": "var(--sk-space-2)",
+                            "flex": 1,
+                            "minWidth": 0
+                          }
+                        },
+                        "children": [
+                          {
+                            "component": "Stack",
+                            "props": {
+                              "direction": "row",
+                              "align": "baseline",
+                              "justify": "between",
+                              "style": {
+                                "gap": "var(--sk-space-4)"
+                              }
+                            },
+                            "children": [
+                              {
+                                "component": "Stack",
+                                "props": {
+                                  "direction": "row",
+                                  "align": "baseline",
+                                  "style": {
+                                    "gap": "var(--sk-space-3)"
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "component": "Text",
+                                    "props": {
+                                      "size": "sm",
+                                      "weight": "normal"
+                                    },
+                                    "children": "Tom"
+                                  },
+                                  {
+                                    "component": "Text",
+                                    "props": {
+                                      "variant": "muted",
+                                      "size": "xs"
+                                    },
+                                    "children": "26"
+                                  }
+                                ]
+                              },
+                              {
+                                "component": "Text",
+                                "props": {
+                                  "variant": "muted",
+                                  "size": "xs"
+                                },
+                                "children": "9:15 AM"
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Text",
+                            "props": {
+                              "size": "sm",
+                              "weight": "normal",
+                              "style": {
+                                "display": "block",
+                                "overflow": "hidden",
+                                "textOverflow": "ellipsis",
+                                "whiteSpace": "nowrap"
+                              }
+                            },
+                            "children": "Speed feedback"
+                          },
+                          {
+                            "component": "Text",
+                            "props": {
+                              "variant": "muted",
+                              "size": "sm",
+                              "style": {
+                                "display": "block",
+                                "overflow": "hidden",
+                                "textOverflow": "ellipsis",
+                                "whiteSpace": "nowrap"
+                              }
+                            },
+                            "children": "Absolutely blown away by the speed!!!!! Also loving the reply suggestions, not sure how it managed to catch that we"
+                          },
+                          {
+                            "component": "Stack",
+                            "props": {
+                              "direction": "row",
+                              "wrap": true,
+                              "style": {
+                                "gap": "var(--sk-space-3)"
+                              }
+                            },
+                            "children": [
+                              {
+                                "component": "Badge",
+                                "props": {
+                                  "variant": "tag",
+                                  "color": "green"
+                                },
+                                "children": "Customers"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "component": "Separator",
+            "props": {
+              "orientation": "vertical",
+              "style": {
+                "alignSelf": "stretch"
+              }
+            }
+          },
+          {
+            "component": "Stack",
+            "props": {
+              "direction": "column",
+              "style": {
+                "gap": "var(--sk-space-6)",
+                "flex": 1,
+                "minWidth": 0,
+                "padding": "var(--sk-space-8)",
+                "overflowY": "auto",
+                "boxSizing": "border-box"
+              }
+            },
+            "children": [
+              {
+                "component": "Stack",
+                "props": {
+                  "direction": "row",
+                  "align": "center",
+                  "justify": "between",
+                  "style": {
+                    "gap": "var(--sk-space-4)"
+                  }
+                },
+                "children": [
+                  {
+                    "component": "Stack",
+                    "props": {
+                      "direction": "row",
+                      "style": {
+                        "gap": "var(--sk-space-2)"
+                      }
+                    },
+                    "children": [
+                      {
+                        "component": "TooltipRoot",
+                        "children": [
+                          {
+                            "component": "TooltipTrigger",
+                            "props": {
+                              "render": {
+                                "$node": {
+                                  "component": "Button",
+                                  "props": {
+                                    "variant": "ghost",
+                                    "size": "md",
+                                    "label": "Archive",
+                                    "icon": true
+                                  },
+                                  "children": [
+                                    {
+                                      "component": "Icon",
+                                      "props": {
+                                        "size": "md"
+                                      },
+                                      "children": [
+                                        {
+                                          "component": "icon:Archive"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "component": "TooltipPortal",
+                            "children": [
+                              {
+                                "component": "TooltipPositioner",
+                                "props": {
+                                  "sideOffset": 6
+                                },
+                                "children": [
+                                  {
+                                    "component": "TooltipPopup",
+                                    "children": "Archive"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "component": "TooltipRoot",
+                        "children": [
+                          {
+                            "component": "TooltipTrigger",
+                            "props": {
+                              "render": {
+                                "$node": {
+                                  "component": "Button",
+                                  "props": {
+                                    "variant": "ghost",
+                                    "size": "md",
+                                    "label": "Star",
+                                    "icon": true
+                                  },
+                                  "children": [
+                                    {
+                                      "component": "Icon",
+                                      "props": {
+                                        "size": "md"
+                                      },
+                                      "children": [
+                                        {
+                                          "component": "icon:Star"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "component": "TooltipPortal",
+                            "children": [
+                              {
+                                "component": "TooltipPositioner",
+                                "props": {
+                                  "sideOffset": 6
+                                },
+                                "children": [
+                                  {
+                                    "component": "TooltipPopup",
+                                    "children": "Star"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "component": "TooltipRoot",
+                        "children": [
+                          {
+                            "component": "TooltipTrigger",
+                            "props": {
+                              "render": {
+                                "$node": {
+                                  "component": "Button",
+                                  "props": {
+                                    "variant": "ghost",
+                                    "size": "md",
+                                    "label": "Delete",
+                                    "icon": true
+                                  },
+                                  "children": [
+                                    {
+                                      "component": "Icon",
+                                      "props": {
+                                        "size": "md"
+                                      },
+                                      "children": [
+                                        {
+                                          "component": "icon:Trash"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "component": "TooltipPortal",
+                            "children": [
+                              {
+                                "component": "TooltipPositioner",
+                                "props": {
+                                  "sideOffset": 6
+                                },
+                                "children": [
+                                  {
+                                    "component": "TooltipPopup",
+                                    "children": "Delete"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "component": "Stack",
+                    "props": {
+                      "direction": "row",
+                      "align": "center",
+                      "style": {
+                        "gap": "var(--sk-space-4)"
+                      }
+                    },
+                    "children": [
+                      {
+                        "component": "Button",
+                        "props": {
+                          "variant": "outline",
+                          "size": "sm"
+                        },
+                        "children": "Snooze"
+                      },
+                      {
+                        "component": "TooltipRoot",
+                        "children": [
+                          {
+                            "component": "TooltipTrigger",
+                            "props": {
+                              "render": {
+                                "$node": {
+                                  "component": "Button",
+                                  "props": {
+                                    "variant": "ghost",
+                                    "size": "md",
+                                    "label": "Share thread",
+                                    "icon": true
+                                  },
+                                  "children": [
+                                    {
+                                      "component": "Icon",
+                                      "props": {
+                                        "size": "md"
+                                      },
+                                      "children": [
+                                        {
+                                          "component": "icon:ShareAndroid"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "component": "TooltipPortal",
+                            "children": [
+                              {
+                                "component": "TooltipPositioner",
+                                "props": {
+                                  "sideOffset": 6
+                                },
+                                "children": [
+                                  {
+                                    "component": "TooltipPopup",
+                                    "children": "Share thread"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "component": "Separator",
+                "props": {
+                  "orientation": "horizontal",
+                  "style": {
+                    "alignSelf": "stretch"
+                  }
+                }
+              },
+              {
+                "component": "Stack",
+                "props": {
+                  "direction": "row",
+                  "align": "start",
+                  "justify": "between",
+                  "style": {
+                    "gap": "var(--sk-space-6)"
+                  }
+                },
+                "children": [
+                  {
+                    "component": "Stack",
+                    "props": {
+                      "direction": "column",
+                      "style": {
+                        "gap": "var(--sk-space-4)"
+                      }
+                    },
+                    "children": [
+                      {
+                        "component": "Heading",
+                        "props": {
+                          "level": 2,
+                          "size": 3
+                        },
+                        "children": "Next steps - Scape"
+                      },
+                      {
+                        "component": "Stack",
+                        "props": {
+                          "direction": "row",
+                          "align": "center",
+                          "style": {
+                            "gap": "var(--sk-space-4)"
+                          }
+                        },
+                        "children": [
+                          {
+                            "component": "ThumbnailRoot",
+                            "props": {
+                              "shape": "circle",
+                              "size": "sm",
+                              "aria-label": "Melvin"
+                            },
+                            "children": [
+                              {
+                                "component": "ThumbnailFallback",
+                                "children": "M"
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Stack",
+                            "props": {
+                              "direction": "column",
+                              "style": {
+                                "gap": "0"
+                              }
+                            },
+                            "children": [
+                              {
+                                "component": "Text",
+                                "props": {
+                                  "size": "sm",
+                                  "weight": "semibold"
+                                },
+                                "children": "Melvin, Josh, Nate"
+                              },
+                              {
+                                "component": "Text",
+                                "props": {
+                                  "variant": "muted",
+                                  "size": "xs"
+                                },
+                                "children": "to me · 2:31 PM"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "component": "Stack",
+                    "props": {
+                      "direction": "row",
+                      "style": {
+                        "gap": "var(--sk-space-3)"
+                      }
+                    },
+                    "children": [
+                      {
+                        "component": "Badge",
+                        "props": {
+                          "variant": "tag",
+                          "color": "green"
+                        },
+                        "children": "Customers"
+                      },
+                      {
+                        "component": "Badge",
+                        "props": {
+                          "variant": "tag",
+                          "color": "red"
+                        },
+                        "children": "Reply"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "component": "Stack",
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "gap": "var(--sk-space-5)"
+                  }
+                },
+                "children": [
+                  {
+                    "component": "Text",
+                    "props": {
+                      "size": "md",
+                      "style": {
+                        "display": "block"
+                      }
+                    },
+                    "children": "Hi team,"
+                  },
+                  {
+                    "component": "Text",
+                    "props": {
+                      "size": "md",
+                      "style": {
+                        "display": "block"
+                      }
+                    },
+                    "children": "Looped in our RevOps lead too. We suggest an expansion to 200 seats as a next step, and that we start with the sales and support teams next month."
+                  },
+                  {
+                    "component": "Text",
+                    "props": {
+                      "size": "md",
+                      "style": {
+                        "display": "block"
+                      }
+                    },
+                    "children": "Could you send over pricing for the larger tier, along with the security questionnaire? Happy to jump on a call Thursday if that's easier."
+                  },
+                  {
+                    "component": "Text",
+                    "props": {
+                      "size": "md",
+                      "style": {
+                        "display": "block"
+                      }
+                    },
+                    "children": "Thanks again - the whole team has been loving it."
+                  }
+                ]
+              },
+              {
+                "component": "Separator",
+                "props": {
+                  "orientation": "horizontal",
+                  "style": {
+                    "alignSelf": "stretch"
+                  }
+                }
+              },
+              {
+                "component": "Stack",
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "gap": "var(--sk-space-5)"
+                  }
+                },
+                "children": [
+                  {
+                    "component": "RichTextarea",
+                    "props": {
+                      "label": "Reply",
+                      "placeholder": "Write a reply…",
+                      "style": {
+                        "width": "100%",
+                        "boxSizing": "border-box"
+                      }
+                    }
+                  },
+                  {
+                    "component": "Stack",
+                    "props": {
+                      "direction": "row",
+                      "align": "center",
+                      "justify": "between",
+                      "style": {
+                        "gap": "var(--sk-space-4)"
+                      }
+                    },
+                    "children": [
+                      {
+                        "component": "FieldRoot",
+                        "children": [
+                          {
+                            "component": "FieldItem",
+                            "children": [
+                              {
+                                "component": "Switch",
+                                "props": {
+                                  "defaultChecked": true
+                                }
+                              },
+                              {
+                                "component": "FieldLabel",
+                                "children": "Archive after sending"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "component": "Stack",
+                        "props": {
+                          "direction": "row",
+                          "style": {
+                            "gap": "var(--sk-space-4)"
+                          }
+                        },
+                        "children": [
+                          {
+                            "component": "Button",
+                            "props": {
+                              "variant": "outline",
+                              "size": "md"
+                            },
+                            "children": "Discard"
+                          },
+                          {
+                            "component": "Button",
+                            "props": {
+                              "variant": "default",
+                              "size": "md"
+                            },
+                            "children": "Send reply"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
