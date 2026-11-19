@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 import { commitRoot, forgetSpec, redo, undo, useSpecs, useSpecsLoaded } from "../spec/store";
 import { removeNode, parsePath } from "../spec/ops";
 import { seedExamples } from "../showcase";
@@ -55,29 +55,41 @@ function loadJSON<T>(key: string, fallback: T): T {
   }
 }
 
-/** Gives every frame without a stored position one: left to right, wrapping
- * into a new row once a row is two desktop frames wide, so the fit-to-content
- * first view stays readable however many screens there are. */
+/** Gives every frame without a stored position one. A new frame never lands on
+ * an existing one: it goes to the right of the last row (wrapping to a new row
+ * underneath once a row is two desktop frames wide), and is nudged right of
+ * anything it would still overlap. */
 function placeFrames(stored: Layout, specs: Spec[]): Layout {
   const next: Layout = { ...stored };
   const ROW_WIDTH = 2 * 1280 + 3 * GAP;
-  let cursorX = GAP;
-  let rowY = GAP;
-  let rowHeight = 0;
-  specs.forEach((spec) => {
+  const placed = () => specs.filter((s) => next[s.id]).map((s) => next[s.id]);
+  const overlaps = (r: Frame) => placed().filter((f) => r.x < f.x + f.width && r.x + r.width > f.x && r.y < f.y + f.height && r.y + r.height > f.y);
+
+  for (const spec of specs) {
+    if (next[spec.id]) continue;
     const width = spec.frame?.width ?? DEFAULT_FRAME_WIDTH;
     const height = spec.frame?.height ?? DEFAULT_FRAME_HEIGHT;
-    if (!next[spec.id]) {
-      if (cursorX > GAP && cursorX + width > ROW_WIDTH) {
-        cursorX = GAP;
-        rowY += rowHeight + GAP;
-        rowHeight = 0;
+    const frames = placed();
+    let x = GAP;
+    let y = GAP;
+    if (frames.length > 0) {
+      // Right of the bottom row; under everything once that row is full.
+      const rowY = Math.max(...frames.map((f) => f.y));
+      x = Math.max(...frames.filter((f) => f.y === rowY).map((f) => f.x + f.width)) + GAP;
+      y = rowY;
+      if (x + width > ROW_WIDTH) {
+        x = GAP;
+        y = Math.max(...frames.map((f) => f.y + f.height)) + GAP;
       }
-      next[spec.id] = { x: cursorX, y: rowY, width, height };
     }
-    cursorX = Math.max(cursorX, next[spec.id].x + next[spec.id].width + GAP);
-    rowHeight = Math.max(rowHeight, next[spec.id].height);
-  });
+    // Still on top of something (a frame dragged into the way)? Step past it.
+    let hit = overlaps({ x, y, width, height });
+    while (hit.length > 0) {
+      x = Math.max(...hit.map((f) => f.x + f.width)) + GAP;
+      hit = overlaps({ x, y, width, height });
+    }
+    next[spec.id] = { x, y, width, height };
+  }
   return next;
 }
 
@@ -123,18 +135,79 @@ function CanvasView() {
     initialView ? initialView.zoom : clamp(loadJSON(ZOOM_KEY, 1), MIN_ZOOM, MAX_ZOOM),
   );
   const [viewport, setViewport] = useState({ width: window.innerWidth, height: window.innerHeight });
-  // The wheel handler and the card/resize drag math both need the CURRENT
-  // pan/zoom on every event, not what a `[]`-dep effect closed over at
-  // mount — refs kept in sync (and updated inline, ahead of the next
-  // render) so rapid wheel bursts never compute from a stale value.
+  // The view (pan + zoom) lives in refs and is written straight to the world
+  // element's transform — a wheel or drag gesture fires many events per frame,
+  // and routing each through React state re-rendered the whole canvas every
+  // time. React state (`pan` / `zoom` above) only mirrors the view a moment
+  // after a gesture settles; it drives what's mounted (frames in view), the
+  // footer and persistence, none of which need to follow a gesture event by event.
   const panRef = useRef(pan);
   const zoomRef = useRef(zoom);
-  useEffect(() => {
-    panRef.current = pan;
-  }, [pan]);
-  useEffect(() => {
-    zoomRef.current = zoom;
-  }, [zoom]);
+  const worldRef = useRef<HTMLDivElement>(null);
+  const settleTimer = useRef<number | undefined>(undefined);
+
+  const applyTransform = useCallback(() => {
+    const world = worldRef.current;
+    if (world) world.style.transform = `translate(${panRef.current.x}px, ${panRef.current.y}px) scale(${zoomRef.current})`;
+  }, []);
+
+  const setView = useCallback(
+    (nextPan: Point, nextZoom: number) => {
+      panRef.current = nextPan;
+      zoomRef.current = nextZoom;
+      const world = worldRef.current;
+      if (world) {
+        // While a gesture is under way the layer is promoted, so the browser
+        // moves/scales the already-painted frames instead of repainting them.
+        world.style.willChange = "transform";
+        applyTransform();
+      }
+      window.clearTimeout(settleTimer.current);
+      settleTimer.current = window.setTimeout(() => {
+        if (worldRef.current) worldRef.current.style.willChange = "auto"; // re-rasterize crisp at the new scale
+        setPan(panRef.current);
+        setZoom(zoomRef.current);
+      }, 140);
+    },
+    [applyTransform],
+  );
+
+  // Animated moves of the view (zooming to a frame). Any manual pan or zoom
+  // cancels one in progress.
+  const animRef = useRef<number | undefined>(undefined);
+  const cancelAnim = useCallback(() => {
+    if (animRef.current !== undefined) cancelAnimationFrame(animRef.current);
+    animRef.current = undefined;
+  }, []);
+  const animateTo = useCallback(
+    (target: { pan: Point; zoom: number }) => {
+      cancelAnim();
+      const from = { pan: panRef.current, zoom: zoomRef.current };
+      const start = performance.now();
+      const DURATION = 320;
+      const step = (now: number) => {
+        const t = Math.min(1, (now - start) / DURATION);
+        const e = 1 - Math.pow(1 - t, 3); // ease-out cubic
+        // Interpolate the zoom geometrically so it feels even, and move the pan
+        // so the point being zoomed on stays on the straight line between views.
+        const z = from.zoom * Math.pow(target.zoom / from.zoom, e);
+        setView({ x: from.pan.x + (target.pan.x - from.pan.x) * e, y: from.pan.y + (target.pan.y - from.pan.y) * e }, z);
+        animRef.current = t < 1 ? requestAnimationFrame(step) : undefined;
+      };
+      animRef.current = requestAnimationFrame(step);
+    },
+    [cancelAnim, setView],
+  );
+
+  // Initial mount, and any change of the mirrored state, writes the transform.
+  useLayoutEffect(() => {
+    applyTransform();
+  }, [pan, zoom, applyTransform]);
+
+  // Frames not being dragged keep stable props so they don't re-render while
+  // another card moves: the handlers read the latest layout from a ref.
+  const layoutRef = useRef(layout);
+  layoutRef.current = layout;
   const { selectedSpecId, setSelectedSpecId, editMode, selectedNode, setSelectedNode } = useSelection();
   // Deletion is irreversible (removes the real spec file from ./specs), so
   // both entry points — the delete button on a card and the Delete/
@@ -178,39 +251,112 @@ function CanvasView() {
   const handleBackgroundMouseDown = useCallback(
     (e: ReactMouseEvent) => {
       if (e.target !== e.currentTarget) return;
-      dragRef.current = { type: "pan", startMouse: { x: e.clientX, y: e.clientY }, startPan: pan };
+      cancelAnim();
+      dragRef.current = { type: "pan", startMouse: { x: e.clientX, y: e.clientY }, startPan: panRef.current };
       setSelectedSpecId(null);
       setSelectedNode(null); // clicking the bare canvas deselects, which closes the inspector
     },
-    [pan, setSelectedSpecId, setSelectedNode],
+    [setSelectedSpecId, setSelectedNode, cancelAnim],
   );
 
+  // Pan from anywhere — over a frame too — with the middle mouse button, or
+  // with Space held (the Figma/Sketch hand). Capturing at the canvas puts this
+  // ahead of whatever the frame's contents would do with the press.
+  const spaceHeld = useRef(false);
+  const [handCursor, setHandCursor] = useState(false);
+  const handlePanCapture = useCallback((e: ReactMouseEvent) => {
+    if (!(e.button === 1 || (e.button === 0 && spaceHeld.current))) return;
+    e.preventDefault();
+    e.stopPropagation();
+    cancelAnim();
+    dragRef.current = { type: "pan", startMouse: { x: e.clientX, y: e.clientY }, startPan: panRef.current };
+  }, [cancelAnim]);
+
+  useEffect(() => {
+    const typing = (t: EventTarget | null) => {
+      const el = t as HTMLElement | null;
+      return el?.tagName === "INPUT" || el?.tagName === "TEXTAREA" || el?.tagName === "SELECT" || Boolean(el?.isContentEditable);
+    };
+    const down = (e: KeyboardEvent) => {
+      if (e.code !== "Space" || typing(e.target) || e.repeat) {
+        if (e.code === "Space" && !typing(e.target)) e.preventDefault();
+        return;
+      }
+      e.preventDefault(); // no page scroll / no button activation while holding the hand
+      spaceHeld.current = true;
+      setHandCursor(true);
+    };
+    const up = (e: KeyboardEvent) => {
+      if (e.code !== "Space") return;
+      spaceHeld.current = false;
+      setHandCursor(false);
+    };
+    const blur = () => {
+      spaceHeld.current = false;
+      setHandCursor(false);
+    };
+    window.addEventListener("keydown", down);
+    window.addEventListener("keyup", up);
+    window.addEventListener("blur", blur);
+    return () => {
+      window.removeEventListener("keydown", down);
+      window.removeEventListener("keyup", up);
+      window.removeEventListener("blur", blur);
+    };
+  }, []);
+
   const handleCardHandleMouseDown = useCallback(
-    (id: string) => (e: ReactMouseEvent) => {
+    (id: string, e: ReactMouseEvent) => {
       e.stopPropagation();
       dragRef.current = {
         type: "card",
         id,
         startMouse: { x: e.clientX, y: e.clientY },
-        startPos: { x: layout[id].x, y: layout[id].y },
+        startPos: { x: layoutRef.current[id].x, y: layoutRef.current[id].y },
       };
       setSelectedSpecId(id);
     },
-    [layout, setSelectedSpecId],
+    [setSelectedSpecId],
   );
 
   const handleResizeMouseDown = useCallback(
-    (id: string) => (e: ReactMouseEvent) => {
+    (id: string, e: ReactMouseEvent) => {
       e.stopPropagation();
       dragRef.current = {
         type: "resize",
         id,
         startMouse: { x: e.clientX, y: e.clientY },
-        startSize: { width: layout[id].width, height: layout[id].height },
+        startSize: { width: layoutRef.current[id].width, height: layoutRef.current[id].height },
       };
       setSelectedSpecId(id);
     },
-    [layout, setSelectedSpecId],
+    [setSelectedSpecId],
+  );
+
+  const handleDeleteClick = useCallback((spec: Spec) => setPendingDelete(spec), []);
+
+  // Double-click a frame's header: zoom so the whole frame (header included)
+  // fills the screen, clear of the top bar.
+  const handleHeaderDoubleClick = useCallback(
+    (id: string) => {
+      const frame = layoutRef.current[id];
+      const el = containerRef.current;
+      if (!frame || !el) return;
+      const HEADER = 44; // the name bar above the artboard
+      const margin = 24;
+      const top = 72; // below the top bar
+      const w = frame.width;
+      const h = frame.height + HEADER;
+      const availW = el.clientWidth - 2 * margin;
+      const availH = el.clientHeight - top - margin;
+      const zoom = clamp(Math.min(availW / w, availH / h), MIN_ZOOM, MAX_ZOOM);
+      animateTo({
+        zoom,
+        pan: { x: margin + (availW - w * zoom) / 2 - frame.x * zoom, y: top + (availH - h * zoom) / 2 - frame.y * zoom },
+      });
+      setSelectedSpecId(id);
+    },
+    [animateTo, setSelectedSpecId],
   );
 
   useEffect(() => {
@@ -225,7 +371,7 @@ function CanvasView() {
       const dx = e.clientX - drag.startMouse.x;
       const dy = e.clientY - drag.startMouse.y;
       if (drag.type === "pan") {
-        setPan({ x: drag.startPan.x + dx, y: drag.startPan.y + dy });
+        setView({ x: drag.startPan.x + dx, y: drag.startPan.y + dy }, zoomRef.current);
       } else if (drag.type === "card") {
         const z = zoomRef.current;
         setLayout((prev) => ({
@@ -253,23 +399,22 @@ function CanvasView() {
       window.removeEventListener("mousemove", onMove);
       window.removeEventListener("mouseup", onUp);
     };
-  }, []);
+  }, [setView]);
 
   // Figma-style zoom-to-a-point: the given content point stays put on
   // screen while everything scales around it. Shared by the wheel handler
   // (cursor position) and the keyboard shortcuts (viewport center).
-  const zoomAt = useCallback((screenX: number, screenY: number, factor: number) => {
-    const prevZoom = zoomRef.current;
-    const prevPan = panRef.current;
-    const nextZoom = clamp(prevZoom * factor, MIN_ZOOM, MAX_ZOOM);
-    const contentX = (screenX - prevPan.x) / prevZoom;
-    const contentY = (screenY - prevPan.y) / prevZoom;
-    const nextPan = { x: screenX - contentX * nextZoom, y: screenY - contentY * nextZoom };
-    zoomRef.current = nextZoom;
-    panRef.current = nextPan;
-    setZoom(nextZoom);
-    setPan(nextPan);
-  }, []);
+  const zoomAt = useCallback(
+    (screenX: number, screenY: number, factor: number) => {
+      const prevZoom = zoomRef.current;
+      const prevPan = panRef.current;
+      const nextZoom = clamp(prevZoom * factor, MIN_ZOOM, MAX_ZOOM);
+      const contentX = (screenX - prevPan.x) / prevZoom;
+      const contentY = (screenY - prevPan.y) / prevZoom;
+      setView({ x: screenX - contentX * nextZoom, y: screenY - contentY * nextZoom }, nextZoom);
+    },
+    [setView],
+  );
 
   // A native (non-passive) listener is required — React's onWheel is
   // passive by default, so preventDefault() inside it can't actually stop
@@ -280,6 +425,7 @@ function CanvasView() {
 
     function onWheel(e: WheelEvent) {
       e.preventDefault();
+      cancelAnim();
       const rect = el!.getBoundingClientRect();
       const mouseX = e.clientX - rect.left;
       const mouseY = e.clientY - rect.top;
@@ -296,15 +442,13 @@ function CanvasView() {
         // wheel usually only ever reports deltaY.
         const dx = e.shiftKey && e.deltaX === 0 ? e.deltaY : e.deltaX;
         const dy = e.shiftKey && e.deltaX === 0 ? 0 : e.deltaY;
-        const nextPan = { x: panRef.current.x - dx, y: panRef.current.y - dy };
-        panRef.current = nextPan;
-        setPan(nextPan);
+        setView({ x: panRef.current.x - dx, y: panRef.current.y - dy }, zoomRef.current);
       }
     }
 
     el.addEventListener("wheel", onWheel, { passive: false });
     return () => el.removeEventListener("wheel", onWheel);
-  }, [zoomAt]);
+  }, [zoomAt, setView, cancelAnim]);
 
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
@@ -375,14 +519,9 @@ function CanvasView() {
   useEffect(() => {
     if (!fitAfterSeed || specs.length === 0 || !specs.every((s) => layout[s.id])) return;
     const view = fitView(specs.map((s) => layout[s.id]));
-    if (view) {
-      panRef.current = view.pan;
-      zoomRef.current = view.zoom;
-      setPan(view.pan);
-      setZoom(view.zoom);
-    }
+    if (view) setView(view.pan, view.zoom);
     setFitAfterSeed(false);
-  }, [fitAfterSeed, specs, layout]);
+  }, [fitAfterSeed, specs, layout, setView]);
 
   // Cmd/Ctrl +/-/0 — the standard Figma zoom shortcuts, centered on the
   // current viewport center (Figma does the same for the keyboard versions;
@@ -425,15 +564,16 @@ function CanvasView() {
   return (
     <div
       ref={containerRef}
-      className="h-full w-full canvas-texture overflow-hidden relative cursor-default"
+      className={`h-full w-full canvas-texture overflow-hidden relative ${handCursor ? "hand-cursor" : "cursor-default"}`}
+      onMouseDownCapture={handlePanCapture}
       onMouseDown={handleBackgroundMouseDown}
     >
       <div
+        ref={worldRef}
         style={{
           position: "absolute",
           left: 0,
           top: 0,
-          transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
           transformOrigin: "0 0",
         }}
       >
@@ -450,9 +590,10 @@ function CanvasView() {
               height={frame.height}
               live={isVisible(frame)}
               selected={selectedSpecId === spec.id}
-              onHandleMouseDown={handleCardHandleMouseDown(spec.id)}
-              onResizeMouseDown={handleResizeMouseDown(spec.id)}
-              onDeleteClick={() => setPendingDelete(spec)}
+              onHandleMouseDown={handleCardHandleMouseDown}
+              onResizeMouseDown={handleResizeMouseDown}
+              onDeleteClick={handleDeleteClick}
+              onHeaderDoubleClick={handleHeaderDoubleClick}
             />
           );
         })}
