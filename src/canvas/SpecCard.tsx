@@ -1,4 +1,4 @@
-import { useState, type MouseEvent } from "react";
+import { memo, useMemo, useState, type MouseEvent } from "react";
 import type { Spec } from "../spec/types";
 import { FrameContext } from "../spec/frameContext";
 import { renderSpec, collectUnknownComponents, isBuiltinComponent, SPEC_PATH_ATTR } from "../spec/renderSpec";
@@ -20,12 +20,41 @@ type SpecCardProps = {
   height: number;
   live: boolean;
   selected?: boolean;
-  onHandleMouseDown: (e: MouseEvent) => void;
-  onResizeMouseDown: (e: MouseEvent) => void;
-  onDeleteClick: () => void;
+  /** Stable callbacks that take the frame's id/spec, so a card's props only
+   * change when ITS position, size or content does (see the memo below). */
+  onHandleMouseDown: (id: string, e: MouseEvent) => void;
+  onResizeMouseDown: (id: string, e: MouseEvent) => void;
+  onDeleteClick: (spec: Spec) => void;
+  /** Double-clicking the header zooms the view to this frame. */
+  onHeaderDoubleClick: (id: string) => void;
 };
 
-export function SpecCard({
+/**
+ * The rendered contents of a frame. Memoized on its own: panning, zooming,
+ * moving or resizing a card and hovering inside edit mode all re-render the
+ * card around it, and none of that should re-render (potentially hundreds of
+ * components of) its contents.
+ */
+const FrameBody = memo(function FrameBody({ spec, edit, frameEl }: { spec: Spec; edit: boolean; frameEl: HTMLElement | null }) {
+  return (
+    <ErrorBoundary
+      key={spec.id}
+      fallback={(error) => (
+        <Text
+          size="xs"
+          variant="danger"
+          style={{ display: "block", margin: "var(--sk-space-4, 8px)", padding: "var(--sk-space-4, 8px)", border: "1.5px dashed currentColor", borderRadius: "var(--sk-radius-lg, 8px)" }}
+        >
+          Threw while rendering: {error.message}
+        </Text>
+      )}
+    >
+      <FrameContext.Provider value={frameEl}>{renderSpec(spec, { edit })}</FrameContext.Provider>
+    </ErrorBoundary>
+  );
+});
+
+export const SpecCard = memo(function SpecCard({
   spec,
   x,
   y,
@@ -36,6 +65,7 @@ export function SpecCard({
   onHandleMouseDown,
   onResizeMouseDown,
   onDeleteClick,
+  onHeaderDoubleClick,
 }: SpecCardProps) {
   const [frameEl, setFrameEl] = useState<HTMLElement | null>(null);
   const { editMode, setSelectedNode, setHoveredNode, setSelectedSpecId } = useSelection();
@@ -79,9 +109,10 @@ export function SpecCard({
         onContextMenuCapture: swallow,
       }
     : {};
-  const unknown = live
-    ? collectUnknownComponents(spec.root, (n) => isBuiltinComponent(n) || isKnownComponent(n))
-    : new Set<string>();
+  const unknown = useMemo(
+    () => (live ? collectUnknownComponents(spec.root, (n) => isBuiltinComponent(n) || isKnownComponent(n)) : new Set<string>()),
+    [live, spec],
+  );
 
   return (
     <div style={{ position: "absolute", left: x, top: y, width }}>
@@ -90,7 +121,8 @@ export function SpecCard({
         align="center"
         justify="between"
         gap="4"
-        onMouseDown={onHandleMouseDown}
+        onMouseDown={(e: MouseEvent) => onHandleMouseDown(spec.id, e)}
+        onDoubleClick={() => onHeaderDoubleClick(spec.id)}
         style={{
           cursor: "grab",
           userSelect: "none",
@@ -125,7 +157,7 @@ export function SpecCard({
                     size="sm"
                     onClick={(e: MouseEvent) => {
                       e.stopPropagation();
-                      onDeleteClick();
+                      onDeleteClick(spec);
                     }}
                     onMouseDown={(e: MouseEvent) => e.stopPropagation()}
                   >
@@ -172,27 +204,14 @@ export function SpecCard({
           }}
         >
           {live ? (
-            <ErrorBoundary
-              key={spec.id}
-              fallback={(error) => (
-                <Text
-                  size="xs"
-                  variant="danger"
-                  style={{ display: "block", margin: "var(--sk-space-4, 8px)", padding: "var(--sk-space-4, 8px)", border: "1.5px dashed currentColor", borderRadius: "var(--sk-radius-lg, 8px)" }}
-                >
-                  Threw while rendering: {error.message}
-                </Text>
-              )}
-            >
-              <FrameContext.Provider value={frameEl}>{renderSpec(spec, { edit: editMode })}</FrameContext.Provider>
-            </ErrorBoundary>
+            <FrameBody spec={spec} edit={editMode} frameEl={frameEl} />
           ) : (
             <div style={{ width: "100%", height: "100%", background: "var(--color-ink-100)" }} />
           )}
         </div>
 
         <div
-          onMouseDown={onResizeMouseDown}
+          onMouseDown={(e: MouseEvent) => onResizeMouseDown(spec.id, e)}
           title="Drag to resize"
           style={{
             position: "absolute",
@@ -216,4 +235,4 @@ export function SpecCard({
       </div>
     </div>
   );
-}
+});

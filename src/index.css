@@ -111,3 +111,9 @@ body {
       10 10,
     zoom-in !important;
 }
+
+/* Holding Space turns the whole canvas into a hand, frames included. */
+.hand-cursor,
+.hand-cursor * {
+  cursor: grab !important;
+}
