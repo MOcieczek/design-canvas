@@ -12,9 +12,8 @@ dist
 dist-ssr
 *.local
 
-# Cloned repos (this tool's PR/render targets), not part of this tool's own repo
+# Cloned repos (written by the git-clone import), not part of this tool's own repo
 /repos/
-/app/
 
 # Local workspace state (which repo is imported, per-repo render-configs)
 /workspace.json

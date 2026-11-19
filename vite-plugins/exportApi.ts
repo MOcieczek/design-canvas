@@ -4,7 +4,8 @@ import path from "node:path";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { readJsonBody, sendJson } from "./httpUtil.ts";
-import { loadWorkspace } from "./workspace/generate.mjs";
+import { readWorkspace, requireApp } from "./workspace/config.mjs";
+import { describeAppLink } from "./workspace/appLink.mjs";
 
 const run = promisify(execFile);
 
@@ -22,21 +23,42 @@ function slugify(name: string): string {
  * modules via ssrLoadModule so there's exactly one implementation of
  * "spec -> component tree -> output" for the canvas and for exports.
  */
-export function exportApiPlugin(): Plugin {
+export function exportApiPlugin(toolRoot: string): Plugin {
+  const specsDir = path.join(toolRoot, "specs");
+
+  /** Every spec file, parsed (read straight from disk — never imported, so the
+   * spec files stay out of Vite's module graph and saving one can't reload the page). */
+  async function readSpecs(): Promise<any[]> {
+    const out: any[] = [];
+    for (const file of (await fs.readdir(specsDir).catch(() => [] as string[])).sort()) {
+      if (!file.endsWith(".json")) continue;
+      try {
+        out.push(JSON.parse(await fs.readFile(path.join(specsDir, file), "utf-8")));
+      } catch {
+        // not a spec file we understand
+      }
+    }
+    return out;
+  }
+
   return {
     name: "design-canvas-export-api",
+    // A spec file changing is announced to the canvas by the watcher below; it
+    // must not make Vite reload the page and lose the live editing state.
+    handleHotUpdate({ file }) {
+      if (file.startsWith(specsDir) && file.endsWith(".json")) return [];
+    },
     configureServer(server: ViteDevServer) {
       server.middlewares.use("/api/export/pr", async (req, res) => {
         if (req.method !== "POST") return sendJson(res, 405, { ok: false, error: "POST only" });
         try {
           const { specId } = await readJsonBody(req);
 
-          const { loadSpecs } = await server.ssrLoadModule("/src/spec/loadSpecs.ts");
           const { serializeSpecToJSX, specFileName, specComponentName } = await server.ssrLoadModule(
             "/src/spec/serializeToJSX.ts",
           );
 
-          const spec = loadSpecs().find((s: any) => s.id === specId);
+          const spec = await readSpecs().then((all) => all.find((s: any) => s.id === specId));
           if (!spec) throw new Error(`Unknown spec id "${specId}"`);
 
           // Throws if the spec references anything outside the design system.
@@ -44,25 +66,15 @@ export function exportApiPlugin(): Plugin {
           const fileName = specFileName(spec);
           const componentName = specComponentName(spec);
 
-          // `app.localPath` in workspace.json (mirrors designSystem.localPath) points
-          // Open PR at a real app repo elsewhere on disk — not owned or cloned by
-          // this tool, same as a local-folder design system. No bundled fallback:
-          // an app repo not being configured is a real "you haven't set this up
-          // yet" state, not something to paper over with a mock stand-in.
-          const ws = loadWorkspace(process.cwd());
-          if (!ws.app?.localPath) {
-            throw new Error(
-              `No app repo configured. Add { "app": { "localPath": "<absolute path>" } } to workspace.json, pointing at a real local clone of the app to target.`,
-            );
-          }
-          const appDir = path.resolve(ws.app.localPath);
-          const appExists = await fs
-            .access(appDir)
-            .then(() => true)
-            .catch(() => false);
-          if (!appExists) {
-            throw new Error(`${appDir} (workspace.json's app.localPath) does not exist.`);
-          }
+          // The app comes ONLY from workspace.json (app.path) — read in place,
+          // not owned or cloned by this tool. No fallback: an app that isn't
+          // configured is a real "not set up yet" state, not something to
+          // paper over with a stand-in.
+          const { config: ws, error: workspaceError } = readWorkspace(toolRoot);
+          if (workspaceError) throw new Error(workspaceError);
+          if (!ws) throw new Error("No workspace.json — import a design system and configure an app first.");
+          const app = requireApp(ws);
+          const appDir = app.path;
 
           const isGitRepo = await run("git", ["rev-parse", "--is-inside-work-tree"], { cwd: appDir })
             .then(() => true)
@@ -70,7 +82,7 @@ export function exportApiPlugin(): Plugin {
           if (!isGitRepo) throw new Error(`${appDir} exists but is not a git repository.`);
 
           const branch = `design-canvas/${slugify(spec.name)}-${Date.now()}`;
-          const relFilePath = path.join("src", "screens", fileName);
+          const relFilePath = path.join(app.screensDir, fileName);
           const absFilePath = path.join(appDir, relFilePath);
 
           await run("git", ["checkout", "-b", branch], { cwd: appDir });
@@ -97,12 +109,17 @@ export function exportApiPlugin(): Plugin {
           }).catch(() => ({ stdout: "" }));
           const hasRemote = Boolean(remoteOut.trim());
 
+          // Canvas and app must render the same design system; say so if they don't.
+          const link = await describeAppLink(ws);
+          const linkWarnings = link.ok ? [] : link.problems;
+
           if (!token || !hasRemote) {
             sendJson(res, 200, {
               ok: true,
               stage: "local-commit",
               branch,
               file: relFilePath,
+              linkWarnings,
               message: !hasRemote
                 ? `Committed locally on branch "${branch}". ${appDir} has no "origin" remote configured, so push + PR were skipped.`
                 : `Committed locally on branch "${branch}". Set GITHUB_TOKEN in this dev server's environment to push and open a PR.`,
@@ -136,9 +153,62 @@ export function exportApiPlugin(): Plugin {
             body: `Composed on the Design Canvas from the linked design system. Spec: \`${spec.id}\`.`,
           });
 
-          sendJson(res, 200, { ok: true, stage: "pr-opened", branch, url: pr.data.html_url });
+          sendJson(res, 200, { ok: true, stage: "pr-opened", branch, url: pr.data.html_url, linkWarnings });
         } catch (err: any) {
           sendJson(res, 400, { ok: false, error: err?.message ?? String(err), stack: err?.stack });
+        }
+      });
+
+      // All spec files, parsed — the canvas editor loads its frames from here
+      // (not via an import, so saving a frame doesn't hot-reload the app).
+      server.middlewares.use("/api/specs/list", async (_req, res) => {
+        try {
+          sendJson(res, 200, { ok: true, specs: await readSpecs() });
+        } catch (err: any) {
+          sendJson(res, 400, { ok: false, error: err?.message ?? String(err) });
+        }
+      });
+      // Tell the page when a spec file changes on disk (an edit from outside the canvas).
+      server.watcher.add(specsDir);
+      const notify = (file: string) => {
+        if (file.startsWith(specsDir) && file.endsWith(".json")) server.ws.send({ type: "custom", event: "design-canvas:specs-changed", data: {} });
+      };
+      server.watcher.on("add", notify);
+      server.watcher.on("change", notify);
+      server.watcher.on("unlink", notify);
+
+      // Create or overwrite a spec file (the canvas editor's save, and seeding
+      // the example screens). The file is named after the spec id the first time.
+      server.middlewares.use("/api/specs/save", async (req, res) => {
+        if (req.method !== "POST") return sendJson(res, 405, { ok: false, error: "POST only" });
+        try {
+          const { spec } = await readJsonBody(req);
+          if (!spec || typeof spec.id !== "string" || !spec.id || !spec.root || typeof spec.name !== "string") {
+            throw new Error("A spec needs an id, a name and a root");
+          }
+          await fs.mkdir(specsDir, { recursive: true });
+          let target: string | null = null;
+          for (const file of await fs.readdir(specsDir)) {
+            if (!file.endsWith(".json")) continue;
+            try {
+              const parsed = JSON.parse(await fs.readFile(path.join(specsDir, file), "utf-8"));
+              if (parsed.id === spec.id) {
+                target = path.join(specsDir, file);
+                break;
+              }
+            } catch {
+              // not a spec file
+            }
+          }
+          if (!target) target = path.join(specsDir, `${slugify(spec.id) || "spec"}.json`);
+          // Write to a temp file and rename it into place, so a reader (the
+          // canvas refreshing on the file-changed notice) never sees half a file.
+          const tmp = `${target}.tmp`;
+          await fs.writeFile(tmp, JSON.stringify(spec, null, 2) + "\n", "utf-8");
+          await fs.rename(tmp, target);
+          sendJson(res, 200, { ok: true, file: path.relative(toolRoot, target) });
+        } catch (err: any) {
+          sendJson(res, 400, { ok: false, error: err?.message ?? String(err) });
         }
       });
 
@@ -148,7 +218,6 @@ export function exportApiPlugin(): Plugin {
           const { specId } = await readJsonBody(req);
           if (!specId) throw new Error("Missing specId");
 
-          const specsDir = path.resolve(process.cwd(), "specs");
           const files = await fs.readdir(specsDir);
 
           let targetFile: string | null = null;
@@ -169,7 +238,7 @@ export function exportApiPlugin(): Plugin {
           if (!targetFile) throw new Error(`No spec file found for id "${specId}"`);
 
           await fs.unlink(targetFile);
-          sendJson(res, 200, { ok: true, file: path.relative(process.cwd(), targetFile) });
+          sendJson(res, 200, { ok: true, file: path.relative(toolRoot, targetFile) });
         } catch (err: any) {
           sendJson(res, 400, { ok: false, error: err?.message ?? String(err) });
         }

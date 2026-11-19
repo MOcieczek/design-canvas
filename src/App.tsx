@@ -7,9 +7,9 @@ import { SelectionProvider } from "./state/selection";
 export default function App() {
   return (
     <SelectionProvider>
-      <div className="h-screen w-screen flex flex-col overflow-hidden">
+      <div className="h-screen w-screen relative overflow-hidden">
         <TopBar />
-        <main className="flex-1 min-h-0">
+        <main className="h-full">
           <Routes>
             <Route path="/" element={<Navigate to="/canvas" replace />} />
             <Route path="/canvas" element={<Canvas />} />

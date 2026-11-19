@@ -1,7 +1,8 @@
 import { useEffect } from "react";
 import type { Spec } from "../spec/types";
+import { Button, ModalBackdrop, ModalClose, ModalDescription, ModalPopup, ModalPortal, ModalRoot, ModalTitle, Stack, hasModal } from "../ui";
 
-export function ConfirmDeleteDialog({
+function PlainConfirmDialog({
   spec,
   onConfirm,
   onCancel,
@@ -85,5 +86,33 @@ export function ConfirmDeleteDialog({
         </div>
       </div>
     </div>
+  );
+}
+
+/**
+ * Deleting a frame is irreversible, so it asks first — with the design
+ * system's own Modal (a focused, single-purpose task, laid out as its
+ * composition guide describes: title, body, right-aligned actions) when it has
+ * one, else a plain canvas-drawn dialog.
+ */
+export function ConfirmDeleteDialog(props: { spec: Spec; onConfirm: () => void; onCancel: () => void }) {
+  if (!hasModal) return <PlainConfirmDialog {...props} />;
+  const { spec, onConfirm, onCancel } = props;
+  return (
+    <ModalRoot open onOpenChange={(open: boolean) => !open && onCancel()}>
+      <ModalPortal>
+        <ModalBackdrop />
+        <ModalPopup>
+          <ModalTitle>Delete "{spec.name}"?</ModalTitle>
+          <ModalDescription>This removes its spec file from ./specs. This can't be undone.</ModalDescription>
+          <Stack direction="row" justify="end" gap="3">
+            <ModalClose render={<Button variant="secondary">Cancel</Button>} />
+            <Button variant="destructive" onClick={onConfirm} autoFocus>
+              Delete
+            </Button>
+          </Stack>
+        </ModalPopup>
+      </ModalPortal>
+    </ModalRoot>
   );
 }

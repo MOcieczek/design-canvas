@@ -1,41 +1,43 @@
-import { Fragment, useState, type CSSProperties, type ReactNode } from "react";
+import { Fragment, useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import {
   getComponent,
   getVariants,
   getRepoLabel,
-  listComponentNames,
+  listNavItems,
+  getFamilyParts,
+  getNavCompanions,
   findComposition,
+  loadExamples,
   getThemeTokens,
+  type ComponentExample,
   type CompositionNode,
   type ThemeToken,
   type ThemeTokenGroup,
 } from "../ds/registry";
 import { GuidedSetup } from "./GuidedSetup";
 import { ErrorBoundary } from "../components/ErrorBoundary";
+import { Button, Icon, Scroll, Separator, Text } from "../ui";
 
 function RenderError({ error }: { error: Error }) {
   return (
-    <div
-      style={{
-        border: "1.5px dashed #e2483f",
-        borderRadius: 8,
-        padding: 8,
-        color: "#e2483f",
-        fontFamily: "Inter, sans-serif",
-        fontSize: 11,
-        maxWidth: 240,
-      }}
+    <Text
+      size="xs"
+      variant="danger"
+      style={{ display: "block", maxWidth: 240, padding: "var(--sk-space-4, 8px)", border: "1.5px dashed currentColor", borderRadius: "var(--sk-radius-lg, 8px)" }}
     >
       Threw when rendered standalone: {error.message}
-    </div>
+    </Text>
   );
 }
 
-function GitHubIcon({ className }: { className?: string }) {
+/** The folder the design system is read from. */
+function FolderIcon() {
   return (
-    <svg viewBox="0 0 16 16" className={className} fill="currentColor" aria-hidden="true">
-      <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
-    </svg>
+    <Icon size="md" style={{ color: "var(--sk-color-fg-muted)" }}>
+      <svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+      </svg>
+    </Icon>
   );
 }
 
@@ -59,25 +61,24 @@ function NavButton({
   onClick: () => void;
 }) {
   return (
-    <button
+    <Button
+      variant={isSelected ? "secondary" : "ghost"}
+      size="sm"
       onClick={onClick}
-      className={[
-        "text-left text-[13px] px-2.5 py-1.5 transition-colors",
-        isSelected
-          ? "rounded-(--radius-row-active) border-[1.5px] border-(--color-accent-cyan) bg-(--color-accent-cyan-fill) text-(--color-ink-900) font-medium"
-          : "rounded-(--radius-row) border-[1.5px] border-transparent text-(--color-ink-700) hover:bg-(--color-ink-100)",
-      ].join(" ")}
+      aria-current={isSelected ? "page" : undefined}
+      style={{ width: "100%", justifyContent: "flex-start" }}
     >
       {label}
-    </button>
+    </Button>
   );
 }
 
-function NavSectionLabel({ children }: { children: ReactNode }) {
+/** A small caption above a block (an example's name, a token group). */
+function Caption({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className="px-3 pt-3 pb-1">
-      <span className="text-[11px] font-semibold uppercase tracking-wide text-(--color-ink-400)">{children}</span>
-    </div>
+    <Text size="xs" weight="semibold" variant="subtle" className={className} style={{ display: "block" }}>
+      {children}
+    </Text>
   );
 }
 
@@ -95,15 +96,18 @@ function Sidebar({
   onSelect: (selection: Selection) => void;
 }) {
   return (
-    <aside className="w-64 shrink-0 m-4 rounded-(--radius-panel) bg-(--color-surface) shadow-(--shadow-panel) overflow-y-auto">
+    <aside className="w-64 shrink-0 flex flex-col overflow-hidden border-r border-(--color-divider)">
       <div className="flex items-center gap-1.5 px-3 pt-3 pb-2 border-b border-(--color-divider)">
-        <GitHubIcon className="w-3.5 h-3.5 text-(--color-ink-500) shrink-0" />
-        <span className="text-[11px] text-(--color-ink-500) font-mono truncate">{repoLabel}</span>
+        <FolderIcon />
+        <Text size="xs" variant="muted" className="truncate" >
+          {repoLabel}
+        </Text>
       </div>
 
+      <div className="flex-1 min-h-0">
+        <Scroll>
       {themeGroups.length > 0 && (
         <>
-          <NavSectionLabel>Theme</NavSectionLabel>
           <nav className="flex flex-col gap-0.5 px-2 pb-2">
             {THEME_GROUPS.filter((g) => themeGroups.includes(g.id)).map((g) => (
               <NavButton
@@ -114,12 +118,13 @@ function Sidebar({
               />
             ))}
           </nav>
-          <div className="mx-3 mb-1 border-t border-(--color-divider)" />
+          <div className="mx-3 mb-1">
+            <Separator />
+          </div>
         </>
       )}
 
-      <NavSectionLabel>Components</NavSectionLabel>
-      <nav className="flex flex-col gap-0.5 px-2 pb-3">
+      <nav className="flex flex-col gap-0.5 p-2">
         {componentNames.map((name) => (
           <NavButton
             key={name}
@@ -129,6 +134,8 @@ function Sidebar({
           />
         ))}
       </nav>
+        </Scroll>
+      </div>
     </aside>
   );
 }
@@ -136,15 +143,98 @@ function Sidebar({
 function renderCompositionNode(node: CompositionNode): ReactNode {
   const Component = getComponent(node.component);
   if (!Component) return null;
-  const content: ReactNode = node.text ?? node.children?.map((child) => (
-    <Fragment key={child.component}>{renderCompositionNode(child)}</Fragment>
+  const content: ReactNode = node.text ?? node.children?.map((child, i) => (
+    <Fragment key={i}>{renderCompositionNode(child)}</Fragment>
   ));
   return <Component>{content}</Component>;
 }
 
+/** What the design system itself ships to demonstrate a component (its
+ * variants, sizes, states…), each example labeled by its export name. */
+function ExamplesView({ name, examples }: { name: string; examples: ComponentExample[] }) {
+  return (
+    <div className="flex flex-col gap-10 w-full max-w-3xl">
+      {examples.map(({ label, Component }) => (
+        <section key={label} className="flex flex-col gap-3">
+          <Text size="xs" weight="semibold" variant="subtle">
+            {label}
+          </Text>
+          <ErrorBoundary key={name + label} fallback={(error) => <RenderError error={error} />}>
+            <div className="flex flex-wrap items-center gap-3">
+              <Component />
+            </div>
+          </ErrorBoundary>
+        </section>
+      ))}
+    </div>
+  );
+}
+
 function ComponentShowcase({ name }: { name: string }) {
-  const composition = findComposition(name);
+  // undefined = still loading the design system's example module; null = it
+  // ships none for this component (falls back to variants / composition / bare).
+  const [examples, setExamples] = useState<ComponentExample[] | null | undefined>(undefined);
+
+  useEffect(() => {
+    let cancelled = false;
+    setExamples(undefined);
+    const pending = loadExamples(name);
+    if (!pending) {
+      setExamples(null);
+      return;
+    }
+    pending
+      .then((list) => !cancelled && setExamples(list.length > 0 ? list : null))
+      .catch(() => !cancelled && setExamples(null));
+    return () => {
+      cancelled = true;
+    };
+  }, [name]);
+
+  if (examples === undefined) return null;
+  if (examples) return <ExamplesView name={name} examples={examples} />;
+  // No design-system examples: the entry itself, then any "<X>Group" companion
+  // that has something authored to show (variants or a composition) — a bare
+  // group with no items would just render empty.
+  const companions = getNavCompanions(name).filter(
+    (c) => getVariants(c).length > 0 || findComposition(c) !== undefined,
+  );
+  return (
+    <div className="flex flex-col gap-10">
+      <FallbackShowcase name={name} />
+      {companions.map((c) => (
+        <section key={c} className="flex flex-col gap-3">
+          <Caption>{c}</Caption>
+          <FallbackShowcase name={c} />
+        </section>
+      ))}
+    </div>
+  );
+}
+
+function FallbackShowcase({ name }: { name: string }) {
+  const parts = getFamilyParts(name);
+  // A compound family's composition demo is found through any of its parts.
+  const composition = parts ? parts.map((p) => findComposition(p)).find(Boolean) : findComposition(name);
   const variants = getVariants(name);
+  const Component = getComponent(name);
+
+  // render-config `variants` (hand-authored per component) come first — a
+  // family's composition demo is the fallback for a part with none.
+  if (variants.length > 0 && Component) {
+    return (
+      <div className="flex flex-wrap gap-8">
+        {variants.map((variant) => (
+          <div key={variant.label} className="flex flex-col items-center gap-2">
+            <ErrorBoundary key={name + variant.label} fallback={(error) => <RenderError error={error} />}>
+              <Component {...variant.props} />
+            </ErrorBoundary>
+            <Text size="xs" variant="muted">{variant.label}</Text>
+          </div>
+        ))}
+      </div>
+    );
+  }
 
   if (composition) {
     return (
@@ -154,39 +244,31 @@ function ComponentShowcase({ name }: { name: string }) {
     );
   }
 
-  const Component = getComponent(name);
-  if (!Component) return null;
-
-  if (variants.length === 0) {
+  if (parts) {
     return (
-      <ErrorBoundary key={name} fallback={(error) => <RenderError error={error} />}>
-        <Component />
-      </ErrorBoundary>
+      <Text size="sm" variant="muted" style={{ display: "block", maxWidth: 384, textAlign: "center" }}>
+        {name} is a compound component ({parts.length} parts) with no examples or composition demo yet — its parts
+        can't render alone.
+      </Text>
     );
   }
 
+  if (!Component) return null;
   return (
-    <div className="flex flex-wrap gap-8">
-      {variants.map((variant) => (
-        <div key={variant.label} className="flex flex-col items-center gap-2">
-          <ErrorBoundary key={name + variant.label} fallback={(error) => <RenderError error={error} />}>
-            <Component {...variant.props} />
-          </ErrorBoundary>
-          <span className="text-[11px] text-(--color-ink-500)">{variant.label}</span>
-        </div>
-      ))}
-    </div>
+    <ErrorBoundary key={name} fallback={(error) => <RenderError error={error} />}>
+      <Component />
+    </ErrorBoundary>
   );
 }
 
 function TokenLabel({ token }: { token: ThemeToken }) {
   return (
     <div className="flex flex-col">
-      <span className="text-[11px] font-mono text-(--color-ink-800)">{token.name}</span>
-      <span className="text-[11px] font-mono text-(--color-ink-400)">
+      <Text size="xs" >{token.name}</Text>
+      <Text size="xs" variant="subtle" >
         {token.resolved}
         {token.value !== token.resolved ? ` (${token.value})` : ""}
-      </span>
+      </Text>
     </div>
   );
 }
@@ -217,15 +299,13 @@ function ColorsView({ tokens }: { tokens: ThemeToken[] }) {
     <div className="flex flex-col gap-8 w-full max-w-2xl">
       {scale.length > 0 && (
         <div>
-          <h2 className="text-[11px] font-semibold uppercase tracking-wide text-(--color-ink-400) mb-3">Scale</h2>
+          <Caption className="mb-3">Scale</Caption>
           <ColorSwatchGrid tokens={scale} />
         </div>
       )}
       {semantic.length > 0 && (
         <div>
-          <h2 className="text-[11px] font-semibold uppercase tracking-wide text-(--color-ink-400) mb-3">
-            Semantic
-          </h2>
+          <Caption className="mb-3">Semantic</Caption>
           <ColorSwatchGrid tokens={semantic} />
         </div>
       )}
@@ -300,8 +380,8 @@ function SpacingView({ tokens }: { tokens: ThemeToken[] }) {
     <div className="flex flex-col gap-3 w-full max-w-xl">
       {tokens.map((t) => (
         <div key={t.name} className="flex items-center gap-4">
-          <div className="w-32 shrink-0 text-[11px] font-mono text-(--color-ink-800)">{t.name}</div>
-          <div className="w-16 shrink-0 text-[11px] font-mono text-(--color-ink-400)">{t.resolved}</div>
+          <div className="w-32 shrink-0 text-[length:var(--sk-font-size-xs,0.75rem)] text-(--color-ink-800)">{t.name}</div>
+          <div className="w-16 shrink-0 text-[length:var(--sk-font-size-xs,0.75rem)] text-(--color-ink-400)">{t.resolved}</div>
           <div
             className="h-4 shrink-0 bg-(--color-accent-cyan-fill) border border-(--color-accent-cyan)"
             style={{ width: t.resolved || 1 }}
@@ -331,7 +411,11 @@ function RadiiView({ tokens }: { tokens: ThemeToken[] }) {
 function ThemeGroupView({ group }: { group: ThemeTokenGroup }) {
   const tokens = getThemeTokens(group);
   if (tokens.length === 0) {
-    return <p className="text-[13px] text-(--color-ink-500)">No tokens found for this group.</p>;
+    return (
+      <Text size="sm" variant="muted">
+        No tokens found for this group.
+      </Text>
+    );
   }
   switch (group) {
     case "colors":
@@ -348,7 +432,7 @@ function ThemeGroupView({ group }: { group: ThemeTokenGroup }) {
 }
 
 export function DesignSystem() {
-  const names = listComponentNames();
+  const names = listNavItems();
   const repoLabel = getRepoLabel();
   const allTokens = getThemeTokens();
   const themeGroups = THEME_GROUPS.map((g) => g.id).filter((id) => allTokens.some((t) => t.group === id));
@@ -362,24 +446,32 @@ export function DesignSystem() {
     return <GuidedSetup onReady={() => window.location.reload()} />;
   }
 
+  // The app shell the design system's composition rules describe: the header
+  // (the top bar) sits on the page background, and everything else lives on a
+  // white sheet — rounded at the top, inset a little from the edges. The nav is
+  // part of that sheet (no floating panel of its own).
   return (
-    <div className="h-full flex">
-      <Sidebar
-        repoLabel={repoLabel}
-        themeGroups={themeGroups}
-        componentNames={names}
-        selection={selection}
-        onSelect={setSelection}
-      />
-      <div className="flex-1 min-w-0 canvas-texture overflow-y-auto">
-        <div className="ds-showcase min-h-full flex items-center justify-center p-8">
-          {selection?.kind === "theme" ? (
-            <ThemeGroupView group={selection.group} />
-          ) : selection?.kind === "component" ? (
-            <ComponentShowcase name={selection.name} />
-          ) : (
-            <p className="text-[13px] text-(--color-ink-500)">No components found.</p>
-          )}
+    <div className="h-full flex flex-col pt-16">
+      <div className="flex-1 min-h-0 mx-2 mb-2 flex overflow-hidden rounded-t-(--radius-panel) bg-(--color-surface)">
+        <Sidebar
+          repoLabel={repoLabel}
+          themeGroups={themeGroups}
+          componentNames={names}
+          selection={selection}
+          onSelect={setSelection}
+        />
+        <div className="flex-1 min-w-0">
+          <Scroll className="ds-showcase min-h-full flex items-center justify-center p-8">
+            {selection?.kind === "theme" ? (
+              <ThemeGroupView group={selection.group} />
+            ) : selection?.kind === "component" ? (
+              <ComponentShowcase name={selection.name} />
+            ) : (
+              <Text size="sm" variant="muted">
+                No components found.
+              </Text>
+            )}
+          </Scroll>
         </div>
       </div>
     </div>

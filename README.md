@@ -15,11 +15,13 @@ There's no manual setup step anymore. The loop is:
 
 1. **You** paste either a GitHub repo URL (+ optionally a personal access
    token) or an absolute local folder path into the tool.
-   - GitHub URL → the tool does a real `git clone` into `./repos/<slug>`.
+   - GitHub URL → the tool does a real `git clone` into `./repos/<slug>` and records that
+     path in `workspace.json` as `designSystem.path` (the clone location is a write-time
+     choice; nothing re-derives it afterwards).
    - Local path → nothing is cloned or copied. The folder is read exactly
      where it already lives on disk, wherever that is — it is not owned by
      this tool and can move freely as long as you re-point the tool at its
-     new location (`repo.localPath` in the render-config; see below).
+     new location (`designSystem.path` in `workspace.json`; see below).
 2. **Claude Code** (a separate session you run yourself, in this same
    workspace) explores the source and writes a **render-config** —
    `./render-configs/<slug>.json` — describing how to read it: where the
@@ -37,21 +39,50 @@ reads the render-config. All per-repo intelligence (where do components
 live, what do they need) is Claude Code's job, done once per source,
 external to this tool's own code.
 
-### GitHub clone vs. local folder
+### Where things live: `workspace.json` is the one source
 
-Every path in a render-config (`aliases`, `theme.cssEntry`, `components[].file`)
-is relative to the design system's **root**, resolved by
-`designSystemRoot()` in `vite-plugins/workspace/generate.mjs` — the one
-place that decides what that root is:
-- `repo.localPath` set → that path, verbatim, wherever it is on disk.
-- otherwise → `./repos/<repo.slug>/`, the app-managed clone location.
+Every location the tool uses is declared once, in `workspace.json` at the tool
+root (gitignored, machine-local). Nothing else decides where the design system
+or the app are — no `repos/<slug>` convention, no paths in the render-config.
 
-A local folder can live entirely outside this project (a sibling directory,
-anywhere on the filesystem) — Vite's default `server.fs.allow` only covers
-the project/workspace root, so `vite.config.ts` explicitly widens it to
-include the active design system's root when it isn't already inside that
-boundary. Without this, a local design system's files would 403 even though
-`resolve.alias` correctly points at them.
+```jsonc
+{
+  "name": "scape",                       // the client this workspace is for
+  "designSystem": {
+    "path": "/abs/path/to/design-system", // read in place — never copied or owned
+    "renderConfig": "render-configs/x.json", // HOW to read it (relative to the tool root)
+    "package": "scape-ds",               // the name an app imports it as
+    "url": "https://github.com/…"        // optional provenance only
+  },
+  "app": {
+    "path": "/abs/path/to/app",          // Open PR target, and the app we keep linked
+    "screensDir": "src/screens"          // optional (default shown)
+  }
+}
+```
+
+`vite-plugins/workspace/config.mjs` is the only module that reads this file;
+everything else (`generate.mjs`, the workspace plugin, `exportApi.ts`,
+`vite.config.ts`) receives the resolved result. The tool root is passed
+explicitly from `vite.config.ts`, so where the dev server is launched from
+can't change which workspace is read. A missing or invalid path fails with a
+message naming the key. Later this file can become a list of clients with one
+active; consumers only ever see the resolved active entry, so none change.
+
+Because the design system can live anywhere on disk (outside Vite's default
+`server.fs.allow`), `vite.config.ts` widens `fs.allow` to `designSystem.path`.
+
+### The app and the canvas read the same design system
+
+The canvas reads `designSystem.path` directly. The app gets the same folder
+through a `file:` dependency on it (a symlink in the app's `node_modules`), and
+its Vite config resolves the package from that folder's **source** (found by
+following the symlink — no path hardcoded) with `react`/`react-dom` deduped. So
+an edit to the design system shows up in both at once, and they can't land on
+different versions. `npm run link-app` applies the link (edits the app's
+`package.json` + installs); the status endpoint and dev-server boot report
+drift (`appLink`) but never change the app implicitly. Exported code imports
+the design system by `designSystem.package`, never by a folder path.
 
 ### The render-config is a read-instruction, not a translation
 
@@ -68,11 +99,10 @@ somewhere, that's a bug against this rule, not a feature.
 
 ```
 design-canvas/                 this tool (Vite + React + TS + Tailwind)
-├── repos/<slug>/                real git clones ONLY — gitignored, not part of this repo
-│                                 (a local-folder import lives wherever you put it, not here)
+├── repos/<slug>/                where the git-clone import puts a clone — gitignored; only an
+│                                 explicit designSystem.path points here, never a convention
 ├── render-configs/<slug>.json   one per imported design system — gitignored, machine-local
-├── workspace.json               which design system is active per role, + app.localPath — gitignored
-│                                 (the Open PR target — a real, separate app clone, not stored here)
+├── workspace.json               THE one place locations live (design system + app) — gitignored
 ├── specs/                       *.json spec files — this IS the canvas content
 ├── src/ds/generated.js          AUTO-GENERATED real imports from the active repo (gitignored)
 ├── src/ds/generated.d.ts        hand-written type shim — see comment in the file for why
@@ -111,10 +141,53 @@ Opens with two tabs:
 
 Click a card on the Canvas to select it, then **Open PR** serializes its
 spec to JSX and commits it to a new branch in the app repo pointed to by
-`app.localPath` in `workspace.json` — a real, separate local clone, not
+`app.path` in `workspace.json` — a real, separate local clone, not
 owned or cloned by this tool (same contract as a local-folder design
 system; there's no bundled fallback app). Push + actual PR only if
 `GITHUB_TOKEN` is set and that repo has a remote.
+
+## Built-in showcase screens
+
+Every design system gets the same four desktop product pages on the Canvas — a
+mail Inbox, a Log in page, an infinite-canvas editor (floating project picker,
+actions and toolbar over a light-grey surface, with two artboards on it) and an
+Account settings page — so it can be judged on realistic layouts without
+authoring anything. Between them they use as much of a typical design system as
+possible: tabs, chips, search, text fields, rich text, switches, radios, a date
+picker, a dropzone, tooltips, selects and the usual actions. They're a feature of the canvas, not of any design system:
+`src/showcase/screens.ts` describes them in generic **roles** (Stack, Heading,
+Text, Button, Badge, Input, …) and `src/showcase/resolve.ts` resolves them
+against whichever design system is active. They always appear first, can't be
+deleted, and aren't files in `./specs` (which holds your own frames).
+
+- **Components:** each role maps to the design-system component of the same name
+  with the same props. Where a design system differs, its render-config can
+  carry a `showcase` block (role → component / prop renames / value maps; see
+  `ShowcaseRoleMapping` in `src/workspace/types.ts`). A role the design system
+  doesn't have shows as an "unknown component" marker, deliberately — it tells
+  you the design system has a gap. A few richer roles first fall back to a more
+  basic one (Chip → Badge, Search/TextField → Input, RichTextarea → Textarea,
+  Switch → Checkbox) before that happens.
+- **Composition rules:** the screens follow a design system's own composition
+  guide where it has one (Skeptic DS's `COMPOSITION.md`): the app header
+  layout, which overlay for which job (a Modal for one task, a Drawer for tabs
+  plus sections, a Popover for an anchored picker), and floating surfaces on
+  the overlay elevation. A real Drawer/Modal is portaled *into* the frame
+  (`{ "$frame": true }` as its Portal `container`) so it opens inside the
+  artboard instead of over the whole canvas.
+- **Slots:** a prop whose value is an element (a Chip's `leadingIcon`, a
+  tooltip trigger's `render`) is written `{ "$node": <node> }` in a spec, and
+  icons come from the canvas's own small `Glyph` svg set drawn inside the design
+  system's `Icon` component.
+- **Spacing:** the screens ask for plain px; each value is snapped to the
+  nearest token in the design system's own spacing scale (every `--*space-<n>`
+  in its theme CSS). With no such scale it falls back to Tailwind's `--spacing`.
+- **Layout and surfaces:** `Stack` uses the design system's Stack if it has one,
+  otherwise a canvas-owned flex container that draws nothing itself. The editor
+  screen's `Surface` role (grey canvas / floating panel) falls back to a neutral
+  canvas-owned one unless the render-config maps it onto the design system's own
+  tokens.
+- **No colors or borders** in the screens; dividers are `Separator`.
 
 ## The render-config schema
 
@@ -122,13 +195,15 @@ system; there's no bundled fallback app). Push + actual PR only if
 {
   "$schema": "design-canvas/render-config@1",
   "role": "design-system",
-  "repo": { "url": "https://github.com/owner/repo", "slug": "owner-repo" },
 
   "install": { "cwd": "<dir relative to repo root, or \"\">", "command": "<exact command>" },
   "build": { "cwd": "<optional>", "command": "<optional>" },
 
   "aliases": { "<import specifier used inside the files>": "<real path relative to repo root>" },
-  "theme": { "cssEntry": "<real path to a theme/tokens CSS file, if any>" },
+  "theme": {
+    "cssEntry": "<real path to a theme/tokens CSS file, if any>",
+    "stylesheets": ["<optional: more real CSS files to load after it, in order>"]
+  },
 
   "entryPoint": "<real path to the source entry file, e.g. src/index.ts>"
   // OR, if there's no real entry point (e.g. shadcn/ui — every component is
@@ -224,10 +299,51 @@ pointed at, not shadcn-specific:
 - **Design-system role only.** The App role/tab is intentionally untouched —
   no reference case to design its render-config shape against yet.
 - **One active design system at a time.** `workspace.json` holds a single
-  `designSystem` slug; importing a new repo replaces it (old clones are left
+  `designSystem`; importing a new repo replaces it (old clones are left
   on disk, not deleted).
 - **No variants yet** (see above) — bare no-props rendering only.
 - **`Open PR`'s import line is a placeholder.** `serializeSpecToJSX` writes
   `import { X } from "<repo label>"`, which isn't a real resolvable
   specifier for a consuming app anymore (there's no npm package backing a
   cloned repo's components). Real fix is follow-up work tied to the App role.
+
+## The tool's own interface is built from the active design system
+
+The top bar (Tabs), the Design System sidebar (Buttons, Text, Separator), the
+frame headers (Stack, Text, icon Button, Tooltip) and the delete confirmation
+(Modal) are the **active design system's own components**, so the canvas is a
+live test of it: restyle a component and the tool changes with it. Chrome code
+imports from `src/ui/index.tsx`, which resolves each name from the same registry
+the Design System tab uses and falls back to a plain element when the design
+system has no such component. The remaining shell styling (`@theme` in
+`src/index.css`) is re-pointed at the design system's tokens (`--sk-*` for
+Skeptic DS), each with a neutral fallback.
+
+## Edit mode: inspect, swap, delete
+
+Frames are ordinary spec files in `./specs` — the example screens too (seeded
+once on first run, or with "Add example screens"; they're resolved against the
+design system active at that moment). Turn on **Edit** in the top bar and click
+any component in a frame: the inspector shows what it is and offers
+- **Delete** it,
+- **swap** it for another component (props the new one doesn't take are dropped,
+  and it says which),
+- change its **options** (variant, size, booleans, text — read from the design
+  system's `*.meta.ts` via the render-config's `meta` glob),
+- swap an **icon** from the design system's own icon library (`icons`).
+Undo/redo with Cmd/Ctrl+Z; edits save straight back to the spec file. Icons are
+referenced as `icon:<Export>` in a spec and exported as imports from the icon
+package. Spec files are excluded from Tailwind's source scan (`@source not`), so
+saving one doesn't reload the page.
+
+## Following the design system's visual references
+
+The example screens and the tool's own interface follow the design system's
+composition guide and its `visual-references/` screenshots, where it has them
+(Skeptic DS: `COMPOSITION.md` and `visual-references/`): a 64px header on the
+page background with the content on a white sheet rounded at the top; 672px
+content columns; a thumbnail-led list row with no gaps between rows; flat
+bordered cards (never shadowed) on the sheet; floating panels on the overlay
+elevation; section labels with their divider underneath; far-apart sections and
+a heading close to its content. The Inspector is the design system's floating
+Drawer (inset, no backdrop, non-blocking).

@@ -1,0 +1,86 @@
+import { isSlotProp, type SpecNode } from "./types";
+
+/**
+ * Pure edits on a spec's node tree. A node is addressed by a path: indices
+ * into `children` arrays, plus a prop name (a string) to step into an element
+ * slot such as a Chip's `leadingIcon`. [] is the root.
+ */
+export type NodePath = (number | string)[];
+
+export function pathKey(path: NodePath): string {
+  return path.join(".");
+}
+
+export function parsePath(key: string): NodePath {
+  return key === "" ? [] : key.split(".").map((p) => (/^\d+$/.test(p) ? Number(p) : p));
+}
+
+export function getNode(root: SpecNode, path: NodePath): SpecNode | undefined {
+  let node: SpecNode | undefined = root;
+  for (const step of path) {
+    if (!node) return undefined;
+    if (typeof step === "number") {
+      const child: SpecNode | string | undefined = Array.isArray(node.children) ? node.children[step] : undefined;
+      node = typeof child === "object" ? child : undefined;
+    } else {
+      const value = node.props?.[step];
+      node = isSlotProp(value) ? value.$node : undefined;
+    }
+  }
+  return node;
+}
+
+/** Applies `edit` to the node at `path` (immutably), returning a new root. */
+function updateAt(root: SpecNode, path: NodePath, edit: (node: SpecNode) => SpecNode | null): SpecNode | null {
+  if (path.length === 0) return edit(root);
+  const [step, ...rest] = path;
+  if (typeof step === "number") {
+    if (!Array.isArray(root.children)) return root;
+    const child = root.children[step];
+    if (typeof child !== "object") return root;
+    const next = updateAt(child, rest, edit);
+    const children = [...root.children];
+    if (next === null) children.splice(step, 1);
+    else children[step] = next;
+    return { ...root, children: children.length > 0 ? children : undefined };
+  }
+  const slot = root.props?.[step];
+  if (!isSlotProp(slot)) return root;
+  const next = updateAt(slot.$node, rest, edit);
+  const props = { ...root.props };
+  if (next === null) delete props[step];
+  else props[step] = { $node: next };
+  return { ...root, props: Object.keys(props).length > 0 ? props : undefined };
+}
+
+export function removeNode(root: SpecNode, path: NodePath): SpecNode {
+  if (path.length === 0) return root; // the root can't be removed
+  return updateAt(root, path, () => null) ?? root;
+}
+
+export function setProp(root: SpecNode, path: NodePath, name: string, value: unknown): SpecNode {
+  return (
+    updateAt(root, path, (node) => {
+      const props = { ...node.props };
+      if (value === undefined || value === "" || value === false) delete props[name];
+      else props[name] = value;
+      return { ...node, props: Object.keys(props).length > 0 ? props : undefined };
+    }) ?? root
+  );
+}
+
+export function setText(root: SpecNode, path: NodePath, text: string): SpecNode {
+  return updateAt(root, path, (node) => ({ ...node, children: text })) ?? root;
+}
+
+/** Swaps the node's component for another. `keepProps` decides which of the
+ * existing props carry over (the caller knows the target's props). */
+export function replaceComponent(root: SpecNode, path: NodePath, component: string, keepProps: (name: string, value: unknown) => boolean): SpecNode {
+  return (
+    updateAt(root, path, (node) => {
+      const props: Record<string, unknown> = {};
+      for (const [name, value] of Object.entries(node.props ?? {})) if (keepProps(name, value)) props[name] = value;
+      return { ...node, component, props: Object.keys(props).length > 0 ? props : undefined };
+    }) ?? root
+  );
+}

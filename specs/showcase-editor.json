@@ -1,0 +1,755 @@
+{
+  "id": "showcase-editor",
+  "name": "Design canvas",
+  "frame": {
+    "width": 1280,
+    "height": 800
+  },
+  "root": {
+    "component": "Stack",
+    "props": {
+      "style": {
+        "background": "var(--sk-color-accent)",
+        "gap": "0",
+        "position": "relative",
+        "height": "100%",
+        "overflow": "hidden"
+      },
+      "direction": "column"
+    },
+    "children": [
+      {
+        "component": "Stack",
+        "props": {
+          "direction": "row",
+          "align": "center",
+          "justify": "between",
+          "style": {
+            "gap": "var(--sk-space-4)",
+            "position": "absolute",
+            "top": "var(--sk-space-5)",
+            "left": "var(--sk-space-6)",
+            "right": "var(--sk-space-6)",
+            "height": 40
+          }
+        },
+        "children": [
+          {
+            "component": "Stack",
+            "props": {
+              "direction": "row",
+              "align": "center",
+              "style": {
+                "gap": "var(--sk-space-4)"
+              }
+            },
+            "children": [
+              {
+                "component": "ThumbnailRoot"
+              },
+              {
+                "component": "PopoverRoot",
+                "children": [
+                  {
+                    "component": "PopoverTrigger",
+                    "props": {
+                      "render": {
+                        "$node": {
+                          "component": "Button",
+                          "props": {
+                            "variant": "ghost",
+                            "size": "md"
+                          },
+                          "children": [
+                            "Acme website",
+                            {
+                              "component": "Icon",
+                              "props": {
+                                "size": "sm"
+                              },
+                              "children": [
+                                {
+                                  "component": "icon:NavArrowDown"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "component": "PopoverPortal",
+                    "children": [
+                      {
+                        "component": "PopoverPositioner",
+                        "props": {
+                          "sideOffset": 8,
+                          "align": "start"
+                        },
+                        "children": [
+                          {
+                            "component": "PopoverPopup",
+                            "props": {
+                              "aria-label": "Switch project"
+                            },
+                            "children": [
+                              {
+                                "component": "Stack",
+                                "props": {
+                                  "direction": "column",
+                                  "style": {
+                                    "gap": "0",
+                                    "minWidth": 220
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "component": "Button",
+                                    "props": {
+                                      "variant": "ghost",
+                                      "size": "md",
+                                      "style": {
+                                        "width": "100%",
+                                        "justifyContent": "flex-start"
+                                      }
+                                    },
+                                    "children": "Acme website"
+                                  },
+                                  {
+                                    "component": "Button",
+                                    "props": {
+                                      "variant": "ghost",
+                                      "size": "md",
+                                      "style": {
+                                        "width": "100%",
+                                        "justifyContent": "flex-start"
+                                      }
+                                    },
+                                    "children": "Mobile app redesign"
+                                  },
+                                  {
+                                    "component": "Button",
+                                    "props": {
+                                      "variant": "ghost",
+                                      "size": "md",
+                                      "style": {
+                                        "width": "100%",
+                                        "justifyContent": "flex-start"
+                                      }
+                                    },
+                                    "children": "Brand guidelines"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "component": "TabsRoot",
+            "props": {
+              "defaultValue": "design",
+              "style": {
+                "position": "absolute",
+                "left": "50%",
+                "transform": "translateX(-50%)"
+              }
+            },
+            "children": [
+              {
+                "component": "TabsList",
+                "children": [
+                  {
+                    "component": "TabsTab",
+                    "props": {
+                      "value": "design"
+                    },
+                    "children": "Design"
+                  },
+                  {
+                    "component": "TabsTab",
+                    "props": {
+                      "value": "prototype"
+                    },
+                    "children": "Prototype"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "component": "Stack",
+            "props": {
+              "direction": "row",
+              "align": "center",
+              "style": {
+                "gap": "var(--sk-space-4)"
+              }
+            },
+            "children": [
+              {
+                "component": "TooltipRoot",
+                "children": [
+                  {
+                    "component": "TooltipTrigger",
+                    "props": {
+                      "render": {
+                        "$node": {
+                          "component": "Button",
+                          "props": {
+                            "variant": "outline",
+                            "size": "md",
+                            "label": "Settings",
+                            "icon": true
+                          },
+                          "children": [
+                            {
+                              "component": "Icon",
+                              "props": {
+                                "size": "md"
+                              },
+                              "children": [
+                                {
+                                  "component": "icon:Star"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "component": "TooltipPortal",
+                    "children": [
+                      {
+                        "component": "TooltipPositioner",
+                        "props": {
+                          "sideOffset": 6
+                        },
+                        "children": [
+                          {
+                            "component": "TooltipPopup",
+                            "children": "Settings"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "component": "Button",
+                "props": {
+                  "variant": "outline",
+                  "size": "md"
+                },
+                "children": "Preview"
+              },
+              {
+                "component": "Separator",
+                "props": {
+                  "orientation": "vertical",
+                  "style": {
+                    "alignSelf": "center",
+                    "height": 32
+                  }
+                }
+              },
+              {
+                "component": "ModalRoot",
+                "children": [
+                  {
+                    "component": "ModalTrigger",
+                    "props": {
+                      "render": {
+                        "$node": {
+                          "component": "Button",
+                          "props": {
+                            "variant": "default",
+                            "size": "md"
+                          },
+                          "children": "Share"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "component": "ModalPortal",
+                    "children": [
+                      {
+                        "component": "ModalBackdrop"
+                      },
+                      {
+                        "component": "ModalPopup",
+                        "props": {
+                          "aria-labelledby": "share-title"
+                        },
+                        "children": [
+                          {
+                            "component": "Stack",
+                            "props": {
+                              "direction": "row",
+                              "align": "center",
+                              "justify": "between",
+                              "style": {
+                                "gap": "var(--sk-space-4)"
+                              }
+                            },
+                            "children": [
+                              {
+                                "component": "ModalTitle",
+                                "props": {
+                                  "id": "share-title"
+                                },
+                                "children": "Share this project"
+                              },
+                              {
+                                "component": "ModalClose",
+                                "props": {
+                                  "render": {
+                                    "$node": {
+                                      "component": "Button",
+                                      "props": {
+                                        "variant": "ghost",
+                                        "size": "sm",
+                                        "label": "Close",
+                                        "icon": true
+                                      },
+                                      "children": [
+                                        {
+                                          "component": "Icon",
+                                          "props": {
+                                            "size": "sm"
+                                          },
+                                          "children": [
+                                            {
+                                              "component": "icon:Xmark"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "component": "TextField",
+                            "props": {
+                              "label": "Invite people",
+                              "placeholder": "Add people by email",
+                              "icon": {
+                                "$node": {
+                                  "component": "icon:Mail"
+                                }
+                              },
+                              "style": {
+                                "width": "100%"
+                              }
+                            }
+                          },
+                          {
+                            "component": "Stack",
+                            "props": {
+                              "direction": "row",
+                              "justify": "end",
+                              "style": {
+                                "gap": "var(--sk-space-5)"
+                              }
+                            },
+                            "children": [
+                              {
+                                "component": "ModalClose",
+                                "props": {
+                                  "render": {
+                                    "$node": {
+                                      "component": "Button",
+                                      "props": {
+                                        "variant": "secondary",
+                                        "size": "md"
+                                      },
+                                      "children": "Cancel"
+                                    }
+                                  }
+                                }
+                              },
+                              {
+                                "component": "Button",
+                                "props": {
+                                  "variant": "default",
+                                  "size": "md"
+                                },
+                                "children": "Send invite"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "component": "Stack",
+        "props": {
+          "style": {
+            "background": "var(--sk-color-surface)",
+            "borderRadius": "var(--sk-radius-full)",
+            "boxShadow": "var(--sk-shadow-level-3)",
+            "gap": "var(--sk-space-4)",
+            "position": "absolute",
+            "bottom": "var(--sk-space-8)",
+            "left": "50%",
+            "transform": "translateX(-50%)",
+            "padding": "var(--sk-space-4) var(--sk-space-6)"
+          },
+          "direction": "row",
+          "align": "center"
+        },
+        "children": [
+          {
+            "component": "TooltipRoot",
+            "children": [
+              {
+                "component": "TooltipTrigger",
+                "props": {
+                  "render": {
+                    "$node": {
+                      "component": "Button",
+                      "props": {
+                        "variant": "ghost",
+                        "size": "md",
+                        "label": "Select",
+                        "icon": true
+                      },
+                      "children": [
+                        {
+                          "component": "Icon",
+                          "props": {
+                            "size": "md"
+                          },
+                          "children": [
+                            {
+                              "component": "icon:CursorPointer"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "component": "TooltipPortal",
+                "children": [
+                  {
+                    "component": "TooltipPositioner",
+                    "props": {
+                      "sideOffset": 6
+                    },
+                    "children": [
+                      {
+                        "component": "TooltipPopup",
+                        "children": "Select"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "component": "TooltipRoot",
+            "children": [
+              {
+                "component": "TooltipTrigger",
+                "props": {
+                  "render": {
+                    "$node": {
+                      "component": "Button",
+                      "props": {
+                        "variant": "ghost",
+                        "size": "md",
+                        "label": "Draw",
+                        "icon": true
+                      },
+                      "children": [
+                        {
+                          "component": "Icon",
+                          "props": {
+                            "size": "md"
+                          },
+                          "children": [
+                            {
+                              "component": "icon:EditPencil"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "component": "TooltipPortal",
+                "children": [
+                  {
+                    "component": "TooltipPositioner",
+                    "props": {
+                      "sideOffset": 6
+                    },
+                    "children": [
+                      {
+                        "component": "TooltipPopup",
+                        "children": "Draw"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "component": "Stack",
+            "props": {
+              "direction": "row",
+              "align": "center",
+              "style": {
+                "gap": "0"
+              }
+            },
+            "children": [
+              {
+                "component": "TooltipRoot",
+                "children": [
+                  {
+                    "component": "TooltipTrigger",
+                    "props": {
+                      "render": {
+                        "$node": {
+                          "component": "Button",
+                          "props": {
+                            "variant": "ghost",
+                            "size": "md",
+                            "label": "Shape",
+                            "icon": true
+                          },
+                          "children": [
+                            {
+                              "component": "Icon",
+                              "props": {
+                                "size": "md"
+                              },
+                              "children": [
+                                {
+                                  "component": "icon:Square"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "component": "TooltipPortal",
+                    "children": [
+                      {
+                        "component": "TooltipPositioner",
+                        "props": {
+                          "sideOffset": 6
+                        },
+                        "children": [
+                          {
+                            "component": "TooltipPopup",
+                            "children": "Shape"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "component": "TooltipRoot",
+                "children": [
+                  {
+                    "component": "TooltipTrigger",
+                    "props": {
+                      "render": {
+                        "$node": {
+                          "component": "Button",
+                          "props": {
+                            "variant": "ghost",
+                            "size": "sm",
+                            "label": "More shapes",
+                            "icon": true
+                          },
+                          "children": [
+                            {
+                              "component": "Icon",
+                              "props": {
+                                "size": "sm"
+                              },
+                              "children": [
+                                {
+                                  "component": "icon:NavArrowDown"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "component": "TooltipPortal",
+                    "children": [
+                      {
+                        "component": "TooltipPositioner",
+                        "props": {
+                          "sideOffset": 6
+                        },
+                        "children": [
+                          {
+                            "component": "TooltipPopup",
+                            "children": "More shapes"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "component": "TooltipRoot",
+            "children": [
+              {
+                "component": "TooltipTrigger",
+                "props": {
+                  "render": {
+                    "$node": {
+                      "component": "Button",
+                      "props": {
+                        "variant": "ghost",
+                        "size": "md",
+                        "label": "Text",
+                        "icon": true
+                      },
+                      "children": [
+                        {
+                          "component": "Icon",
+                          "props": {
+                            "size": "md"
+                          },
+                          "children": [
+                            {
+                              "component": "icon:Text"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "component": "TooltipPortal",
+                "children": [
+                  {
+                    "component": "TooltipPositioner",
+                    "props": {
+                      "sideOffset": 6
+                    },
+                    "children": [
+                      {
+                        "component": "TooltipPopup",
+                        "children": "Text"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "component": "Separator",
+            "props": {
+              "orientation": "vertical",
+              "style": {
+                "alignSelf": "center",
+                "height": 32
+              }
+            }
+          },
+          {
+            "component": "TooltipRoot",
+            "children": [
+              {
+                "component": "TooltipTrigger",
+                "props": {
+                  "render": {
+                    "$node": {
+                      "component": "Button",
+                      "props": {
+                        "variant": "ghost",
+                        "size": "md",
+                        "label": "Close",
+                        "icon": true
+                      },
+                      "children": [
+                        {
+                          "component": "Icon",
+                          "props": {
+                            "size": "md"
+                          },
+                          "children": [
+                            {
+                              "component": "icon:Xmark"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "component": "TooltipPortal",
+                "children": [
+                  {
+                    "component": "TooltipPositioner",
+                    "props": {
+                      "sideOffset": 6
+                    },
+                    "children": [
+                      {
+                        "component": "TooltipPopup",
+                        "children": "Close"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
