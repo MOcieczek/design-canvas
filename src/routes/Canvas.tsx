@@ -55,29 +55,41 @@ function loadJSON<T>(key: string, fallback: T): T {
   }
 }
 
-/** Gives every frame without a stored position one: left to right, wrapping
- * into a new row once a row is two desktop frames wide, so the fit-to-content
- * first view stays readable however many screens there are. */
+/** Gives every frame without a stored position one. A new frame never lands on
+ * an existing one: it goes to the right of the last row (wrapping to a new row
+ * underneath once a row is two desktop frames wide), and is nudged right of
+ * anything it would still overlap. */
 function placeFrames(stored: Layout, specs: Spec[]): Layout {
   const next: Layout = { ...stored };
   const ROW_WIDTH = 2 * 1280 + 3 * GAP;
-  let cursorX = GAP;
-  let rowY = GAP;
-  let rowHeight = 0;
-  specs.forEach((spec) => {
+  const placed = () => specs.filter((s) => next[s.id]).map((s) => next[s.id]);
+  const overlaps = (r: Frame) => placed().filter((f) => r.x < f.x + f.width && r.x + r.width > f.x && r.y < f.y + f.height && r.y + r.height > f.y);
+
+  for (const spec of specs) {
+    if (next[spec.id]) continue;
     const width = spec.frame?.width ?? DEFAULT_FRAME_WIDTH;
     const height = spec.frame?.height ?? DEFAULT_FRAME_HEIGHT;
-    if (!next[spec.id]) {
-      if (cursorX > GAP && cursorX + width > ROW_WIDTH) {
-        cursorX = GAP;
-        rowY += rowHeight + GAP;
-        rowHeight = 0;
+    const frames = placed();
+    let x = GAP;
+    let y = GAP;
+    if (frames.length > 0) {
+      // Right of the bottom row; under everything once that row is full.
+      const rowY = Math.max(...frames.map((f) => f.y));
+      x = Math.max(...frames.filter((f) => f.y === rowY).map((f) => f.x + f.width)) + GAP;
+      y = rowY;
+      if (x + width > ROW_WIDTH) {
+        x = GAP;
+        y = Math.max(...frames.map((f) => f.y + f.height)) + GAP;
       }
-      next[spec.id] = { x: cursorX, y: rowY, width, height };
     }
-    cursorX = Math.max(cursorX, next[spec.id].x + next[spec.id].width + GAP);
-    rowHeight = Math.max(rowHeight, next[spec.id].height);
-  });
+    // Still on top of something (a frame dragged into the way)? Step past it.
+    let hit = overlaps({ x, y, width, height });
+    while (hit.length > 0) {
+      x = Math.max(...hit.map((f) => f.x + f.width)) + GAP;
+      hit = overlaps({ x, y, width, height });
+    }
+    next[spec.id] = { x, y, width, height };
+  }
   return next;
 }
 
