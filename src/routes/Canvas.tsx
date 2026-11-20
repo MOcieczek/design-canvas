@@ -18,14 +18,20 @@ import {
 } from "../canvas/SpecCard";
 import { ConfirmDeleteDialog } from "../canvas/ConfirmDeleteDialog";
 import { useSelection } from "../state/selection";
+import { projectKey } from "../spec/project";
 import { Button, Stack, Text } from "../ui";
 
 // v2: frame sizes now come from each spec (desktop-sized showcase frames), so
 // layouts stored against the old 420x760 default are discarded.
-const LAYOUT_KEY = "design-canvas:layout:v2";
-const PAN_KEY = "design-canvas:pan";
-const ZOOM_KEY = "design-canvas:zoom";
-const SEEDED_KEY = "design-canvas:examples-seeded";
+// The keys of this project's own view: see projectKey().
+const LAYOUT_BASE = "design-canvas:layout:v2";
+const PAN_BASE = "design-canvas:pan";
+const ZOOM_BASE = "design-canvas:zoom";
+const SEEDED_BASE = "design-canvas:examples-seeded";
+const LAYOUT_KEY = () => projectKey(LAYOUT_BASE);
+const PAN_KEY = () => projectKey(PAN_BASE);
+const ZOOM_KEY = () => projectKey(ZOOM_BASE);
+const SEEDED_KEY = () => projectKey(SEEDED_BASE);
 const GAP = 60;
 const VIRTUALIZE_MARGIN = 300;
 /** How many frames stay mounted once drawn. Mounting a frame is the expensive part (hundreds of
@@ -124,7 +130,7 @@ function CanvasView() {
   const containerRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<DragState>(null);
 
-  const [layout, setLayout] = useState<Layout>(() => placeFrames(loadJSON<Layout>(LAYOUT_KEY, {}), specs));
+  const [layout, setLayout] = useState<Layout>(() => placeFrames(loadJSON<Layout>(LAYOUT_KEY(), {}), specs));
   // A frame that appears later (seeded examples, a new design) gets a place too.
   useEffect(() => {
     setLayout((current) => (specs.every((s) => current[s.id]) ? current : placeFrames(current, specs)));
@@ -133,12 +139,12 @@ function CanvasView() {
   // First visit (no stored view): fit every frame on screen, centered. After
   // that the user's own pan/zoom is what's restored.
   const [initialView] = useState<{ pan: Point; zoom: number } | null>(() => {
-    if (localStorage.getItem(PAN_KEY) !== null || localStorage.getItem(ZOOM_KEY) !== null) return null;
+    if (localStorage.getItem(PAN_KEY()) !== null || localStorage.getItem(ZOOM_KEY()) !== null) return null;
     return fitView(specs.map((s) => layout[s.id]).filter(Boolean));
   });
-  const [pan, setPan] = useState<Point>(() => initialView?.pan ?? loadJSON(PAN_KEY, { x: 0, y: 0 }));
+  const [pan, setPan] = useState<Point>(() => initialView?.pan ?? loadJSON(PAN_KEY(), { x: 0, y: 0 }));
   const [zoom, setZoom] = useState<number>(() =>
-    initialView ? initialView.zoom : clamp(loadJSON(ZOOM_KEY, 1), MIN_ZOOM, MAX_ZOOM),
+    initialView ? initialView.zoom : clamp(loadJSON(ZOOM_KEY(), 1), MIN_ZOOM, MAX_ZOOM),
   );
   const [viewport, setViewport] = useState({ width: window.innerWidth, height: window.innerHeight });
   // The view (pan + zoom) lives in refs and is written straight to the world
@@ -233,15 +239,15 @@ function CanvasView() {
   }, [pendingDelete, setSelectedSpecId]);
 
   useEffect(() => {
-    localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+    localStorage.setItem(LAYOUT_KEY(), JSON.stringify(layout));
   }, [layout]);
 
   useEffect(() => {
-    localStorage.setItem(PAN_KEY, JSON.stringify(pan));
+    localStorage.setItem(PAN_KEY(), JSON.stringify(pan));
   }, [pan]);
 
   useEffect(() => {
-    localStorage.setItem(ZOOM_KEY, JSON.stringify(zoom));
+    localStorage.setItem(ZOOM_KEY(), JSON.stringify(zoom));
   }, [zoom]);
 
   useEffect(() => {
@@ -541,8 +547,8 @@ function CanvasView() {
   const [fitAfterSeed, setFitAfterSeed] = useState(false);
   useEffect(() => {
     // Only the canvas's own folder gets the example screens; a session's own folder stays as it is.
-    if (scope !== "canvas" || specs.length > 0 || localStorage.getItem(SEEDED_KEY)) return;
-    localStorage.setItem(SEEDED_KEY, "1");
+    if (scope !== "canvas" || specs.length > 0 || localStorage.getItem(SEEDED_KEY())) return;
+    localStorage.setItem(SEEDED_KEY(), "1");
     setFitAfterSeed(true);
     void seedExamples();
   }, [specs.length, scope]);

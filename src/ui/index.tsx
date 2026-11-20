@@ -116,6 +116,7 @@ export const SelectPopup = pick("SelectPopup", plain("div"));
 export const SelectList = pick("SelectList", plain("div"));
 export const SelectItem = pick("SelectItem", plain("div"));
 export const SelectItemText = pick("SelectItemText", plain("span"));
+export const SelectItemIndicator = pick("SelectItemIndicator", plain("span"));
 
 export const DrawerRoot = pick("DrawerRoot", Passthrough);
 export const DrawerPortal = pick("DrawerPortal", Passthrough);

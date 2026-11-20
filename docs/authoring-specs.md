@@ -34,6 +34,12 @@ CANVAS_SPECS=~/canvas-screens/skeptic-ds PORT=5174 npm run dev --prefix /Users/m
   and `CANVAS_SPECS=…`/`PORT=…` as the first `runtimeArgs`; see the `design-canvas-skeptic-ds` entry.
 - Started with no `CANVAS_SPECS`, the canvas shows its own test screens: that's the canvas
   session's default.
+- **Projects and the switcher.** The top-left select on the canvas lists every project and
+  switches the tab to it (the page reloads, and each project keeps its own pan/zoom/layout).
+  A project is a named folder in `projects.json` at the canvas repo root (local, git-ignored):
+  `{ "projects": [ { "name": "Brand app", "specs": "~/brand-canvas/designs/wip" } ] }`
+  (`specs` may also be a list of folders; new screens go to the first). Add your folder there
+  so it appears in the switcher. The canvas's own test screens are always listed.
 
 ## 1. The file
 

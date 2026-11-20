@@ -1,3 +1,4 @@
+import { withProject } from "../spec/project";
 import type { Spec } from "../spec/types";
 
 /** The instructions that go to Claude for turning a sketch into a proper screen. */
@@ -21,7 +22,7 @@ export type ComposeResult = "sent" | "error";
  */
 export async function requestCompose(spec: Spec): Promise<ComposeResult> {
   try {
-    const res = await fetch("/api/compose/request", {
+    const res = await fetch(withProject("/api/compose/request"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ specId: spec.id, name: spec.name }),

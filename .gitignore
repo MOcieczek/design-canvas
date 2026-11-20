@@ -36,3 +36,6 @@ dist-ssr
 
 # Compose requests left by the canvas for a Claude session to pick up
 /compose-requests.jsonl
+
+# Local list of projects (screens folders) the canvas can switch between
+/projects.json

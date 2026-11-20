@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { PopoverPopup, PopoverPortal, PopoverPositioner, PopoverRoot, PopoverTrigger, Stack, Text } from "../ui";
+import { Button, PopoverPopup, PopoverPortal, PopoverPositioner, PopoverRoot, PopoverTrigger, Stack, Text } from "../ui";
 import { asVar } from "./colors";
 
 export type TokenOption = { id: string; label: string; cssVar: string };
@@ -51,40 +51,30 @@ export function TokenPicker({
     <PopoverRoot open={open} onOpenChange={setOpen}>
       <PopoverTrigger
         disabled={disabled}
-        aria-label={label}
-        style={{
-          display: "inline-flex",
-          alignItems: "center",
-          gap: "var(--sk-space-4, 8px)",
-          minWidth: 140,
-          padding: "var(--sk-space-3, 6px) var(--sk-space-4, 8px)",
-          border: "1px solid var(--sk-color-border-strong, rgba(0,0,0,0.15))",
-          borderRadius: "var(--sk-radius-lg, 8px)",
-          background: "var(--sk-color-surface)",
-          color: "var(--sk-color-fg)",
-          font: "var(--sk-typography-body-sm)",
-          cursor: disabled ? "default" : "pointer",
-        }}
-      >
-        <Swatch cssVar={currentVar} />
-        <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{currentLabel}</span>
-      </PopoverTrigger>
+        render={
+          <Button variant="outline" size="md" aria-label={label} disabled={disabled} style={{ minWidth: 140, justifyContent: "flex-start", gap: "var(--sk-space-4, 8px)" }}>
+            <Swatch cssVar={currentVar} />
+            <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{currentLabel}</span>
+          </Button>
+        }
+      />
       <PopoverPortal>
         <PopoverPositioner side="bottom" align="end" sideOffset={6} style={{ zIndex: 60 }}>
           <PopoverPopup aria-label={label} style={{ width: 280, maxHeight: 340, overflowY: "auto" }}>
             <Stack gap="6">
               {onClear && (
-                <button
-                  type="button"
+                <Button
+                  variant="ghost"
+                  size="sm"
                   onClick={() => {
                     onClear();
                     setOpen(false);
                   }}
-                  style={{ display: "flex", alignItems: "center", gap: "var(--sk-space-4, 8px)", background: "none", border: 0, padding: 0, cursor: "pointer", color: "var(--sk-color-fg)", font: "var(--sk-typography-body-sm)" }}
+                  style={{ justifyContent: "flex-start", gap: "var(--sk-space-4, 8px)" }}
                 >
                   <Swatch />
                   Default
-                </button>
+                </Button>
               )}
               {groups.map((group) => (
                 <Stack key={group.title} gap="4">
@@ -93,11 +83,13 @@ export function TokenPicker({
                   </Text>
                   <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, 28px)", gap: "var(--sk-space-4, 8px)" }}>
                     {group.options.map((option) => (
-                      <button
+                      <Button
                         key={option.id}
-                        type="button"
+                        icon
+                        variant="outline"
+                        size="sm"
+                        label={option.label}
                         title={option.label}
-                        aria-label={option.label}
                         onClick={() => {
                           onPick(option);
                           setOpen(false);
@@ -106,9 +98,6 @@ export function TokenPicker({
                           width: 28,
                           height: 28,
                           padding: 0,
-                          cursor: "pointer",
-                          borderRadius: "var(--sk-radius-md, 6px)",
-                          border: "1px solid var(--sk-color-border-strong, rgba(0,0,0,0.15))",
                           background: asVar(option.cssVar),
                           outline: option.id === selectedId ? "2px solid var(--sk-color-ring)" : "none",
                           outlineOffset: 2,
