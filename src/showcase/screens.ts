@@ -164,193 +164,13 @@ const listRow = (o: { lead: RoleNode; title: string; subtitle: (RoleNode | strin
     { dir: "row", gap: 16, align: "center", style: { padding: [12, 16], boxSizing: "border-box" } },
   );
 
-// ───────────────────────────── Inbox ─────────────────────────────
-
-const nav = (label: string, glyphName: string, count?: string, active = false) =>
-  button(
-    [
-      stack([icon(glyphName, "sm"), text(label, { size: "sm", weight: active ? "medium" : "normal" })], { dir: "row", gap: 8, align: "center" }),
-      ...(count ? [text(count, { variant: "muted", size: "xs" })] : []),
-    ],
-    active ? "secondary" : "ghost",
-    "sm",
-    { width: "100%", justifyContent: "space-between" },
-  );
-
-const sidebar = stack(
-  [
-    button([icon("plus", "sm"), "Compose"], "default", "md", { width: "100%" }),
-    stack([sectionLabel("Mail", { padding: [0, 8] }), nav("Inbox", "mail", "10", true), nav("Starred", "star"), nav("Reminders", "bell", "8"), nav("Replies", "reply", "3"), nav("Archive", "archive"), nav("Trash", "trash")], { gap: 2 }),
-    stack(
-      [
-        sectionLabel("Labels", { padding: [0, 8] }),
-        stack([chip("Customers", { icon: "user" }), chip("User feedback", { icon: "star" }), chip("Team", { icon: "user" }), chip("Receipts"), chip("Newsletters")], { dir: "row", gap: 6, wrap: true, style: { padding: [0, 8] } }),
-      ],
-      { gap: 8 },
-    ),
-  ],
-  { gap: 16, style: { width: 264, flexShrink: 0, padding: 16, overflowY: "auto", boxSizing: "border-box" } },
-);
-
-type Mail = { from: string; initials: string; time: string; subject: string; snippet: string; tags?: [string, string][]; count?: string; unread?: boolean };
-
-const mailRow = (m: Mail) =>
-  stack(
-    [
-      thumb({ shape: "circle", size: "md", initials: m.initials, label: m.from }),
-      stack(
-        [
-          stack(
-            [
-              stack([text(m.from, { size: "sm", weight: m.unread ? "semibold" : "normal" }), ...(m.count ? [text(m.count, { variant: "muted", size: "xs" })] : [])], {
-                dir: "row",
-                gap: 6,
-                align: "baseline",
-              }),
-              text(m.time, { variant: "muted", size: "xs" }),
-            ],
-            { dir: "row", gap: 8, align: "baseline", justify: "between" },
-          ),
-          text(m.subject, { size: "sm", weight: m.unread ? "semibold" : "normal", style: ELLIPSIS }),
-          text(m.snippet, { variant: "muted", size: "sm", style: ELLIPSIS }),
-          ...(m.tags ? [stack(m.tags.map(([t, c]) => badge(t, c)), { dir: "row", gap: 6, wrap: true })] : []),
-        ],
-        { gap: 4, style: { flex: 1, minWidth: 0 } },
-      ),
-    ],
-    { dir: "row", gap: 12, align: "start", style: { padding: [12, 16], boxSizing: "border-box" } },
-  );
-
-const today: Mail[] = [
-  { from: "Nate", initials: "N", time: "3:05 PM", subject: "Scape - demo?", snippet: "Hey - I'm leading sales/GTM and would be interested to see a demo of Scape. How is early next week?", tags: [["Reply", "red"]], unread: true },
-  { from: "Felix, Moritz, Elis", initials: "F", time: "2:52 PM", subject: "Feedback on this draft", snippet: "Will be out in the next release! Thanks for sharing the feedback.", tags: [["User feedback", "blue"]], count: "13" },
-  { from: "Melvin, Josh, Nate", initials: "M", time: "2:31 PM", subject: "Next steps - Scape", snippet: "Looped in our RevOps lead too. We suggest an expansion to 200 seats as a next step, and that we", tags: [["Customers", "green"], ["Reply", "red"]], count: "26", unread: true },
-  { from: "Ludvig, Theo", initials: "L", time: "2:10 PM", subject: "Improved email ingestion latencies", snippet: "Yes, that would be an easy fix from here. Not sure if anyone has managed to make it this fast,", tags: [["Team", "purple"]], count: "3", unread: true },
-  { from: "Hugo", initials: "H", time: "12:50 PM", subject: "Congrats on the launch", snippet: "Congrats on launching Scape! Been trying it and really loved using it so far - the replies are", tags: [["User feedback", "blue"]], unread: true },
-];
-const yesterday: Mail[] = [
-  { from: "Ebba", initials: "E", time: "11:20 AM", subject: "Re: Offsite dates", snippet: "It's planned for the 11-13th of September - would be so fun if you could make it." },
-  { from: "Theo, Rebecca", initials: "T", time: "10:42 AM", subject: "Calendar invite moved", snippet: "All good! Moved the invite, does that time work?", count: "2" },
-  { from: "Tom", initials: "T", time: "9:15 AM", subject: "Speed feedback", snippet: "Absolutely blown away by the speed!!!!! Also loving the reply suggestions, not sure how it managed to catch that we", tags: [["Customers", "green"]], count: "26" },
-];
-
-const groupLabel = (t: string) => sectionLabel(t, { padding: [12, 16, 6] });
-
-const threadList = stack(
-  [
-    stack(
-      [
-        stack([heading("Inbox", 2, 3), badge("10 unread", "blue")], { dir: "row", gap: 8, align: "center", justify: "between" }),
-        node("TabsRoot", { defaultValue: "all" }, [
-          node("TabsList", undefined, [node("TabsTab", { value: "all" }, "All"), node("TabsTab", { value: "unread" }, "Unread"), node("TabsTab", { value: "mentions" }, "Mentions")]),
-        ]),
-        stack([chip("Customers", { icon: "user", selected: true }), chip("Reply", { icon: "reply" }), chip("This week", { icon: "calendar", trailing: "chevron-down" })], { dir: "row", gap: 6, wrap: true }),
-      ],
-      { gap: 12, style: { padding: 16 } },
-    ),
-    separator(),
-    stack([groupLabel("Today"), ...today.map(mailRow), groupLabel("Yesterday"), ...yesterday.map(mailRow)], {
-      gap: 0,
-      style: { overflowY: "auto", flex: 1, minHeight: 0 },
-    }),
-  ],
-  { gap: 0, style: { width: 440, flexShrink: 0, minHeight: 0 } },
-);
-
-const para = (t: string) => text(t, { size: "md", style: { display: "block" } });
-
-const reading = stack(
-  [
-    stack(
-      [
-        stack([tip("Archive", iconButton("archive", "Archive")), tip("Star", iconButton("star", "Star")), tip("Delete", iconButton("trash", "Delete"))], { dir: "row", gap: 4 }),
-        stack([button("Snooze", "outline", "sm"), tip("Share thread", iconButton("share", "Share thread"))], { dir: "row", gap: 8, align: "center" }),
-      ],
-      { dir: "row", justify: "between", align: "center" },
-    ),
-    separator(),
-    stack(
-      [
-        stack([heading("Next steps - Scape", 2, 3), stack([thumb({ shape: "circle", size: "sm", initials: "M", label: "Melvin" }), stack([text("Melvin, Josh, Nate", { size: "sm", weight: "semibold" }), text("to me · 2:31 PM", { variant: "muted", size: "xs" })], { gap: 0 })], { dir: "row", gap: 10, align: "center" })], { gap: 10 }),
-        stack([badge("Customers", "green"), badge("Reply", "red")], { dir: "row", gap: 6 }),
-      ],
-      { dir: "row", gap: 16, align: "start", justify: "between" },
-    ),
-    stack(
-      [
-        para("Hi team,"),
-        para("Looped in our RevOps lead too. We suggest an expansion to 200 seats as a next step, and that we start with the sales and support teams next month."),
-        para("Could you send over pricing for the larger tier, along with the security questionnaire? Happy to jump on a call Thursday if that's easier."),
-        para("Thanks again - the whole team has been loving it."),
-      ],
-      { gap: 12 },
-    ),
-    separator(),
-    stack(
-      [
-        node("RichTextarea", { label: "Reply", placeholder: "Write a reply…", style: { width: "100%", boxSizing: "border-box" } }),
-        stack([labelled([node("Switch", { defaultChecked: true }), node("FieldLabel", undefined, "Archive after sending")]), stack([button("Discard", "outline"), button("Send reply", "default")], { dir: "row", gap: 8 })], {
-          dir: "row",
-          align: "center",
-          justify: "between",
-        }),
-      ],
-      { gap: 12 },
-    ),
-  ],
-  { gap: 16, style: { flex: 1, minWidth: 0, padding: 24, overflowY: "auto", boxSizing: "border-box" } },
-);
-
-const inbox: ShowcaseScreen = {
-  id: "showcase-inbox",
-  name: "Inbox",
-  frame: { width: 1280, height: 800 },
-  root: appShell(appHeader({ name: "Acme Mail", placeholder: "Search mail", initials: "MO" }), [sidebar, separator("vertical"), threadList, separator("vertical"), reading], "row"),
-};
-
-// ───────────────────────────── Log in ─────────────────────────────
-
-const loginForm = stack(
-  [
-    stack([icon("lock", "lg"), heading("Welcome back", 1, 3), text("Log in with your email to continue.", { variant: "muted", size: "sm" })], { gap: 8, align: "start" }),
-    node("TabsRoot", { defaultValue: "login" }, [node("TabsList", undefined, [node("TabsTab", { value: "login" }, "Log in"), node("TabsTab", { value: "signup" }, "Sign up")])]),
-    node("Form", undefined, [
-      stack(
-        [
-          node("TextField", { label: "Email", type: "email", placeholder: "you@example.com", icon: slot(glyph("mail")), style: { width: "100%" } }),
-          node("TextField", { label: "Password", type: "password", placeholder: "Enter your password", icon: slot(glyph("lock")), helperText: "At least 8 characters.", style: { width: "100%" } }),
-          stack([labelled([node("Checkbox"), node("FieldLabel", undefined, "Remember me")]), button("Forgot password?", "ghost", "sm")], { dir: "row", gap: 8, align: "center", justify: "between" }),
-          button("Log in", "default", "lg", { width: "100%" }),
-        ],
-        { gap: 16 },
-      ),
-    ]),
-    separator(),
-    stack(
-      [
-        button([icon("user", "sm"), "Continue with SSO"], "outline", "lg", { width: "100%" }),
-        stack([text("Don't have an account?", { variant: "muted", size: "sm" }), button("Sign up", "ghost", "sm")], { dir: "row", gap: 4, align: "center", justify: "center" }),
-      ],
-      { gap: 12 },
-    ),
-  ],
-  { gap: 20, style: { width: 380 } },
-);
-
-const login: ShowcaseScreen = {
-  id: "showcase-login",
-  name: "Log in",
-  frame: { width: 1280, height: 800 },
-  root: stack([loginForm], { align: "center", justify: "center", style: { height: "100%", padding: 24, boxSizing: "border-box" } }),
-};
-
 // ───────────────────────── Design canvas ─────────────────────────
 // An infinite-canvas editor, composed the way the design system's COMPOSITION
 // rules describe an app header: a flat 64px bar of three clusters — project
 // (thumbnail + picker), view tabs, actions — and one floating tool bar. Nothing
 // else: the canvas stays empty so the controls are what's judged.
 
-const projects = ["Acme website", "Mobile app redesign", "Brand guidelines"];
+const projects = ["Skeptic website", "Mobile app redesign", "Brand guidelines"];
 
 // A project picker is anchored and non-blocking → Popover (COMPOSITION §1), with
 // a ghost Button as its trigger and rows that step down one radius.
@@ -443,12 +263,12 @@ const kbCard = (title: string, description: string) =>
 
 const dashboardColumn = stack(
   [
-    heading("Hey, Eugene", 1, 1),
-    listRow({ lead: thumb({ glyph: "building", label: "HubSpot" }), title: "HubSpot synced", subtitle: ["3 connections", "·", "Last sync: 10:46 PM May 21st"] }),
+    heading("Hey, Tomasz", 1, 1),
+    listRow({ lead: thumb({ glyph: "building", label: "Directory sync" }), title: "Directory synced", subtitle: ["3 connections", "·", "Last sync: 10:46 PM Nov 20th"] }),
     stack(
       [
         sectionHead("Recent plans"),
-        stack([planRow("Onboarding plan for Passport Ltd", "P", true), planRow("Onboarding plan for Kaspi Bank", "K"), planRow("Onboarding plan for Arrows Inc", "A")], { gap: 0 }),
+        stack([planRow("Onboarding plan for Brightwell Ltd", "B", true), planRow("Onboarding plan for Harbor & Finch", "H"), planRow("Onboarding plan for Lumen Works", "L")], { gap: 0 }),
         button("View 6 more plans", "ghost", "md", { width: "100%" }),
       ],
       { gap: 24 },
@@ -456,7 +276,7 @@ const dashboardColumn = stack(
     stack(
       [
         sectionHead("Knowledge base"),
-        stack([kbCard("How-to use templates", "A few best practices for getting the most out of Arrows templates."), kbCard("Invite your customers", "Share a plan with the people who need to follow it."), iconButton("chevron-right", "Next", "outline")], {
+        stack([kbCard("How to use templates", "A few best practices for getting the most out of Skeptic templates."), kbCard("Invite your people", "Share a plan with the people who need to follow it."), iconButton("chevron-right", "Next", "outline")], {
           dir: "row",
           gap: 16,
           align: "center",
@@ -467,7 +287,7 @@ const dashboardColumn = stack(
     stack(
       [
         sectionHead("Templates", stack([chip("My templates", { selected: true }), chip("Archive", { icon: "archive" })], { dir: "row", gap: 8 })),
-        stack([templateRow("Onboarding plan for Passport Ltd", "4 min ago"), templateRow("Onboarding plan for Kaspi Bank", "2 days ago", true), templateRow("Onboarding plan for Arrows Inc", "2 days ago")], { gap: 0 }),
+        stack([templateRow("Onboarding plan for Brightwell Ltd", "4 min ago"), templateRow("Onboarding plan for Harbor & Finch", "2 days ago", true), templateRow("Onboarding plan for Lumen Works", "2 days ago")], { gap: 0 }),
       ],
       { gap: 24 },
     ),
@@ -511,7 +331,7 @@ const drawerPanel = node("DrawerPortal", { container: { $frame: true } }, [
             drawerSection("Invite team members", [
               stack([node("TextField", { "aria-label": "Email", placeholder: "name@company.com", style: { flex: 1 } }), button("Invite", "default")], { dir: "row", gap: 12, align: "center" }),
             ]),
-            drawerSection("Your team", [member("Farzad Ban", "16 hrs ago", "farzad@openpurpose.com"), member("Eugene Olefir", "2 days ago", "eugene@openpurpose.com")]),
+            drawerSection("Your team", [member("Aiko Devereux", "16 hrs ago", "aiko@skeptic.com"), member("Tomasz Keaton", "2 days ago", "tomasz@skeptic.com")]),
             drawerSection("Who can access plans by default", [
               node("RadioGroup", { "aria-label": "Default access", defaultValue: "invited", style: { gap: 16 } }, [
                 optionRow("url", "Anyone with URL"),
@@ -533,9 +353,9 @@ const dashboard: ShowcaseScreen = {
   name: "Dashboard",
   frame: { width: 1280, height: 800 },
   root: node("DrawerRoot", { defaultOpen: true, modal: false, disablePointerDismissal: true }, [
-    appShell(appHeader({ name: "Wayward Group", placeholder: "Search plan, customers, templates", initials: "E" }), [stack([dashboardColumn], { align: "center", style: { flex: 1, minHeight: 0, overflowY: "auto", padding: [48, 24], boxSizing: "border-box" } })]),
+    appShell(appHeader({ name: "Skeptic", placeholder: "Search plan, customers, templates", initials: "T" }), [stack([dashboardColumn], { align: "center", style: { flex: 1, minHeight: 0, overflowY: "auto", padding: [48, 24], boxSizing: "border-box" } })]),
     drawerPanel,
   ]),
 };
 
-export const SHOWCASE_SCREENS: ShowcaseScreen[] = [inbox, login, editor, dashboard];
+export const SHOWCASE_SCREENS: ShowcaseScreen[] = [editor, dashboard];

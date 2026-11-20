@@ -24,18 +24,50 @@ function slugify(name: string): string {
  * "spec -> component tree -> output" for the canvas and for exports.
  */
 export function exportApiPlugin(toolRoot: string): Plugin {
-  const specsDir = path.join(toolRoot, "specs");
+  // Where screens live. The canvas's own test screens are in ./specs. A session that starts the
+  // canvas for its own screens points CANVAS_SPECS at its own folder (several, separated like PATH,
+  // are allowed): then ONLY those are shown, new screens are written to the first one, and nothing
+  // is ever written into ./specs. Folders are created on demand.
+  const ownDir = path.join(toolRoot, "specs");
+  const externalDirs = (process.env.CANVAS_SPECS ?? "")
+    .split(path.delimiter)
+    .map((p) => p.trim().replace(/^~(?=$|\/)/, process.env.HOME ?? "~"))
+    .filter(Boolean)
+    .map((p) => path.resolve(p));
+  const specDirs = externalDirs.length > 0 ? externalDirs : [ownDir];
+  const writeDir = specDirs[0];
+  const inSpecDirs = (file: string) => specDirs.some((d) => file.startsWith(d + path.sep)) && file.endsWith(".json");
+  // Compose requests are logged with the screens they're about.
+  const composeLog = externalDirs.length > 0 ? path.join(writeDir, "compose-requests.jsonl") : path.join(toolRoot, "compose-requests.jsonl");
+  const shown = (file: string) => (file.startsWith(toolRoot + path.sep) ? path.relative(toolRoot, file) : file);
+
+  /** The file holding the spec with this id, in any of the folders. */
+  async function findSpecFile(specId: string): Promise<string | null> {
+    for (const dir of specDirs) {
+      for (const f of await fs.readdir(dir).catch(() => [] as string[])) {
+        if (!f.endsWith(".json")) continue;
+        try {
+          if (JSON.parse(await fs.readFile(path.join(dir, f), "utf-8")).id === specId) return path.join(dir, f);
+        } catch {
+          // not a spec file
+        }
+      }
+    }
+    return null;
+  }
 
   /** Every spec file, parsed (read straight from disk — never imported, so the
    * spec files stay out of Vite's module graph and saving one can't reload the page). */
   async function readSpecs(): Promise<any[]> {
     const out: any[] = [];
-    for (const file of (await fs.readdir(specsDir).catch(() => [] as string[])).sort()) {
-      if (!file.endsWith(".json")) continue;
-      try {
-        out.push(JSON.parse(await fs.readFile(path.join(specsDir, file), "utf-8")));
-      } catch {
-        // not a spec file we understand
+    for (const dir of specDirs) {
+      for (const file of (await fs.readdir(dir).catch(() => [] as string[])).sort()) {
+        if (!file.endsWith(".json")) continue;
+        try {
+          out.push(JSON.parse(await fs.readFile(path.join(dir, file), "utf-8")));
+        } catch {
+          // not a spec file we understand
+        }
       }
     }
     return out;
@@ -46,7 +78,7 @@ export function exportApiPlugin(toolRoot: string): Plugin {
     // A spec file changing is announced to the canvas by the watcher below; it
     // must not make Vite reload the page and lose the live editing state.
     handleHotUpdate({ file }) {
-      if (file.startsWith(specsDir) && file.endsWith(".json")) return [];
+      if (inSpecDirs(file)) return [];
     },
     configureServer(server: ViteDevServer) {
       server.middlewares.use("/api/export/pr", async (req, res) => {
@@ -163,15 +195,17 @@ export function exportApiPlugin(toolRoot: string): Plugin {
       // (not via an import, so saving a frame doesn't hot-reload the app).
       server.middlewares.use("/api/specs/list", async (_req, res) => {
         try {
-          sendJson(res, 200, { ok: true, specs: await readSpecs() });
+          // `scope`: "canvas" when these are the canvas's own test screens, "external" when a session
+          // brought its own folder (the canvas then doesn't offer or add its example screens).
+          sendJson(res, 200, { ok: true, specs: await readSpecs(), scope: externalDirs.length > 0 ? "external" : "canvas" });
         } catch (err: any) {
           sendJson(res, 400, { ok: false, error: err?.message ?? String(err) });
         }
       });
       // Tell the page when a spec file changes on disk (an edit from outside the canvas).
-      server.watcher.add(specsDir);
+      for (const dir of specDirs) server.watcher.add(dir);
       const notify = (file: string) => {
-        if (file.startsWith(specsDir) && file.endsWith(".json")) server.ws.send({ type: "custom", event: "design-canvas:specs-changed", data: {} });
+        if (inSpecDirs(file)) server.ws.send({ type: "custom", event: "design-canvas:specs-changed", data: {} });
       };
       server.watcher.on("add", notify);
       server.watcher.on("change", notify);
@@ -184,17 +218,10 @@ export function exportApiPlugin(toolRoot: string): Plugin {
         try {
           const { specId, name } = await readJsonBody(req);
           if (!specId) throw new Error("Missing specId");
-          let file: string | null = null;
-          for (const f of await fs.readdir(specsDir)) {
-            if (!f.endsWith(".json")) continue;
-            try {
-              if (JSON.parse(await fs.readFile(path.join(specsDir, f), "utf-8")).id === specId) file = path.join("specs", f);
-            } catch {
-              // not a spec file
-            }
-          }
+          const found = await findSpecFile(specId);
+          const file = found ? shown(found) : null;
           if (!file) throw new Error(`No spec file found for id "${specId}"`);
-          await fs.appendFile(path.join(toolRoot, "compose-requests.jsonl"), JSON.stringify({ time: new Date().toISOString(), specId, name, file }) + "\n", "utf-8");
+          await fs.appendFile(composeLog, JSON.stringify({ time: new Date().toISOString(), specId, name, file }) + "\n", "utf-8");
           sendJson(res, 200, { ok: true, file });
         } catch (err: any) {
           sendJson(res, 400, { ok: false, error: err?.message ?? String(err) });
@@ -210,27 +237,16 @@ export function exportApiPlugin(toolRoot: string): Plugin {
           if (!spec || typeof spec.id !== "string" || !spec.id || !spec.root || typeof spec.name !== "string") {
             throw new Error("A spec needs an id, a name and a root");
           }
-          await fs.mkdir(specsDir, { recursive: true });
-          let target: string | null = null;
-          for (const file of await fs.readdir(specsDir)) {
-            if (!file.endsWith(".json")) continue;
-            try {
-              const parsed = JSON.parse(await fs.readFile(path.join(specsDir, file), "utf-8"));
-              if (parsed.id === spec.id) {
-                target = path.join(specsDir, file);
-                break;
-              }
-            } catch {
-              // not a spec file
-            }
-          }
-          if (!target) target = path.join(specsDir, `${slugify(spec.id) || "spec"}.json`);
+          await fs.mkdir(writeDir, { recursive: true });
+          // An existing screen is saved where it is; a new one goes to the first folder.
+          let target = await findSpecFile(spec.id);
+          if (!target) target = path.join(writeDir, `${slugify(spec.id) || "spec"}.json`);
           // Write to a temp file and rename it into place, so a reader (the
           // canvas refreshing on the file-changed notice) never sees half a file.
           const tmp = `${target}.tmp`;
           await fs.writeFile(tmp, JSON.stringify(spec, null, 2) + "\n", "utf-8");
           await fs.rename(tmp, target);
-          sendJson(res, 200, { ok: true, file: path.relative(toolRoot, target) });
+          sendJson(res, 200, { ok: true, file: shown(target) });
         } catch (err: any) {
           sendJson(res, 400, { ok: false, error: err?.message ?? String(err) });
         }
@@ -242,27 +258,12 @@ export function exportApiPlugin(toolRoot: string): Plugin {
           const { specId } = await readJsonBody(req);
           if (!specId) throw new Error("Missing specId");
 
-          const files = await fs.readdir(specsDir);
-
-          let targetFile: string | null = null;
-          for (const file of files) {
-            if (!file.endsWith(".json")) continue;
-            const full = path.join(specsDir, file);
-            try {
-              const parsed = JSON.parse(await fs.readFile(full, "utf-8"));
-              if (parsed.id === specId) {
-                targetFile = full;
-                break;
-              }
-            } catch {
-              // Not valid JSON — not a spec file we understand, skip it.
-            }
-          }
+          const targetFile = await findSpecFile(specId);
 
           if (!targetFile) throw new Error(`No spec file found for id "${specId}"`);
 
           await fs.unlink(targetFile);
-          sendJson(res, 200, { ok: true, file: path.relative(toolRoot, targetFile) });
+          sendJson(res, 200, { ok: true, file: shown(targetFile) });
         } catch (err: any) {
           sendJson(res, 400, { ok: false, error: err?.message ?? String(err) });
         }

@@ -7,8 +7,16 @@ import json
 import os
 from pathlib import Path
 
-# The canvas's ./specs folder, wherever this repo is checked out.
-SPECS_DIR = Path(__file__).resolve().parents[2] / "specs"
+def specs_dir():
+    """Your session's own screens folder: the first entry of CANVAS_SPECS (the same variable you
+    start the canvas with). Screens never go in the canvas repo's ./specs, which holds only the
+    canvas's own test screens."""
+    first = os.environ.get("CANVAS_SPECS", "").split(os.pathsep)[0].strip()
+    if not first:
+        raise SystemExit("Set CANVAS_SPECS to your own screens folder (see docs/authoring-specs.md).")
+    path = Path(first).expanduser()
+    path.mkdir(parents=True, exist_ok=True)
+    return path
 
 S = lambda n: f"var(--sk-space-{n})"
 
@@ -155,7 +163,7 @@ def plan_rows():
 
 
 def write_spec(spec):
-    """Writes a spec to specs/<id>.json; a running canvas picks it up on its own."""
-    path = SPECS_DIR / (spec["id"] + ".json")
+    """Writes a spec to <your folder>/<id>.json; a canvas started on that folder picks it up on its own."""
+    path = specs_dir() / (spec["id"] + ".json")
     path.write_text(json.dumps(spec, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print("wrote", path)
