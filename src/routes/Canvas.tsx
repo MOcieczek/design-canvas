@@ -28,6 +28,9 @@ const ZOOM_KEY = "design-canvas:zoom";
 const SEEDED_KEY = "design-canvas:examples-seeded";
 const GAP = 60;
 const VIRTUALIZE_MARGIN = 300;
+/** How many frames stay mounted once drawn. Mounting a frame is the expensive part (hundreds of
+ * components), so a frame that has been drawn is kept, not dropped when it leaves the view. */
+const MAX_MOUNTED = 40;
 const MIN_ZOOM = 0.1;
 const MAX_ZOOM = 4;
 // Exponential curve on wheel delta — the standard Figma-style feel: smooth,
@@ -587,7 +590,53 @@ function CanvasView() {
     );
   }
 
-  const liveCount = specs.filter((s) => layout[s.id] && isVisible(layout[s.id])).length;
+  // A frame that has been drawn stays mounted (up to MAX_MOUNTED, least recently seen dropped
+  // first), so panning back to it shows it at once instead of rebuilding it. Frames not yet drawn
+  // are mounted one at a time while the browser is idle, nearest to the view first, so by the time
+  // you pan to one it is usually ready.
+  const mountedRef = useRef(new Map<string, number>()); // id -> when it was last in view
+  const [warmTick, setWarmTick] = useState(0);
+  const mounted = mountedRef.current;
+  const nowMs = performance.now();
+  for (const id of [...mounted.keys()]) if (!specs.some((s) => s.id === id)) mounted.delete(id);
+  const inView = new Set<string>();
+  for (const s of specs) {
+    const f = layout[s.id];
+    if (f && isVisible(f)) {
+      inView.add(s.id);
+      mounted.set(s.id, nowMs);
+    }
+  }
+  if (mounted.size > MAX_MOUNTED) {
+    const oldest = [...mounted.entries()].filter(([id]) => !inView.has(id)).sort((a, b) => a[1] - b[1]);
+    for (const [id] of oldest) {
+      if (mounted.size <= MAX_MOUNTED) break;
+      mounted.delete(id);
+    }
+  }
+
+  useEffect(() => {
+    const m = mountedRef.current;
+    if (m.size >= MAX_MOUNTED) return;
+    const cx = (viewport.width / 2 - pan.x) / zoom;
+    const cy = (viewport.height / 2 - pan.y) / zoom;
+    const next = specs
+      .filter((s) => layout[s.id] && !m.has(s.id))
+      .map((s) => ({ s, d: Math.hypot(layout[s.id].x + layout[s.id].width / 2 - cx, layout[s.id].y + layout[s.id].height / 2 - cy) }))
+      .sort((a, b) => a.d - b.d)[0]?.s;
+    if (!next) return;
+    const run = () => {
+      m.set(next.id, 0);
+      setWarmTick((t) => t + 1);
+    };
+    const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (h: number) => void });
+    if (ric.requestIdleCallback) {
+      const h = ric.requestIdleCallback(run, { timeout: 2000 });
+      return () => ric.cancelIdleCallback?.(h);
+    }
+    const h = window.setTimeout(run, 200);
+    return () => window.clearTimeout(h);
+  }, [specs, layout, warmTick, pan, zoom, viewport]);
 
   return (
     <div
@@ -616,7 +665,7 @@ function CanvasView() {
               y={frame.y}
               width={frame.width}
               height={frame.height}
-              live={isVisible(frame)}
+              live={mounted.has(spec.id)}
               selected={selectedSpecId === spec.id}
               onHandleMouseDown={handleCardHandleMouseDown}
               onResizeMouseDown={handleResizeMouseDown}
@@ -638,12 +687,6 @@ function CanvasView() {
           </Stack>
         </div>
       )}
-
-      <div className="absolute bottom-3 left-3 pointer-events-none">
-        <Text size="xs" variant="subtle" >
-          {liveCount}/{specs.length} rendered live · {Math.round(zoom * 100)}%
-        </Text>
-      </div>
 
       {editMode && <InspectOverlay containerRef={containerRef} specs={specs} />}
       {createMode && <ComponentPanel />}
