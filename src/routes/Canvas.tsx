@@ -1,6 +1,6 @@
 import { copyNode, hasCopy, pasteNode } from "../create/clipboard";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
-import { commitRoot, forgetSpec, redo, undo, useSpecs, useSpecsLoaded } from "../spec/store";
+import { commitRoot, forgetSpec, redo, undo, useSpecs, useSpecScope, useSpecsLoaded } from "../spec/store";
 import { removeNode, parsePath } from "../spec/ops";
 import { seedExamples } from "../showcase";
 import { InspectOverlay } from "../inspect/InspectOverlay";
@@ -534,13 +534,15 @@ function CanvasView() {
 
   // First run: an empty canvas gets the example screens, as ordinary frames.
   // (Once. Delete them and they stay deleted; "Add example screens" brings them back.)
+  const scope = useSpecScope();
   const [fitAfterSeed, setFitAfterSeed] = useState(false);
   useEffect(() => {
-    if (specs.length > 0 || localStorage.getItem(SEEDED_KEY)) return;
+    // Only the canvas's own folder gets the example screens; a session's own folder stays as it is.
+    if (scope !== "canvas" || specs.length > 0 || localStorage.getItem(SEEDED_KEY)) return;
     localStorage.setItem(SEEDED_KEY, "1");
     setFitAfterSeed(true);
     void seedExamples();
-  }, [specs.length]);
+  }, [specs.length, scope]);
   // ...and once the seeded frames have places, show them all.
   useEffect(() => {
     if (!fitAfterSeed || specs.length === 0 || !specs.every((s) => layout[s.id])) return;
@@ -630,9 +632,9 @@ function CanvasView() {
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
           <Stack gap="4" align="center" className="pointer-events-auto">
             <Text size="sm" variant="muted">
-              No frames in ./specs yet.
+              {scope === "canvas" ? "No frames in ./specs yet." : "No screens in this session's folder yet."}
             </Text>
-            <Button onClick={() => void seedExamples()}>Add example screens</Button>
+            {scope === "canvas" && <Button onClick={() => void seedExamples()}>Add example screens</Button>}
           </Stack>
         </div>
       )}

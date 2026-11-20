@@ -16,6 +16,9 @@ type History = { past: SpecNode[]; future: SpecNode[] };
 
 let specs: Spec[] = [];
 let loaded = false;
+/** "canvas": the canvas's own test screens (./specs). "external": a session brought its own
+ * folder (CANVAS_SPECS), so the canvas doesn't seed or offer its example screens. */
+let scope: "canvas" | "external" = "canvas";
 const histories = new Map<string, History>();
 /** JSON of what this canvas last wrote (or read) per frame — to tell its own
  * writes from outside edits when a file-changed notice arrives. */
@@ -63,8 +66,9 @@ function scheduleSave(id: string) {
 /** Reads ./specs from the server and folds it into the live set. */
 async function refresh() {
   const res = await fetch("/api/specs/list");
-  const body = (await res.json()) as { ok: boolean; specs: Spec[] };
+  const body = (await res.json()) as { ok: boolean; specs: Spec[]; scope?: "canvas" | "external" };
   if (!body.ok) return;
+  scope = body.scope ?? "canvas";
   const files = body.specs;
   const next: Spec[] = [];
   for (const file of files) {
@@ -105,6 +109,11 @@ export function useSpecs(): Spec[] {
 /** False until the frames have been read from ./specs the first time. */
 export function useSpecsLoaded(): boolean {
   return useSyncExternalStore(subscribe, () => loaded);
+}
+
+/** Whether the screens shown are the canvas's own or a session's own folder. */
+export function useSpecScope(): "canvas" | "external" {
+  return useSyncExternalStore(subscribe, () => scope);
 }
 
 /** Replaces one frame's tree (an edit), recording it for undo and saving it. */

@@ -9,9 +9,35 @@ The canvas renders a screen as **real components from the active design system**
 at). So a spec is only ever a description: which components, in what tree, with
 which props and text. The canvas does the rendering, inspecting and editing.
 
+## 0. Where your screens live (and how to open them)
+
+**Your screens belong in your own folder, never in this repo's `./specs`.** `./specs` holds only
+the canvas's own test screens (Dashboard, Design canvas); a session's screens live with that
+session: its own project folder when it has one (the Primary brand app keeps its screens in
+`brand-canvas/designs/wip/client-portal/`), otherwise `~/canvas-screens/<your-session>/` (the
+Skeptic DS session uses `~/canvas-screens/skeptic-ds/`). Real client work keeps its real
+content: don't rename or re-skin another session's screens.
+
+You open the canvas on your folder with `CANVAS_SPECS`:
+
+```bash
+CANVAS_SPECS=~/canvas-screens/skeptic-ds PORT=5174 npm run dev --prefix /Users/monika/design-canvas
+```
+
+- That canvas shows **only** the screens in your folder (several folders may be given,
+  separated like `PATH`). The canvas's own test screens, and its "Add example screens"
+  button, don't appear there.
+- New screens (and "New screen" in Create mode) are written to the first folder. Nothing is
+  ever written into `./specs`.
+- Pick a free port; each canvas keeps its own frame layout per port, and several can run at once.
+- Preview configs (`~/.claude/launch.json`) can do the same with `"runtimeExecutable": "env"`
+  and `CANVAS_SPECS=…`/`PORT=…` as the first `runtimeArgs`; see the `design-canvas-skeptic-ds` entry.
+- Started with no `CANVAS_SPECS`, the canvas shows its own test screens: that's the canvas
+  session's default.
+
 ## 1. The file
 
-One file per screen in `./specs/`, named `<id>.json`:
+One file per screen in your folder, named `<id>.json`:
 
 ```json
 {
@@ -26,10 +52,10 @@ One file per screen in `./specs/`, named `<id>.json`:
 - `frame`: starting size in px (desktop 1280×800 is the norm). It only sets the
   initial size; resizing in the canvas lives elsewhere.
 - `root`: one node. For a page, a `Stack` filling the frame (`style.height: "100%"`).
-- Write the file and a running canvas shows it within a second or two. Saving over an
-  existing file updates it in place. There is also `POST /api/specs/save` with
+- Write the file and a canvas running on your folder shows it within a second or two. Saving
+  over an existing file updates it in place. There is also `POST /api/specs/save` with
   `{ "spec": … }`, which does the same through the dev server (atomic write).
-- Keep `./specs` for canvas work. Never write into the design system's repo from here.
+- Never write into the design system's repo from here.
 
 ## 2. Nodes
 
@@ -102,14 +128,16 @@ An overlay should be shown **open, inside its frame**, with the page behind it:
 Hand-writing deep JSON is error-prone. `scripts/author-specs/helpers.py` has small
 builders (`node`, `stack`, `text`, `icon`, `thumb`, `button`, `list_row`, `header`,
 `canvas`, `page`, `section`, `write_spec`), and `reference-screens.py` is a worked example
-(Dashboard, Modal, Popover). Run it with `python3 scripts/author-specs/reference-screens.py`.
+(Dashboard, Modal, Popover). Run it with
+`CANVAS_SPECS=~/canvas-screens/<you> python3 scripts/author-specs/reference-screens.py`
+(the helpers write into the first folder of `CANVAS_SPECS` and refuse to run without it).
 Use the helpers or write your own generator in any language; the file format is the contract.
 
 ## 6. Check your work
 
-1. `curl localhost:5173/api/specs/list` includes your id (the dev server must be running:
-   `npm run dev`, port 5173 unless `PORT` is set).
-2. Open `/canvas` and double-click the frame's header to zoom to it. Look for the "N unknown"
+1. `curl localhost:<your port>/api/specs/list` includes your id (`scope` says `external` when
+   the canvas is on your folder).
+2. Open `http://localhost:<your port>/canvas` and double-click the frame's header to zoom to it. Look for the "N unknown"
    badge and "Threw while rendering".
 3. Use **Inspect** (magnifier) to click components: the inspector shows the node, its props
    and its colour tokens. If something isn't a real DS part, it shows there.

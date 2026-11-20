@@ -148,10 +148,12 @@ system; there's no bundled fallback app). Push + actual PR only if
 
 ## Writing screens for the canvas
 
-A screen is a JSON file in `./specs`; any session can add one without changing the tool.
-See **[docs/authoring-specs.md](docs/authoring-specs.md)** for the format, how to show
-overlays open, content and token rules, and how to check a spec. `scripts/author-specs/`
-has Python helpers and a worked example (the Dashboard, Modal and Popover reference screens).
+A screen is a JSON file; any session can add one without changing the tool. `./specs` holds
+only the canvas's own test screens (Dashboard, Design canvas). A session's screens live in its
+own folder, which it opens with `CANVAS_SPECS=<folder> PORT=<port> npm run dev`: that canvas
+then shows only that folder. See **[docs/authoring-specs.md](docs/authoring-specs.md)** for the
+format, how to show overlays open, content and token rules, and how to check a spec.
+`scripts/author-specs/` has Python helpers and a worked example (Dashboard, Modal, Popover).
 
 ## Built-in showcase screens
 
