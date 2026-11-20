@@ -146,6 +146,13 @@ owned or cloned by this tool (same contract as a local-folder design
 system; there's no bundled fallback app). Push + actual PR only if
 `GITHUB_TOKEN` is set and that repo has a remote.
 
+## Writing screens for the canvas
+
+A screen is a JSON file in `./specs`; any session can add one without changing the tool.
+See **[docs/authoring-specs.md](docs/authoring-specs.md)** for the format, how to show
+overlays open, content and token rules, and how to check a spec. `scripts/author-specs/`
+has Python helpers and a worked example (the Dashboard, Modal and Popover reference screens).
+
 ## Built-in showcase screens
 
 Every design system gets the same four desktop product pages on the Canvas — a

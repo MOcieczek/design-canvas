@@ -1,0 +1,1247 @@
+{
+  "id": "reference-dashboard",
+  "name": "Reference · Dashboard",
+  "frame": {
+    "width": 1280,
+    "height": 1270
+  },
+  "root": {
+    "component": "Stack",
+    "props": {
+      "direction": "column",
+      "style": {
+        "gap": "0",
+        "height": "100%",
+        "background": "var(--sk-color-bg-subtle)",
+        "boxSizing": "border-box"
+      }
+    },
+    "children": [
+      {
+        "component": "Stack",
+        "props": {
+          "direction": "row",
+          "align": "center",
+          "justify": "between",
+          "style": {
+            "gap": "var(--sk-space-6)",
+            "height": 64,
+            "padding": "0 var(--sk-space-6)",
+            "boxSizing": "border-box",
+            "flexShrink": 0
+          }
+        },
+        "children": [
+          {
+            "component": "Stack",
+            "props": {
+              "direction": "row",
+              "align": "center",
+              "style": {
+                "gap": "var(--sk-space-4)",
+                "width": 280
+              }
+            },
+            "children": [
+              {
+                "component": "ThumbnailRoot",
+                "props": {
+                  "aria-label": "Skeptic"
+                },
+                "children": [
+                  {
+                    "component": "ThumbnailFallback",
+                    "children": [
+                      {
+                        "component": "Icon",
+                        "props": {
+                          "size": "md"
+                        },
+                        "children": [
+                          {
+                            "component": "icon:Building"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "component": "Button",
+                "props": {
+                  "variant": "ghost",
+                  "size": "md"
+                },
+                "children": [
+                  "Skeptic",
+                  {
+                    "component": "Icon",
+                    "props": {
+                      "size": "sm"
+                    },
+                    "children": [
+                      {
+                        "component": "icon:NavArrowDown"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "component": "Stack",
+            "props": {
+              "direction": "row",
+              "justify": "center",
+              "style": {
+                "gap": "var(--sk-space-4)",
+                "flex": 1,
+                "minWidth": 0
+              }
+            },
+            "children": [
+              {
+                "component": "Search",
+                "props": {
+                  "label": "Search plans, customers, templates",
+                  "placeholder": "Search plans, customers, templates",
+                  "style": {
+                    "width": 672,
+                    "maxWidth": "100%"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "component": "Stack",
+            "props": {
+              "direction": "row",
+              "align": "center",
+              "justify": "end",
+              "style": {
+                "gap": "var(--sk-space-4)",
+                "width": 280
+              }
+            },
+            "children": [
+              {
+                "component": "ThumbnailRoot",
+                "props": {
+                  "aria-label": "Tomasz Keaton",
+                  "shape": "circle"
+                },
+                "children": [
+                  {
+                    "component": "ThumbnailFallback",
+                    "children": "T"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "component": "Stack",
+        "props": {
+          "direction": "column",
+          "style": {
+            "background": "var(--sk-color-surface)",
+            "borderTopLeftRadius": "var(--sk-radius-xxl)",
+            "borderTopRightRadius": "var(--sk-radius-xxl)",
+            "gap": "0",
+            "flex": 1,
+            "minHeight": 0,
+            "margin": "0 var(--sk-space-4) var(--sk-space-4)",
+            "overflow": "hidden"
+          }
+        },
+        "children": [
+          {
+            "component": "Stack",
+            "props": {
+              "direction": "column",
+              "align": "center",
+              "style": {
+                "gap": "var(--sk-space-4)",
+                "flex": 1,
+                "minHeight": 0,
+                "overflowY": "auto",
+                "padding": "var(--sk-space-10) var(--sk-space-8)",
+                "boxSizing": "border-box"
+              }
+            },
+            "children": [
+              {
+                "component": "Stack",
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "gap": "var(--sk-space-10)",
+                    "width": 672,
+                    "flexShrink": 0
+                  }
+                },
+                "children": [
+                  {
+                    "component": "Stack",
+                    "props": {
+                      "direction": "column",
+                      "style": {
+                        "gap": "var(--sk-space-8)"
+                      }
+                    },
+                    "children": [
+                      {
+                        "component": "Heading",
+                        "props": {
+                          "level": 1,
+                          "size": 1
+                        },
+                        "children": "Hey, Tomasz"
+                      },
+                      {
+                        "component": "Stack",
+                        "props": {
+                          "direction": "row",
+                          "align": "center",
+                          "style": {
+                            "gap": "var(--sk-space-6)",
+                            "padding": "var(--sk-space-5) var(--sk-space-6)",
+                            "boxSizing": "border-box"
+                          }
+                        },
+                        "children": [
+                          {
+                            "component": "ThumbnailRoot",
+                            "props": {
+                              "aria-label": "Directory sync"
+                            },
+                            "children": [
+                              {
+                                "component": "ThumbnailFallback",
+                                "children": [
+                                  {
+                                    "component": "Icon",
+                                    "props": {
+                                      "size": "md"
+                                    },
+                                    "children": [
+                                      {
+                                        "component": "icon:Link"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Stack",
+                            "props": {
+                              "direction": "column",
+                              "style": {
+                                "gap": "0",
+                                "flex": 1,
+                                "minWidth": 0
+                              }
+                            },
+                            "children": [
+                              {
+                                "component": "Stack",
+                                "props": {
+                                  "direction": "row",
+                                  "align": "center",
+                                  "style": {
+                                    "gap": "var(--sk-space-4)"
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "component": "Text",
+                                    "props": {
+                                      "size": "lg",
+                                      "weight": "medium"
+                                    },
+                                    "children": "Directory synced"
+                                  },
+                                  {
+                                    "component": "Stack",
+                                    "props": {
+                                      "direction": "row",
+                                      "style": {
+                                        "width": 8,
+                                        "height": 8,
+                                        "borderRadius": "var(--sk-radius-full)",
+                                        "background": "var(--sk-color-fg-success)",
+                                        "flexShrink": 0
+                                      }
+                                    },
+                                    "children": []
+                                  }
+                                ]
+                              },
+                              {
+                                "component": "Stack",
+                                "props": {
+                                  "direction": "row",
+                                  "align": "center",
+                                  "style": {
+                                    "gap": "var(--sk-space-3)"
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "component": "Text",
+                                    "props": {
+                                      "size": "md",
+                                      "variant": "muted"
+                                    },
+                                    "children": "3 connections"
+                                  },
+                                  {
+                                    "component": "Text",
+                                    "props": {
+                                      "size": "md",
+                                      "variant": "muted"
+                                    },
+                                    "children": "·"
+                                  },
+                                  {
+                                    "component": "Text",
+                                    "props": {
+                                      "size": "md",
+                                      "variant": "muted"
+                                    },
+                                    "children": "Last sync: 10:46 PM Nov 20th"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "component": "Stack",
+                    "props": {
+                      "direction": "column",
+                      "style": {
+                        "gap": "var(--sk-space-8)"
+                      }
+                    },
+                    "children": [
+                      {
+                        "component": "Heading",
+                        "props": {
+                          "level": 2,
+                          "size": 3
+                        },
+                        "children": "Recent plans"
+                      },
+                      {
+                        "component": "Stack",
+                        "props": {
+                          "direction": "column",
+                          "style": {
+                            "gap": "0"
+                          }
+                        },
+                        "children": [
+                          {
+                            "component": "Stack",
+                            "props": {
+                              "direction": "row",
+                              "align": "center",
+                              "style": {
+                                "gap": "var(--sk-space-6)",
+                                "padding": "var(--sk-space-5) var(--sk-space-6)",
+                                "boxSizing": "border-box",
+                                "background": "var(--sk-color-bg-subtle)",
+                                "borderRadius": "var(--sk-radius-xl)"
+                              }
+                            },
+                            "children": [
+                              {
+                                "component": "ThumbnailRoot",
+                                "props": {
+                                  "aria-label": "Brightwell Ltd"
+                                },
+                                "children": [
+                                  {
+                                    "component": "ThumbnailFallback",
+                                    "children": "B"
+                                  }
+                                ]
+                              },
+                              {
+                                "component": "Stack",
+                                "props": {
+                                  "direction": "column",
+                                  "style": {
+                                    "gap": "0",
+                                    "flex": 1,
+                                    "minWidth": 0
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "component": "Text",
+                                    "props": {
+                                      "size": "lg",
+                                      "weight": "medium"
+                                    },
+                                    "children": "Onboarding plan for Brightwell Ltd"
+                                  },
+                                  {
+                                    "component": "Stack",
+                                    "props": {
+                                      "direction": "row",
+                                      "align": "center",
+                                      "style": {
+                                        "gap": "var(--sk-space-3)"
+                                      }
+                                    },
+                                    "children": [
+                                      {
+                                        "component": "Icon",
+                                        "props": {
+                                          "size": "sm"
+                                        },
+                                        "children": [
+                                          {
+                                            "component": "icon:PlaySolid"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "component": "Text",
+                                        "props": {
+                                          "size": "md",
+                                          "variant": "muted"
+                                        },
+                                        "children": "Active"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "component": "Stack",
+                                "props": {
+                                  "direction": "row",
+                                  "align": "center",
+                                  "style": {
+                                    "gap": "0"
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "component": "Button",
+                                    "props": {
+                                      "variant": "ghost",
+                                      "size": "md"
+                                    },
+                                    "children": "Open"
+                                  },
+                                  {
+                                    "component": "Button",
+                                    "props": {
+                                      "variant": "ghost",
+                                      "size": "md",
+                                      "label": "More",
+                                      "icon": true
+                                    },
+                                    "children": [
+                                      {
+                                        "component": "Icon",
+                                        "props": {
+                                          "size": "md"
+                                        },
+                                        "children": [
+                                          {
+                                            "component": "icon:MoreVert"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Stack",
+                            "props": {
+                              "direction": "row",
+                              "align": "center",
+                              "style": {
+                                "gap": "var(--sk-space-6)",
+                                "padding": "var(--sk-space-5) var(--sk-space-6)",
+                                "boxSizing": "border-box"
+                              }
+                            },
+                            "children": [
+                              {
+                                "component": "ThumbnailRoot",
+                                "props": {
+                                  "aria-label": "Harbor & Finch"
+                                },
+                                "children": [
+                                  {
+                                    "component": "ThumbnailFallback",
+                                    "children": "H"
+                                  }
+                                ]
+                              },
+                              {
+                                "component": "Stack",
+                                "props": {
+                                  "direction": "column",
+                                  "style": {
+                                    "gap": "0",
+                                    "flex": 1,
+                                    "minWidth": 0
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "component": "Text",
+                                    "props": {
+                                      "size": "lg",
+                                      "weight": "medium"
+                                    },
+                                    "children": "Onboarding plan for Harbor & Finch"
+                                  },
+                                  {
+                                    "component": "Stack",
+                                    "props": {
+                                      "direction": "row",
+                                      "align": "center",
+                                      "style": {
+                                        "gap": "var(--sk-space-3)"
+                                      }
+                                    },
+                                    "children": [
+                                      {
+                                        "component": "Icon",
+                                        "props": {
+                                          "size": "sm"
+                                        },
+                                        "children": [
+                                          {
+                                            "component": "icon:PlaySolid"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "component": "Text",
+                                        "props": {
+                                          "size": "md",
+                                          "variant": "muted"
+                                        },
+                                        "children": "Active"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Stack",
+                            "props": {
+                              "direction": "row",
+                              "align": "center",
+                              "style": {
+                                "gap": "var(--sk-space-6)",
+                                "padding": "var(--sk-space-5) var(--sk-space-6)",
+                                "boxSizing": "border-box"
+                              }
+                            },
+                            "children": [
+                              {
+                                "component": "ThumbnailRoot",
+                                "props": {
+                                  "aria-label": "Lumen Works"
+                                },
+                                "children": [
+                                  {
+                                    "component": "ThumbnailFallback",
+                                    "children": "L"
+                                  }
+                                ]
+                              },
+                              {
+                                "component": "Stack",
+                                "props": {
+                                  "direction": "column",
+                                  "style": {
+                                    "gap": "0",
+                                    "flex": 1,
+                                    "minWidth": 0
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "component": "Text",
+                                    "props": {
+                                      "size": "lg",
+                                      "weight": "medium"
+                                    },
+                                    "children": "Onboarding plan for Lumen Works"
+                                  },
+                                  {
+                                    "component": "Stack",
+                                    "props": {
+                                      "direction": "row",
+                                      "align": "center",
+                                      "style": {
+                                        "gap": "var(--sk-space-3)"
+                                      }
+                                    },
+                                    "children": [
+                                      {
+                                        "component": "Icon",
+                                        "props": {
+                                          "size": "sm"
+                                        },
+                                        "children": [
+                                          {
+                                            "component": "icon:PlaySolid"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "component": "Text",
+                                        "props": {
+                                          "size": "md",
+                                          "variant": "muted"
+                                        },
+                                        "children": "Active"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "component": "Button",
+                        "props": {
+                          "variant": "ghost",
+                          "size": "md",
+                          "style": {
+                            "width": "100%",
+                            "color": "var(--sk-color-fg-muted)"
+                          }
+                        },
+                        "children": "View 6 more plans"
+                      }
+                    ]
+                  },
+                  {
+                    "component": "Stack",
+                    "props": {
+                      "direction": "column",
+                      "style": {
+                        "gap": "var(--sk-space-8)"
+                      }
+                    },
+                    "children": [
+                      {
+                        "component": "Heading",
+                        "props": {
+                          "level": 2,
+                          "size": 3
+                        },
+                        "children": "Knowledge base"
+                      },
+                      {
+                        "component": "Stack",
+                        "props": {
+                          "direction": "row",
+                          "align": "center",
+                          "style": {
+                            "gap": "var(--sk-space-6)"
+                          }
+                        },
+                        "children": [
+                          {
+                            "component": "Stack",
+                            "props": {
+                              "direction": "column",
+                              "style": {
+                                "border": "1px solid var(--sk-color-border-subtle)",
+                                "borderRadius": "var(--sk-radius-xxl)",
+                                "gap": "var(--sk-space-6)",
+                                "flex": 1,
+                                "padding": "var(--sk-space-6)",
+                                "boxSizing": "border-box"
+                              }
+                            },
+                            "children": [
+                              {
+                                "component": "ThumbnailRoot",
+                                "props": {
+                                  "aria-label": "How to use templates",
+                                  "shape": "circle"
+                                },
+                                "children": [
+                                  {
+                                    "component": "ThumbnailFallback",
+                                    "children": [
+                                      {
+                                        "component": "Icon",
+                                        "props": {
+                                          "size": "md"
+                                        },
+                                        "children": [
+                                          {
+                                            "component": "icon:Archive"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "component": "Text",
+                                "props": {
+                                  "size": "lg",
+                                  "weight": "medium"
+                                },
+                                "children": "How to use templates"
+                              },
+                              {
+                                "component": "Text",
+                                "props": {
+                                  "size": "md",
+                                  "variant": "muted"
+                                },
+                                "children": "A few best practices for getting the most out of Skeptic templates."
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Stack",
+                            "props": {
+                              "direction": "column",
+                              "style": {
+                                "border": "1px solid var(--sk-color-border-subtle)",
+                                "borderRadius": "var(--sk-radius-xxl)",
+                                "gap": "var(--sk-space-6)",
+                                "flex": 1,
+                                "padding": "var(--sk-space-6)",
+                                "boxSizing": "border-box"
+                              }
+                            },
+                            "children": [
+                              {
+                                "component": "ThumbnailRoot",
+                                "props": {
+                                  "aria-label": "Invite your people",
+                                  "shape": "circle"
+                                },
+                                "children": [
+                                  {
+                                    "component": "ThumbnailFallback",
+                                    "children": [
+                                      {
+                                        "component": "Icon",
+                                        "props": {
+                                          "size": "md"
+                                        },
+                                        "children": [
+                                          {
+                                            "component": "icon:Archive"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "component": "Text",
+                                "props": {
+                                  "size": "lg",
+                                  "weight": "medium"
+                                },
+                                "children": "Invite your people"
+                              },
+                              {
+                                "component": "Text",
+                                "props": {
+                                  "size": "md",
+                                  "variant": "muted"
+                                },
+                                "children": "Share a plan with the people who need to follow it."
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Button",
+                            "props": {
+                              "variant": "outline",
+                              "size": "md",
+                              "label": "Next",
+                              "icon": true
+                            },
+                            "children": [
+                              {
+                                "component": "Icon",
+                                "props": {
+                                  "size": "md"
+                                },
+                                "children": [
+                                  {
+                                    "component": "icon:NavArrowRight"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "component": "Stack",
+                    "props": {
+                      "direction": "column",
+                      "style": {
+                        "gap": "var(--sk-space-8)"
+                      }
+                    },
+                    "children": [
+                      {
+                        "component": "Stack",
+                        "props": {
+                          "direction": "row",
+                          "align": "center",
+                          "justify": "between",
+                          "style": {
+                            "gap": "var(--sk-space-6)"
+                          }
+                        },
+                        "children": [
+                          {
+                            "component": "Heading",
+                            "props": {
+                              "level": 2,
+                              "size": 3
+                            },
+                            "children": "Templates"
+                          },
+                          {
+                            "component": "Stack",
+                            "props": {
+                              "direction": "row",
+                              "style": {
+                                "gap": "var(--sk-space-4)"
+                              }
+                            },
+                            "children": [
+                              {
+                                "component": "Chip",
+                                "props": {
+                                  "selected": true
+                                },
+                                "children": "My templates"
+                              },
+                              {
+                                "component": "Chip",
+                                "props": {
+                                  "leadingIcon": {
+                                    "$node": {
+                                      "component": "icon:Archive"
+                                    }
+                                  }
+                                },
+                                "children": "Archive"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "component": "Stack",
+                        "props": {
+                          "direction": "column",
+                          "style": {
+                            "gap": "0"
+                          }
+                        },
+                        "children": [
+                          {
+                            "component": "Stack",
+                            "props": {
+                              "direction": "row",
+                              "align": "center",
+                              "style": {
+                                "gap": "var(--sk-space-6)",
+                                "padding": "var(--sk-space-5) var(--sk-space-6)",
+                                "boxSizing": "border-box"
+                              }
+                            },
+                            "children": [
+                              {
+                                "component": "ThumbnailRoot",
+                                "props": {
+                                  "aria-label": "Template"
+                                },
+                                "children": [
+                                  {
+                                    "component": "ThumbnailFallback",
+                                    "children": [
+                                      {
+                                        "component": "Icon",
+                                        "props": {
+                                          "size": "md"
+                                        },
+                                        "children": [
+                                          {
+                                            "component": "icon:Page"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "component": "Stack",
+                                "props": {
+                                  "direction": "column",
+                                  "style": {
+                                    "gap": "0",
+                                    "flex": 1,
+                                    "minWidth": 0
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "component": "Text",
+                                    "props": {
+                                      "size": "lg",
+                                      "weight": "medium"
+                                    },
+                                    "children": "Onboarding plan for Brightwell Ltd"
+                                  },
+                                  {
+                                    "component": "Stack",
+                                    "props": {
+                                      "direction": "row",
+                                      "align": "center",
+                                      "style": {
+                                        "gap": "var(--sk-space-3)"
+                                      }
+                                    },
+                                    "children": [
+                                      {
+                                        "component": "Text",
+                                        "props": {
+                                          "size": "md",
+                                          "variant": "muted"
+                                        },
+                                        "children": "Draft"
+                                      },
+                                      {
+                                        "component": "Text",
+                                        "props": {
+                                          "size": "md",
+                                          "variant": "muted"
+                                        },
+                                        "children": "·"
+                                      },
+                                      {
+                                        "component": "Text",
+                                        "props": {
+                                          "size": "md",
+                                          "variant": "muted"
+                                        },
+                                        "children": "Edited 4 min ago"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Stack",
+                            "props": {
+                              "direction": "row",
+                              "align": "center",
+                              "style": {
+                                "gap": "var(--sk-space-6)",
+                                "padding": "var(--sk-space-5) var(--sk-space-6)",
+                                "boxSizing": "border-box",
+                                "background": "var(--sk-color-bg-subtle)",
+                                "borderRadius": "var(--sk-radius-xl)"
+                              }
+                            },
+                            "children": [
+                              {
+                                "component": "ThumbnailRoot",
+                                "props": {
+                                  "aria-label": "Template"
+                                },
+                                "children": [
+                                  {
+                                    "component": "ThumbnailFallback",
+                                    "children": [
+                                      {
+                                        "component": "Icon",
+                                        "props": {
+                                          "size": "md"
+                                        },
+                                        "children": [
+                                          {
+                                            "component": "icon:Page"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "component": "Stack",
+                                "props": {
+                                  "direction": "column",
+                                  "style": {
+                                    "gap": "0",
+                                    "flex": 1,
+                                    "minWidth": 0
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "component": "Text",
+                                    "props": {
+                                      "size": "lg",
+                                      "weight": "medium"
+                                    },
+                                    "children": "Onboarding plan for Harbor & Finch"
+                                  },
+                                  {
+                                    "component": "Stack",
+                                    "props": {
+                                      "direction": "row",
+                                      "align": "center",
+                                      "style": {
+                                        "gap": "var(--sk-space-3)"
+                                      }
+                                    },
+                                    "children": [
+                                      {
+                                        "component": "Text",
+                                        "props": {
+                                          "size": "md",
+                                          "variant": "muted"
+                                        },
+                                        "children": "Draft"
+                                      },
+                                      {
+                                        "component": "Text",
+                                        "props": {
+                                          "size": "md",
+                                          "variant": "muted"
+                                        },
+                                        "children": "·"
+                                      },
+                                      {
+                                        "component": "Text",
+                                        "props": {
+                                          "size": "md",
+                                          "variant": "muted"
+                                        },
+                                        "children": "Edited 2 days ago"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "component": "Stack",
+                                "props": {
+                                  "direction": "row",
+                                  "align": "center",
+                                  "style": {
+                                    "gap": "0"
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "component": "Button",
+                                    "props": {
+                                      "variant": "ghost",
+                                      "size": "md"
+                                    },
+                                    "children": "Share"
+                                  },
+                                  {
+                                    "component": "Button",
+                                    "props": {
+                                      "variant": "ghost",
+                                      "size": "md",
+                                      "label": "Edit",
+                                      "icon": true
+                                    },
+                                    "children": [
+                                      {
+                                        "component": "Icon",
+                                        "props": {
+                                          "size": "md"
+                                        },
+                                        "children": [
+                                          {
+                                            "component": "icon:EditPencil"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "component": "Button",
+                                    "props": {
+                                      "variant": "ghost",
+                                      "size": "md",
+                                      "label": "More",
+                                      "icon": true
+                                    },
+                                    "children": [
+                                      {
+                                        "component": "Icon",
+                                        "props": {
+                                          "size": "md"
+                                        },
+                                        "children": [
+                                          {
+                                            "component": "icon:MoreVert"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Stack",
+                            "props": {
+                              "direction": "row",
+                              "align": "center",
+                              "style": {
+                                "gap": "var(--sk-space-6)",
+                                "padding": "var(--sk-space-5) var(--sk-space-6)",
+                                "boxSizing": "border-box"
+                              }
+                            },
+                            "children": [
+                              {
+                                "component": "ThumbnailRoot",
+                                "props": {
+                                  "aria-label": "Template"
+                                },
+                                "children": [
+                                  {
+                                    "component": "ThumbnailFallback",
+                                    "children": [
+                                      {
+                                        "component": "Icon",
+                                        "props": {
+                                          "size": "md"
+                                        },
+                                        "children": [
+                                          {
+                                            "component": "icon:Page"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "component": "Stack",
+                                "props": {
+                                  "direction": "column",
+                                  "style": {
+                                    "gap": "0",
+                                    "flex": 1,
+                                    "minWidth": 0
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "component": "Text",
+                                    "props": {
+                                      "size": "lg",
+                                      "weight": "medium"
+                                    },
+                                    "children": "Onboarding plan for Lumen Works"
+                                  },
+                                  {
+                                    "component": "Stack",
+                                    "props": {
+                                      "direction": "row",
+                                      "align": "center",
+                                      "style": {
+                                        "gap": "var(--sk-space-3)"
+                                      }
+                                    },
+                                    "children": [
+                                      {
+                                        "component": "Text",
+                                        "props": {
+                                          "size": "md",
+                                          "variant": "muted"
+                                        },
+                                        "children": "Draft"
+                                      },
+                                      {
+                                        "component": "Text",
+                                        "props": {
+                                          "size": "md",
+                                          "variant": "muted"
+                                        },
+                                        "children": "·"
+                                      },
+                                      {
+                                        "component": "Text",
+                                        "props": {
+                                          "size": "md",
+                                          "variant": "muted"
+                                        },
+                                        "children": "Edited 2 days ago"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

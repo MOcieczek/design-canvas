@@ -99,7 +99,7 @@
                     "props": {
                       "label": "Email",
                       "type": "email",
-                      "placeholder": "you@example.com",
+                      "placeholder": "you@skeptic.com",
                       "icon": {
                         "$node": {
                           "component": "icon:Mail"
