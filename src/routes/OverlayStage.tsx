@@ -1,4 +1,4 @@
-import { Children, cloneElement, isValidElement, useEffect, useRef, useState, type ReactNode } from "react";
+import { Children, cloneElement, isValidElement, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { nameOfComponent } from "../ds/registry";
 
 /**
@@ -12,7 +12,11 @@ import { nameOfComponent } from "../ds/registry";
 
 const noop = () => {};
 
-type Result = { node: ReactNode; portal: boolean; opaque: boolean; declared: boolean };
+/** `anchored`: some popup is positioned against a trigger (a *Positioner part). */
+type Result = { node: ReactNode; portal: boolean; opaque: boolean; anchored: boolean };
+
+/** The size of a desktop screen: what popups that belong to the viewport (a Modal, a Drawer, a Toast) are shown in. */
+const DESKTOP = { width: 1280, height: 800 };
 
 /**
  * Walks an element tree. A component that isn't from the design system (an
@@ -28,10 +32,10 @@ function transform(node: ReactNode, stage: HTMLElement | null): Result {
       node: parts.map((p, i) => (isValidElement(p.node) ? cloneElement(p.node, { key: i }) : p.node)),
       portal: parts.some((p) => p.portal),
       opaque: parts.some((p) => p.opaque),
-      declared: parts.some((p) => p.declared),
+      anchored: parts.some((p) => p.anchored),
     };
   }
-  if (!isValidElement(node)) return { node, portal: false, opaque: false, declared: false };
+  if (!isValidElement(node)) return { node, portal: false, opaque: false, anchored: false };
 
   const type = node.type as unknown;
   const name = typeof type === "string" || typeof type === "symbol" ? null : nameOfComponent(type);
@@ -39,7 +43,7 @@ function transform(node: ReactNode, stage: HTMLElement | null): Result {
     try {
       return transform((type as (p: unknown) => ReactNode)(node.props), stage);
     } catch {
-      return { node, portal: false, opaque: true, declared: false };
+      return { node, portal: false, opaque: true, anchored: false };
     }
   }
 
@@ -52,6 +56,9 @@ function transform(node: ReactNode, stage: HTMLElement | null): Result {
     portal = true;
     if (stage) next.container = stage;
   }
+  // A Select list aligns itself to its trigger against the viewport; positioned like any other
+  // popup it follows the stage instead.
+  if (name === "SelectPositioner" && stage) next.alignItemWithTrigger = false;
   // A root whose subtree has a portal is the disclosure: held open, never dismissed, never modal.
   if (name && /Root$/.test(name) && kids?.portal && stage) {
     if ("defaultOpen" in props) {
@@ -65,8 +72,7 @@ function transform(node: ReactNode, stage: HTMLElement | null): Result {
     node: kids ? cloneElement(node, next, ...(kids.node as ReactNode[])) : cloneElement(node, next),
     portal,
     opaque: kids?.opaque ?? false,
-    // The design system's own example opens it by default.
-    declared: Boolean(props.defaultOpen || props.open) || (kids?.declared ?? false),
+    anchored: Boolean(name && /Positioner$/.test(name)) || (kids?.anchored ?? false),
   };
 }
 
@@ -74,13 +80,12 @@ function transform(node: ReactNode, stage: HTMLElement | null): Result {
  * `build` produces the component's element tree (called once, outside of
  * rendering, so a hook-using example fails cleanly and falls back). If the tree
  * has a portal it is shown open in a stage; otherwise `fallback` is shown.
- * `onlyIfOpenByDefault`: stage only an example that the design system opens by default.
  */
-export function OverlayStage({ id, build, fallback, onlyIfOpenByDefault }: { id: string; build: () => ReactNode; fallback: ReactNode; onlyIfOpenByDefault?: boolean }) {
+export function OverlayStage({ id, build, fallback }: { id: string; build: () => ReactNode; fallback: ReactNode }) {
   const [stage, setStage] = useState<HTMLElement | null>(null);
   // undefined: not looked at yet; null: not an overlay. `act`: the tree uses hooks, so what makes it
   // appear (a trigger that adds a toast) has to be pressed once, as a visitor would.
-  const [raw, setRaw] = useState<{ tree: ReactNode; act: boolean } | null | undefined>(undefined);
+  const [raw, setRaw] = useState<{ tree: ReactNode; act: boolean; anchored: boolean } | null | undefined>(undefined);
   const buildRef = useRef(build);
   buildRef.current = build;
 
@@ -88,10 +93,7 @@ export function OverlayStage({ id, build, fallback, onlyIfOpenByDefault }: { id:
     try {
       const tree = buildRef.current();
       const scanned = transform(tree, null);
-      // An example that doesn't open by default (a Select's list) positions its popup against the
-      // viewport, which a stage can't hold: it is shown as the design system shows it, closed.
-      const stageIt = scanned.portal && (scanned.opaque || scanned.declared || !onlyIfOpenByDefault);
-      setRaw(stageIt ? { tree, act: scanned.opaque } : null);
+      setRaw(scanned.portal ? { tree, act: scanned.opaque, anchored: scanned.anchored } : null);
     } catch {
       setRaw(null);
     }
@@ -103,8 +105,44 @@ export function OverlayStage({ id, build, fallback, onlyIfOpenByDefault }: { id:
     return () => window.clearTimeout(timer);
   }, [stage, raw]);
 
+  // A desktop-sized stage is shown scaled down to the width there is (never up), so all of it is in view.
+  const fit = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+  const desktop = raw !== undefined && raw !== null && !raw.anchored;
+  useLayoutEffect(() => {
+    const el = fit.current;
+    if (!desktop || !el) return;
+    const measure = () => setScale(Math.min(1, el.clientWidth / DESKTOP.width));
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [desktop]);
+
   if (raw === undefined) return null;
   if (raw === null) return <>{fallback}</>;
+
+  const frame = {
+    position: "relative" as const,
+    transform: "translateZ(0)",
+    overflow: "hidden" as const,
+    borderRadius: "var(--sk-radius-xxl, 16px)",
+    border: "1px solid var(--sk-color-border-subtle)",
+    background: "var(--sk-color-bg-subtle)",
+  };
+  const content = stage && transform(raw.tree, stage).node;
+
+  if (desktop) {
+    return (
+      <div ref={fit} style={{ width: "100%", height: DESKTOP.height * scale }}>
+        <div style={{ width: DESKTOP.width, height: DESKTOP.height, transform: `scale(${scale})`, transformOrigin: "top left" }}>
+          <div ref={setStage} style={{ ...frame, width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center" }}>
+            {content}
+          </div>
+        </div>
+      </div>
+    );
+  }
   return (
     <div
       ref={setStage}
@@ -123,7 +161,7 @@ export function OverlayStage({ id, build, fallback, onlyIfOpenByDefault }: { id:
         background: "var(--sk-color-bg-subtle)",
       }}
     >
-      {stage && transform(raw.tree, stage).node}
+      {content}
     </div>
   );
 }
