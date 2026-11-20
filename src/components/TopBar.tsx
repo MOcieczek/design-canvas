@@ -1,9 +1,9 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { getComponent } from "../ds/registry";
 import { Icon, TabsList, TabsRoot, TabsTab, Toggle, ToggleGroup } from "../ui";
-import { useSelection } from "../state/selection";
+import { useSelection, type Mode } from "../state/selection";
 
-/** One mode of the view / edit switch: an icon-only toggle. */
+/** One mode of the view / inspect / create switch: an icon-only toggle. */
 function ModeToggle({ value, label, icon, fallback }: { value: string; label: string; icon: string; fallback: string }) {
   const Glyph = getComponent(`icon:${icon}`);
   return (
@@ -22,7 +22,7 @@ function ModeToggle({ value, label, icon, fallback }: { value: string; label: st
 export function TopBar() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const { editMode, setEditMode } = useSelection();
+  const { mode, setMode } = useSelection();
   const value = pathname.startsWith("/design-system") ? "design-system" : "canvas";
 
   // Floats over the page (no bar background, no border): the canvas / design
@@ -39,16 +39,17 @@ export function TopBar() {
       </TabsRoot>
       {value === "canvas" && (
         <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-auto">
-          {/* View / edit: exactly one is always on — pressing the active one does nothing. */}
+          {/* View / inspect / create: exactly one is always on — pressing the active one does nothing. */}
           <ToggleGroup
             aria-label="Canvas mode"
-            value={[editMode ? "edit" : "view"]}
+            value={[mode]}
             onValueChange={(next: string[]) => {
-              if (next.length > 0) setEditMode(next[0] === "edit");
+              if (next.length > 0) setMode(next[0] as Mode);
             }}
           >
             <ModeToggle value="view" label="View" icon="Eye" fallback="View" />
-            <ModeToggle value="edit" label="Edit" icon="EditPencil" fallback="Edit" />
+            <ModeToggle value="inspect" label="Inspect" icon="Search" fallback="Inspect" />
+            <ModeToggle value="create" label="Create" icon="EditPencil" fallback="Create" />
           </ToggleGroup>
         </div>
       )}

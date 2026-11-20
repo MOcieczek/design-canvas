@@ -1,8 +1,12 @@
 import { memo, useMemo, useState, type MouseEvent } from "react";
+import type React from "react";
 import type { Spec } from "../spec/types";
 import { FrameContext } from "../spec/frameContext";
 import { renderSpec, collectUnknownComponents, isBuiltinComponent, SPEC_PATH_ATTR } from "../spec/renderSpec";
 import { useSelection, type NodeRef } from "../state/selection";
+import { sketchItemAt, startSketchMove } from "../create/drag";
+import { commitRoot, getSpecs } from "../spec/store";
+import { getNode, pathKey, setSketch } from "../spec/ops";
 import { isKnownComponent } from "../ds/registry";
 import { ErrorBoundary } from "../components/ErrorBoundary";
 import { Button, Stack, Text, TooltipPopup, TooltipPortal, TooltipPositioner, TooltipRoot, TooltipTrigger } from "../ui";
@@ -27,6 +31,8 @@ type SpecCardProps = {
   onDeleteClick: (spec: Spec) => void;
   /** Double-clicking the header zooms the view to this frame. */
   onHeaderDoubleClick: (id: string) => void;
+  /** Compose a sketch frame into proper layout (asks Claude). */
+  onCompose: (spec: Spec) => Promise<"sent" | "error">;
 };
 
 /**
@@ -66,9 +72,11 @@ export const SpecCard = memo(function SpecCard({
   onResizeMouseDown,
   onDeleteClick,
   onHeaderDoubleClick,
+  onCompose,
 }: SpecCardProps) {
   const [frameEl, setFrameEl] = useState<HTMLElement | null>(null);
-  const { editMode, setSelectedNode, setHoveredNode, setSelectedSpecId } = useSelection();
+  const [composeState, setComposeState] = useState<"idle" | "busy" | "sent" | "error">("idle");
+  const { mode, editMode, createMode, setSelectedNode, setHoveredNode, setSelectedSpecId } = useSelection();
 
   // Edit mode: the frame's contents stop reacting (no opening a modal, no
   // typing) and clicks pick the component under the pointer instead.
@@ -92,7 +100,9 @@ export const SpecCard = memo(function SpecCard({
           e.preventDefault();
           e.stopPropagation();
           setSelectedSpecId(spec.id);
-          setSelectedNode(nodeAt(e) ?? { specId: spec.id, path: "" });
+          const hit = nodeAt(e);
+          // On a sketch, a click on the empty frame deselects instead of picking its root.
+          setSelectedNode(createMode && spec.sketch && (!hit || hit.path === "") ? null : (hit ?? { specId: spec.id, path: "" }));
         },
         onMouseDownCapture: (e: MouseEvent) => {
           e.preventDefault();
@@ -100,7 +110,21 @@ export const SpecCard = memo(function SpecCard({
         },
         onMouseMoveCapture: (e: MouseEvent) => setHoveredNode(nodeAt(e)),
         onMouseLeave: () => setHoveredNode(null),
-        onPointerDownCapture: swallow,
+        onPointerDownCapture: (e: React.PointerEvent) => {
+          e.stopPropagation();
+          // Create mode: pressing a placed component selects it and lets you drag it.
+          if (!createMode || !spec.sketch || e.button !== 0 || !frameEl) return;
+          const hit = sketchItemAt(e.clientX, e.clientY, spec.id);
+          if (!hit) return;
+          const node = getNode(spec.root, hit.path);
+          if (!node?.sketch) return;
+          setSelectedSpecId(spec.id);
+          setSelectedNode({ specId: spec.id, path: pathKey(hit.path) });
+          startSketchMove(e, { el: hit.el, start: { x: node.sketch.x, y: node.sketch.y } }, frameEl, (to) => {
+            const latest = getSpecs().find((s) => s.id === spec.id);
+            if (latest) commitRoot(spec.id, setSketch(latest.root, hit.path, to));
+          });
+        },
         onPointerUpCapture: swallow,
         onMouseUpCapture: swallow,
         onDoubleClickCapture: swallow,
@@ -138,6 +162,22 @@ export const SpecCard = memo(function SpecCard({
           {spec.name}
         </Text>
         <Stack direction="row" align="center" gap="4">
+          {spec.sketch && (
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={composeState === "busy"}
+              onMouseDown={(e: MouseEvent) => e.stopPropagation()}
+              onClick={async (e: MouseEvent) => {
+                e.stopPropagation();
+                setComposeState("busy");
+                setComposeState(await onCompose(spec));
+                window.setTimeout(() => setComposeState("idle"), 2500);
+              }}
+            >
+              {composeState === "sent" ? "Asked — prompt copied" : composeState === "error" ? "Couldn't send" : "Compose"}
+            </Button>
+          )}
           {unknown.size > 0 && (
             <Text size="xs" weight="semibold" variant="danger">
               {unknown.size} unknown
@@ -187,7 +227,9 @@ export const SpecCard = memo(function SpecCard({
       <div style={{ position: "relative", width, height }}>
         <div
           ref={setFrameEl}
-          className={editMode ? "inspect-cursor" : undefined}
+          data-frame-id={spec.id}
+          data-frame-sketch={spec.sketch ? "true" : "false"}
+          className={mode === "inspect" ? "inspect-cursor" : createMode ? "sketch-cursor" : undefined}
           {...editHandlers}
           style={{
             position: "absolute",
@@ -203,6 +245,13 @@ export const SpecCard = memo(function SpecCard({
             overflow: "auto",
           }}
         >
+          {live && spec.sketch && createMode && !(Array.isArray(spec.root.children) && spec.root.children.length > 0) && (
+            <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", pointerEvents: "none" }}>
+              <Text size="sm" variant="subtle">
+                Drag components here from the panel
+              </Text>
+            </div>
+          )}
           {live ? (
             <FrameBody spec={spec} edit={editMode} frameEl={frameEl} />
           ) : (

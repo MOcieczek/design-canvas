@@ -4,6 +4,8 @@ import { removeNode, parsePath } from "../spec/ops";
 import { seedExamples } from "../showcase";
 import { InspectOverlay } from "../inspect/InspectOverlay";
 import { Inspector } from "../inspect/Inspector";
+import { ComponentPanel, PaletteGhost } from "../create/ComponentPanel";
+import { requestCompose } from "../create/compose";
 import { deleteSpec } from "../spec/api";
 import type { Spec } from "../spec/types";
 import {
@@ -208,7 +210,7 @@ function CanvasView() {
   // another card moves: the handlers read the latest layout from a ref.
   const layoutRef = useRef(layout);
   layoutRef.current = layout;
-  const { selectedSpecId, setSelectedSpecId, editMode, selectedNode, setSelectedNode } = useSelection();
+  const { selectedSpecId, setSelectedSpecId, editMode, createMode, selectedNode, setSelectedNode, focusRequest, setFocusRequest } = useSelection();
   // Deletion is irreversible (removes the real spec file from ./specs), so
   // both entry points — the delete button on a card and the Delete/
   // Backspace shortcut — just stage a spec here; nothing is actually
@@ -424,6 +426,8 @@ function CanvasView() {
     if (!el) return;
 
     function onWheel(e: WheelEvent) {
+      // A floating panel scrolls itself: leave the wheel to it (no pan, no preventDefault).
+      if ((e.target as Element | null)?.closest?.("[data-canvas-ignore-wheel]")) return;
       e.preventDefault();
       cancelAnim();
       const rect = el!.getBoundingClientRect();
@@ -471,6 +475,13 @@ function CanvasView() {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [selectedSpecId, specs, editMode]);
+
+  // A frame was just made (New screen): bring it into view once it has a place.
+  useEffect(() => {
+    if (!focusRequest || !layout[focusRequest]) return;
+    handleHeaderDoubleClick(focusRequest);
+    setFocusRequest(null);
+  }, [focusRequest, layout, handleHeaderDoubleClick, setFocusRequest]);
 
   // Edit mode keys: Delete removes the selected component, Cmd/Ctrl+Z undoes,
   // Shift+Cmd/Ctrl+Z redoes, Escape drops the selection. (Typing in a field,
@@ -594,6 +605,7 @@ function CanvasView() {
               onResizeMouseDown={handleResizeMouseDown}
               onDeleteClick={handleDeleteClick}
               onHeaderDoubleClick={handleHeaderDoubleClick}
+              onCompose={requestCompose}
             />
           );
         })}
@@ -617,6 +629,8 @@ function CanvasView() {
       </div>
 
       {editMode && <InspectOverlay containerRef={containerRef} specs={specs} />}
+      {createMode && <ComponentPanel />}
+      <PaletteGhost />
       {editMode && <Inspector specs={specs} />}
 
       {pendingDelete && (

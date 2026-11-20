@@ -11,7 +11,7 @@ import {
   type PropSpec,
 } from "../ds/registry";
 import { canRedo, canUndo, commitRoot, redo, undo } from "../spec/store";
-import { getNode, parsePath, pathKey, removeNode, replaceComponent, setProp, setText, type NodePath } from "../spec/ops";
+import { getNode, parsePath, pathKey, removeNode, replaceComponent, setProp, setSketch, setText, type NodePath } from "../spec/ops";
 import { isSlotProp, type Spec, type SpecNode } from "../spec/types";
 import { useSelection } from "../state/selection";
 import {
@@ -474,6 +474,27 @@ export function Inspector({ specs }: { specs: Spec[] }) {
                   <Text size="xs" variant="muted">
                     {displayName(node.component)} has no options to change here.
                   </Text>
+                )}
+
+                {node.sketch && (
+                  <Section title="Size on the sketch">
+                    <Stack direction="row" gap="5">
+                      {(["width", "height"] as const).map((dim) => (
+                        <TextField
+                          key={dim}
+                          label={dim === "width" ? "Width" : "Height"}
+                          inputMode="numeric"
+                          placeholder="Auto"
+                          value={node.sketch?.[dim] !== undefined ? String(node.sketch[dim]) : ""}
+                          onChange={(e: { target: { value: string } }) => {
+                            const v = e.target.value.trim();
+                            const n = Number(v);
+                            edit(setSketch(spec.root, path, { [dim]: v === "" || !Number.isFinite(n) || n <= 0 ? undefined : Math.round(n) }));
+                          }}
+                        />
+                      ))}
+                    </Stack>
+                  </Section>
                 )}
 
                 <Section title="Remove">
