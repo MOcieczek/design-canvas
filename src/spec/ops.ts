@@ -1,4 +1,4 @@
-import { isSlotProp, type SpecNode } from "./types";
+import { isSlotProp, type Sketch, type SpecNode } from "./types";
 
 /**
  * Pure edits on a spec's node tree. A node is addressed by a path: indices
@@ -83,4 +83,27 @@ export function replaceComponent(root: SpecNode, path: NodePath, component: stri
       return { ...node, component, props: Object.keys(props).length > 0 ? props : undefined };
     }) ?? root
   );
+}
+
+/** Sets (or, with undefined, clears) a node's draft position/size on a sketch frame. */
+export function setSketch(root: SpecNode, path: NodePath, patch: Partial<Sketch> | undefined): SpecNode {
+  return (
+    updateAt(root, path, (node) => {
+      if (patch === undefined) {
+        const { sketch: _gone, ...rest } = node;
+        return rest;
+      }
+      const next: Sketch = { x: 0, y: 0, ...node.sketch, ...patch };
+      if (next.width === undefined) delete next.width;
+      if (next.height === undefined) delete next.height;
+      return { ...node, sketch: next };
+    }) ?? root
+  );
+}
+
+/** Appends a node to a sketch frame's root at a draft position. */
+export function addSketchNode(root: SpecNode, node: SpecNode, at: { x: number; y: number }): { root: SpecNode; path: NodePath } {
+  const children = Array.isArray(root.children) ? root.children : [];
+  const placed: SpecNode = { ...node, sketch: { x: Math.max(0, Math.round(at.x)), y: Math.max(0, Math.round(at.y)) } };
+  return { root: { ...root, children: [...children, placed] }, path: [children.length] };
 }

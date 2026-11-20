@@ -177,6 +177,30 @@ export function exportApiPlugin(toolRoot: string): Plugin {
       server.watcher.on("change", notify);
       server.watcher.on("unlink", notify);
 
+      // "Compose this sketch": a click on the canvas leaves a line in
+      // compose-requests.jsonl (git-ignored), which a Claude session can watch.
+      server.middlewares.use("/api/compose/request", async (req, res) => {
+        if (req.method !== "POST") return sendJson(res, 405, { ok: false, error: "POST only" });
+        try {
+          const { specId, name } = await readJsonBody(req);
+          if (!specId) throw new Error("Missing specId");
+          let file: string | null = null;
+          for (const f of await fs.readdir(specsDir)) {
+            if (!f.endsWith(".json")) continue;
+            try {
+              if (JSON.parse(await fs.readFile(path.join(specsDir, f), "utf-8")).id === specId) file = path.join("specs", f);
+            } catch {
+              // not a spec file
+            }
+          }
+          if (!file) throw new Error(`No spec file found for id "${specId}"`);
+          await fs.appendFile(path.join(toolRoot, "compose-requests.jsonl"), JSON.stringify({ time: new Date().toISOString(), specId, name, file }) + "\n", "utf-8");
+          sendJson(res, 200, { ok: true, file });
+        } catch (err: any) {
+          sendJson(res, 400, { ok: false, error: err?.message ?? String(err) });
+        }
+      });
+
       // Create or overwrite a spec file (the canvas editor's save, and seeding
       // the example screens). The file is named after the spec id the first time.
       server.middlewares.use("/api/specs/save", async (req, res) => {

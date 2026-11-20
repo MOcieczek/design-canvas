@@ -117,3 +117,9 @@ body {
 .hand-cursor * {
   cursor: grab !important;
 }
+
+/* Create mode: placed components can be picked up and moved. */
+.sketch-cursor [data-sketch-item],
+.sketch-cursor [data-sketch-item] * {
+  cursor: move !important;
+}

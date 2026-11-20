@@ -141,6 +141,21 @@ export function getNavCompanions(name: string): string[] {
   return companionsOf[name] ?? [];
 }
 
+let reverseNames: Map<unknown, string> | null = null;
+
+/** The spec name of a component (or icon) value — what an element's `type` is —
+ * or undefined if it isn't one of the design system's. */
+export function nameOfComponent(type: unknown): string | undefined {
+  if (!reverseNames) {
+    reverseNames = new Map();
+    for (const [name, value] of Object.entries(components)) if (!reverseNames.has(value)) reverseNames.set(value, name);
+    for (const [name, value] of Object.entries(iconsSource as Record<string, unknown>)) {
+      if (/^[A-Z]/.test(name) && isComponentType(value) && !reverseNames.has(value)) reverseNames.set(value, ICON_PREFIX + name);
+    }
+  }
+  return reverseNames.get(type);
+}
+
 /** The compound family a part belongs to ("SelectTrigger" → "Select"), or undefined. */
 export function getFamilyOf(name: string): string | undefined {
   return familyOfPart.get(name);

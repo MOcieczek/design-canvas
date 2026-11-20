@@ -347,3 +347,27 @@ bordered cards (never shadowed) on the sheet; floating panels on the overlay
 elevation; section labels with their divider underneath; far-apart sections and
 a heading close to its content. The Inspector is the design system's floating
 Drawer (inset, no backdrop, non-blocking).
+
+## Create mode: sketch a screen, then have Claude compose it
+
+The mode toggle at the top right has three modes: **View** (eye), **Inspect**
+(magnifier) and **Create** (pen). Create is inspect plus a component panel on
+the left:
+
+- **New screen** makes an empty, desktop-sized *sketch* frame and zooms to it.
+- Each tile is one of the design system's components rendered small (its own
+  default example, or the default variant of a plain text component). Drag a
+  tile onto a sketch frame to place it; drag a placed component to move it. The
+  inspector (right) edits its variant, size and other options, plus its width and
+  height on the sketch. Delete removes it; Cmd/Ctrl+Z undoes.
+- A compound component (Select, Tabs, Form…) drops in as its default example,
+  read from the design system's example code into a spec tree; one that can't be
+  read that way falls back to a render-config composition, then to the bare
+  component. Overlays (Modal, Drawer, Popover, Toast, Tooltip) show as an icon.
+- A sketch frame's top-level children carry a draft `sketch` position
+  (`{ x, y, width?, height? }`, px from the frame's top-left). That's metadata
+  for rough placement, not styling; a sketch can't be exported as it is.
+- **Compose** (the button on a sketch frame's header) logs a request to
+  `compose-requests.jsonl` (git-ignored) for a Claude session watching that file,
+  and copies the same instructions to the clipboard. The composed screen is
+  written as a new frame, "<name> (composed)", so the sketch stays editable.

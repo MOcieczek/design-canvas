@@ -1,0 +1,201 @@
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentType } from "react";
+import { getComponent, ICON_PREFIX, listNavItems, loadExamples } from "../ds/registry";
+import { ErrorBoundary } from "../components/ErrorBoundary";
+import { Button, Chip, Scroll, Stack, Text } from "../ui";
+import { createBlankScreen, commitRoot, getSpecs } from "../spec/store";
+import { addSketchNode } from "../spec/ops";
+import { useSelection } from "../state/selection";
+import { DEFAULT_TEXT, nodeForComponent, pickDefaultExample } from "./exampleToSpec";
+import { startPaletteDrag, usePaletteDrag } from "./drag";
+
+/** Components whose examples open a popup by default: shown as an icon, never rendered live. */
+const OVERLAYS = new Set(["Modal", "Drawer", "Popover", "Toast", "Tooltip"]);
+const OVERLAY_ICON: Record<string, string> = { Modal: "Square", Drawer: "SidebarCollapse", Popover: "ChatBubble", Toast: "Bell", Tooltip: "InfoCircle" };
+
+// ───────────────────────── Thumbnails ─────────────────────────
+
+/**
+ * The design system's own default example, rendered small inside the tile and
+ * scaled down to fit. Rendered only once the tile scrolls into view, and never
+ * interactive.
+ */
+function Thumbnail({ name }: { name: string }) {
+  const box = useRef<HTMLDivElement>(null);
+  const inner = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+  const [Example, setExample] = useState<ComponentType | null>(null);
+  const [scale, setScale] = useState(1);
+
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const io = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && (setVisible(true), io.disconnect()), { rootMargin: "120px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!visible || OVERLAYS.has(name)) return;
+    // A plain text component shows as itself with its default text: the default
+    // variant, rather than the example that lays every variant side by side.
+    const Direct = getComponent(name);
+    if (Direct && DEFAULT_TEXT[name]) {
+      setExample(() => () => <Direct>{DEFAULT_TEXT[name]}</Direct>);
+      return;
+    }
+    let cancelled = false;
+    loadExamples(name)
+      ?.then((list) => {
+        if (cancelled) return;
+        const pick = pickDefaultExample(list);
+        if (pick) {
+          setExample(() => pick.Component as ComponentType);
+        } else if (Direct) {
+          // No single-instance example: the component itself, as the design system defaults it.
+          setExample(() => () => <Direct />);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [visible, name]);
+
+  // Fit whatever the example renders into the tile (never scaled up).
+  useLayoutEffect(() => {
+    const outer = box.current;
+    const content = inner.current;
+    if (!outer || !content || !Example) return;
+    const fit = () => {
+      const w = content.scrollWidth || 1;
+      const h = content.scrollHeight || 1;
+      setScale(Math.min(1, (outer.clientWidth - 16) / w, (outer.clientHeight - 16) / h));
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(content);
+    return () => ro.disconnect();
+  }, [Example]);
+
+  const Fallback = OVERLAYS.has(name) ? getComponent(`${ICON_PREFIX}${OVERLAY_ICON[name] ?? "Square"}`) : undefined;
+
+  return (
+    <div
+      ref={box}
+      aria-hidden="true"
+      style={{
+        position: "relative",
+        height: 104,
+        overflow: "hidden",
+        borderRadius: "var(--sk-radius-xl, 12px)",
+        background: "var(--color-ink-100)",
+        pointerEvents: "none",
+      }}
+    >
+      {Example ? (
+        <div style={{ position: "absolute", left: "50%", top: "50%", width: "max-content", transform: `translate(-50%, -50%) scale(${scale})`, transformOrigin: "center center" }}>
+          <div ref={inner} style={{ display: "inline-block", maxWidth: 560 }}>
+            <ErrorBoundary fallback={() => null}>
+              <Example />
+            </ErrorBoundary>
+          </div>
+        </div>
+      ) : Fallback ? (
+        <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", color: "var(--color-ink-400)" }}>
+          <span style={{ width: 28, height: 28, display: "inline-flex" }}>
+            <Fallback width="100%" height="100%" />
+          </span>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+// ───────────────────────── The panel ─────────────────────────
+
+/** The drag in progress, as a chip that follows the pointer. */
+export function PaletteGhost() {
+  const drag = usePaletteDrag();
+  if (!drag) return null;
+  return (
+    <div style={{ position: "fixed", left: drag.x + 12, top: drag.y + 12, zIndex: 100, pointerEvents: "none", opacity: drag.overFrame ? 1 : 0.6 }}>
+      <Chip selected>{drag.name}</Chip>
+    </div>
+  );
+}
+
+export function ComponentPanel() {
+  const names = listNavItems();
+  const { setFocusRequest, setSelectedNode, setSelectedSpecId } = useSelection();
+
+  const newScreen = async () => {
+    const spec = await createBlankScreen();
+    setSelectedSpecId(spec.id);
+    setFocusRequest(spec.id); // the canvas brings it into view
+  };
+
+  const drop = async (name: string, frameId: string, at: { x: number; y: number }) => {
+    const spec = getSpecs().find((s) => s.id === frameId);
+    if (!spec) return;
+    const node = await nodeForComponent(name);
+    const latest = getSpecs().find((s) => s.id === frameId) ?? spec;
+    const { root, path } = addSketchNode(latest.root, node, at);
+    commitRoot(frameId, root);
+    setSelectedSpecId(frameId);
+    setSelectedNode({ specId: frameId, path: path.join(".") });
+  };
+
+  return (
+    <aside
+      className="absolute z-30 flex flex-col overflow-hidden"
+      style={{
+        top: "calc(3rem + var(--sk-space-4, 8px))",
+        left: "var(--sk-space-6, 16px)",
+        bottom: "var(--sk-space-6, 16px)",
+        width: 304,
+        background: "var(--color-surface)",
+        borderRadius: "var(--radius-panel)",
+        boxShadow: "var(--shadow-panel)",
+      }}
+      data-canvas-ignore-wheel=""
+      onMouseDown={(e) => e.stopPropagation()}
+    >
+      <div style={{ padding: "var(--sk-space-6, 16px)" }}>
+        <Button variant="secondary" size="lg" onClick={newScreen} style={{ width: "100%" }}>
+          New screen
+        </Button>
+      </div>
+      <div className="flex-1 min-h-0">
+        <Scroll>
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "1fr 1fr",
+              gap: "var(--sk-space-6, 16px) var(--sk-space-5, 12px)",
+              padding: "0 var(--sk-space-6, 16px) var(--sk-space-6, 16px)",
+            }}
+          >
+            {names.map((name) => (
+              <Stack
+                key={name}
+                gap="4"
+                draggable={false}
+                onDragStart={(e: React.DragEvent) => e.preventDefault()}
+                onPointerDown={(e: React.PointerEvent) => {
+                  e.preventDefault(); // no text selection, no native drag — the pointer is tracked by hand
+                  startPaletteDrag(name, e, drop);
+                }}
+                style={{ cursor: "grab", userSelect: "none", touchAction: "none" }}
+              >
+                <Thumbnail name={name} />
+                <Text size="sm" variant="muted" style={{ textAlign: "center" }}>
+                  {name}
+                </Text>
+              </Stack>
+            ))}
+          </div>
+        </Scroll>
+      </div>
+    </aside>
+  );
+}

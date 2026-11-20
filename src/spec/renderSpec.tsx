@@ -223,8 +223,26 @@ export const SPEC_PATH_ATTR = "data-spec-path";
 export function renderSpecNode(node: SpecNode, key?: Key, path: NodePath = [], opts: RenderOptions = {}): ReactNode {
   const Component = BUILTINS[node.component] ?? getComponent(node.component);
 
+  const hasSketchChildren = Array.isArray(node.children) && node.children.some((c) => typeof c === "object" && c.sketch);
+
   const children = Array.isArray(node.children)
-    ? node.children.map((child, i) => (typeof child === "string" ? child : renderSpecNode(child, i, [...path, i], opts)))
+    ? node.children.map((child, i) => {
+        if (typeof child === "string") return child;
+        const rendered = renderSpecNode(child, i, [...path, i], opts);
+        if (!child.sketch) return rendered;
+        // A sketch child is placed freely: a wrapper carries its draft position
+        // (and size), so it can be picked up and moved whatever it renders.
+        const { x, y, width, height } = child.sketch;
+        return (
+          <div
+            key={i}
+            {...(opts.edit ? { [SPEC_PATH_ATTR]: `${opts.specId ?? ""}|${pathKey([...path, i])}`, "data-sketch-item": "" } : {})}
+            style={{ position: "absolute", left: x, top: y, ...(width !== undefined ? { width } : {}), ...(height !== undefined ? { height } : {}) }}
+          >
+            {rendered}
+          </div>
+        );
+      })
     : node.children;
 
   if (!Component) {
@@ -237,6 +255,8 @@ export function renderSpecNode(node: SpecNode, key?: Key, path: NodePath = [], o
     props[name] = isSlotProp(value) ? renderSpecNode(value.$node, undefined, [...path, name], opts) : value;
   }
   if (opts.edit) props[SPEC_PATH_ATTR] = `${opts.specId ?? ""}|${pathKey(path)}`;
+  // The parent of free-placed children is the positioning context for them.
+  if (hasSketchChildren) props.style = { position: "relative", width: "100%", height: "100%", ...(props.style as object | undefined) };
 
   if (Object.values(props).some(isFrameProp)) {
     return createElement(FrameBound, { key, Component, props, children });

@@ -168,3 +168,19 @@ export function forgetSpec(id: string) {
   emit();
 }
 
+
+/** A new, empty sketch screen: a desktop-sized frame to drag components onto. */
+export async function createBlankScreen(): Promise<Spec> {
+  const taken = new Set(specs.map((s) => s.name));
+  let n = 1;
+  while (taken.has(`Screen ${n}`)) n++;
+  const spec: Spec = {
+    id: `screen-${Date.now().toString(36)}`,
+    name: `Screen ${n}`,
+    frame: { width: 1280, height: 800 },
+    sketch: true,
+    root: { component: "Stack", props: { direction: "column" } },
+  };
+  await addSpecs([spec]);
+  return spec;
+}

@@ -61,6 +61,7 @@ function collectComponentNames(node: SpecNode, found: Set<string> = new Set()): 
  * design system," matching the render-time guard in renderSpec.
  */
 export function serializeSpecToJSX(spec: Spec): string {
+  if (spec.sketch) throw new Error(`Cannot export "${spec.name}": it's still a sketch — compose it into a proper screen first.`);
   const unknown = collectUnknownComponents(spec.root, (n) => isKnownComponent(n));
   if (unknown.size > 0) {
     throw new Error(
