@@ -164,7 +164,7 @@ function ExamplesView({ name, examples }: { name: string; examples: ComponentExa
   // A family with a portal part (Modal, Drawer, Popover…) shows its popup open, in place.
   const opensOnInteraction = getFamilyParts(name)?.some((p) => /Portal$/.test(p)) ?? false;
   return (
-    <div className="flex flex-col gap-10 w-full max-w-3xl">
+    <div className={`flex flex-col gap-10 w-full ${opensOnInteraction ? "max-w-[1280px]" : "max-w-3xl"}`}>
       {examples.map(({ label, Component }) => (
         <section key={label} className="flex flex-col gap-3">
           <Text size="xs" weight="semibold" variant="subtle">
@@ -174,7 +174,6 @@ function ExamplesView({ name, examples }: { name: string; examples: ComponentExa
             {opensOnInteraction ? (
               <OverlayStage
                 id={name + label}
-                onlyIfOpenByDefault
                 build={() => (Component as unknown as () => ReactNode)()}
                 fallback={
                   <div className="flex flex-wrap items-center gap-3">
