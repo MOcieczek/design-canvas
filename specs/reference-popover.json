@@ -1,0 +1,1027 @@
+{
+  "id": "reference-popover",
+  "name": "Reference · Popover (Tasks & files)",
+  "frame": {
+    "width": 1280,
+    "height": 800
+  },
+  "root": {
+    "component": "PopoverRoot",
+    "props": {
+      "defaultOpen": true
+    },
+    "children": [
+      {
+        "component": "Stack",
+        "props": {
+          "direction": "column",
+          "style": {
+            "gap": "0",
+            "height": "100%",
+            "background": "var(--sk-color-bg-subtle)",
+            "boxSizing": "border-box"
+          }
+        },
+        "children": [
+          {
+            "component": "Stack",
+            "props": {
+              "direction": "row",
+              "align": "center",
+              "justify": "between",
+              "style": {
+                "gap": "var(--sk-space-6)",
+                "height": 64,
+                "padding": "0 var(--sk-space-6)",
+                "boxSizing": "border-box",
+                "flexShrink": 0
+              }
+            },
+            "children": [
+              {
+                "component": "Stack",
+                "props": {
+                  "direction": "row",
+                  "align": "center",
+                  "style": {
+                    "gap": "var(--sk-space-4)",
+                    "width": 280
+                  }
+                },
+                "children": [
+                  {
+                    "component": "ThumbnailRoot",
+                    "props": {
+                      "aria-label": "Skeptic"
+                    },
+                    "children": [
+                      {
+                        "component": "ThumbnailFallback",
+                        "children": [
+                          {
+                            "component": "Icon",
+                            "props": {
+                              "size": "md"
+                            },
+                            "children": [
+                              {
+                                "component": "icon:Building"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "component": "Button",
+                    "props": {
+                      "variant": "ghost",
+                      "size": "md"
+                    },
+                    "children": [
+                      "Skeptic",
+                      {
+                        "component": "Icon",
+                        "props": {
+                          "size": "sm"
+                        },
+                        "children": [
+                          {
+                            "component": "icon:NavArrowDown"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "component": "Stack",
+                "props": {
+                  "direction": "row",
+                  "justify": "center",
+                  "style": {
+                    "gap": "var(--sk-space-4)",
+                    "flex": 1,
+                    "minWidth": 0
+                  }
+                },
+                "children": [
+                  {
+                    "component": "Search",
+                    "props": {
+                      "label": "Search plans, customers, templates",
+                      "placeholder": "Search plans, customers, templates",
+                      "style": {
+                        "width": 672,
+                        "maxWidth": "100%"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "component": "Stack",
+                "props": {
+                  "direction": "row",
+                  "align": "center",
+                  "justify": "end",
+                  "style": {
+                    "gap": "var(--sk-space-4)",
+                    "width": 280
+                  }
+                },
+                "children": [
+                  {
+                    "component": "ThumbnailRoot",
+                    "props": {
+                      "aria-label": "Tomasz Keaton",
+                      "shape": "circle"
+                    },
+                    "children": [
+                      {
+                        "component": "ThumbnailFallback",
+                        "children": "T"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "component": "Stack",
+            "props": {
+              "direction": "column",
+              "style": {
+                "background": "var(--sk-color-surface)",
+                "borderTopLeftRadius": "var(--sk-radius-xxl)",
+                "borderTopRightRadius": "var(--sk-radius-xxl)",
+                "gap": "0",
+                "flex": 1,
+                "minHeight": 0,
+                "margin": "0 var(--sk-space-4) var(--sk-space-4)",
+                "overflow": "hidden"
+              }
+            },
+            "children": [
+              {
+                "component": "Stack",
+                "props": {
+                  "direction": "column",
+                  "align": "center",
+                  "style": {
+                    "gap": "var(--sk-space-4)",
+                    "flex": 1,
+                    "minHeight": 0,
+                    "overflowY": "auto",
+                    "padding": "var(--sk-space-10) var(--sk-space-8)",
+                    "boxSizing": "border-box"
+                  }
+                },
+                "children": [
+                  {
+                    "component": "Stack",
+                    "props": {
+                      "direction": "column",
+                      "style": {
+                        "gap": "var(--sk-space-10)",
+                        "width": 672,
+                        "flexShrink": 0
+                      }
+                    },
+                    "children": [
+                      {
+                        "component": "Stack",
+                        "props": {
+                          "direction": "column",
+                          "style": {
+                            "gap": "var(--sk-space-8)"
+                          }
+                        },
+                        "children": [
+                          {
+                            "component": "Heading",
+                            "props": {
+                              "level": 1,
+                              "size": 1
+                            },
+                            "children": "Onboarding plan for Brightwell Ltd"
+                          },
+                          {
+                            "component": "Stack",
+                            "props": {
+                              "direction": "row",
+                              "align": "center",
+                              "style": {
+                                "gap": "var(--sk-space-6)"
+                              }
+                            },
+                            "children": [
+                              {
+                                "component": "PopoverTrigger",
+                                "props": {
+                                  "render": {
+                                    "$node": {
+                                      "component": "Button",
+                                      "props": {
+                                        "variant": "outline",
+                                        "size": "md"
+                                      },
+                                      "children": [
+                                        "Tasks & files",
+                                        {
+                                          "component": "Icon",
+                                          "props": {
+                                            "size": "sm"
+                                          },
+                                          "children": [
+                                            {
+                                              "component": "icon:NavArrowDown"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              },
+                              {
+                                "component": "Text",
+                                "props": {
+                                  "size": "md",
+                                  "variant": "muted"
+                                },
+                                "children": "Owner: Tomasz Keaton"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "component": "Stack",
+                        "props": {
+                          "direction": "column",
+                          "style": {
+                            "gap": "var(--sk-space-8)"
+                          }
+                        },
+                        "children": [
+                          {
+                            "component": "Heading",
+                            "props": {
+                              "level": 2,
+                              "size": 3
+                            },
+                            "children": "Team"
+                          },
+                          {
+                            "component": "Stack",
+                            "props": {
+                              "direction": "column",
+                              "style": {
+                                "gap": "0"
+                              }
+                            },
+                            "children": [
+                              {
+                                "component": "Stack",
+                                "props": {
+                                  "direction": "row",
+                                  "align": "center",
+                                  "style": {
+                                    "gap": "var(--sk-space-6)",
+                                    "padding": "var(--sk-space-5) var(--sk-space-6)",
+                                    "boxSizing": "border-box"
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "component": "ThumbnailRoot",
+                                    "props": {
+                                      "aria-label": "Tomasz Keaton",
+                                      "shape": "circle"
+                                    },
+                                    "children": [
+                                      {
+                                        "component": "ThumbnailFallback",
+                                        "children": "T"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "component": "Stack",
+                                    "props": {
+                                      "direction": "column",
+                                      "style": {
+                                        "gap": "0",
+                                        "flex": 1,
+                                        "minWidth": 0
+                                      }
+                                    },
+                                    "children": [
+                                      {
+                                        "component": "Text",
+                                        "props": {
+                                          "size": "lg",
+                                          "weight": "medium"
+                                        },
+                                        "children": "Tomasz Keaton"
+                                      },
+                                      {
+                                        "component": "Text",
+                                        "props": {
+                                          "size": "md",
+                                          "variant": "muted"
+                                        },
+                                        "children": "tomasz@skeptic.com"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "component": "Stack",
+                                    "props": {
+                                      "direction": "row",
+                                      "align": "center",
+                                      "style": {
+                                        "gap": "0"
+                                      }
+                                    },
+                                    "children": [
+                                      {
+                                        "component": "Button",
+                                        "props": {
+                                          "variant": "ghost",
+                                          "size": "md"
+                                        },
+                                        "children": [
+                                          "Owner",
+                                          {
+                                            "component": "Icon",
+                                            "props": {
+                                              "size": "sm"
+                                            },
+                                            "children": [
+                                              {
+                                                "component": "icon:NavArrowDown"
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "component": "Stack",
+                                "props": {
+                                  "direction": "row",
+                                  "align": "center",
+                                  "style": {
+                                    "gap": "var(--sk-space-6)",
+                                    "padding": "var(--sk-space-5) var(--sk-space-6)",
+                                    "boxSizing": "border-box"
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "component": "ThumbnailRoot",
+                                    "props": {
+                                      "aria-label": "Aiko Devereux",
+                                      "shape": "circle"
+                                    },
+                                    "children": [
+                                      {
+                                        "component": "ThumbnailFallback",
+                                        "children": "A"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "component": "Stack",
+                                    "props": {
+                                      "direction": "column",
+                                      "style": {
+                                        "gap": "0",
+                                        "flex": 1,
+                                        "minWidth": 0
+                                      }
+                                    },
+                                    "children": [
+                                      {
+                                        "component": "Text",
+                                        "props": {
+                                          "size": "lg",
+                                          "weight": "medium"
+                                        },
+                                        "children": "Aiko Devereux"
+                                      },
+                                      {
+                                        "component": "Text",
+                                        "props": {
+                                          "size": "md",
+                                          "variant": "muted"
+                                        },
+                                        "children": "aiko@skeptic.com"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "component": "Stack",
+                                    "props": {
+                                      "direction": "row",
+                                      "align": "center",
+                                      "style": {
+                                        "gap": "0"
+                                      }
+                                    },
+                                    "children": [
+                                      {
+                                        "component": "Button",
+                                        "props": {
+                                          "variant": "ghost",
+                                          "size": "md"
+                                        },
+                                        "children": [
+                                          "Can edit",
+                                          {
+                                            "component": "Icon",
+                                            "props": {
+                                              "size": "sm"
+                                            },
+                                            "children": [
+                                              {
+                                                "component": "icon:NavArrowDown"
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "component": "Stack",
+                                "props": {
+                                  "direction": "row",
+                                  "align": "center",
+                                  "style": {
+                                    "gap": "var(--sk-space-6)",
+                                    "padding": "var(--sk-space-5) var(--sk-space-6)",
+                                    "boxSizing": "border-box"
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "component": "ThumbnailRoot",
+                                    "props": {
+                                      "aria-label": "Priya Nakamura",
+                                      "shape": "circle"
+                                    },
+                                    "children": [
+                                      {
+                                        "component": "ThumbnailFallback",
+                                        "children": "P"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "component": "Stack",
+                                    "props": {
+                                      "direction": "column",
+                                      "style": {
+                                        "gap": "0",
+                                        "flex": 1,
+                                        "minWidth": 0
+                                      }
+                                    },
+                                    "children": [
+                                      {
+                                        "component": "Text",
+                                        "props": {
+                                          "size": "lg",
+                                          "weight": "medium"
+                                        },
+                                        "children": "Priya Nakamura"
+                                      },
+                                      {
+                                        "component": "Text",
+                                        "props": {
+                                          "size": "md",
+                                          "variant": "muted"
+                                        },
+                                        "children": "priya@skeptic.com"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "component": "Stack",
+                                    "props": {
+                                      "direction": "row",
+                                      "align": "center",
+                                      "style": {
+                                        "gap": "0"
+                                      }
+                                    },
+                                    "children": [
+                                      {
+                                        "component": "Button",
+                                        "props": {
+                                          "variant": "ghost",
+                                          "size": "md"
+                                        },
+                                        "children": [
+                                          "Can view",
+                                          {
+                                            "component": "Icon",
+                                            "props": {
+                                              "size": "sm"
+                                            },
+                                            "children": [
+                                              {
+                                                "component": "icon:NavArrowDown"
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "component": "PopoverPortal",
+        "props": {
+          "container": {
+            "$frame": true
+          }
+        },
+        "children": [
+          {
+            "component": "PopoverPositioner",
+            "props": {
+              "side": "bottom",
+              "align": "start",
+              "sideOffset": 8
+            },
+            "children": [
+              {
+                "component": "PopoverPopup",
+                "props": {
+                  "aria-label": "Tasks and files",
+                  "style": {
+                    "width": 440,
+                    "maxHeight": 520,
+                    "overflowY": "auto"
+                  }
+                },
+                "children": [
+                  {
+                    "component": "TabsRoot",
+                    "props": {
+                      "defaultValue": "files"
+                    },
+                    "children": [
+                      {
+                        "component": "TabsList",
+                        "children": [
+                          {
+                            "component": "TabsTab",
+                            "props": {
+                              "value": "mine"
+                            },
+                            "children": "Assigned to me"
+                          },
+                          {
+                            "component": "TabsTab",
+                            "props": {
+                              "value": "all"
+                            },
+                            "children": "Everything"
+                          },
+                          {
+                            "component": "TabsTab",
+                            "props": {
+                              "value": "files"
+                            },
+                            "children": "Files & forms"
+                          }
+                        ]
+                      },
+                      {
+                        "component": "TabsPanel",
+                        "props": {
+                          "value": "mine"
+                        },
+                        "children": [
+                          {
+                            "component": "Stack",
+                            "props": {
+                              "direction": "column",
+                              "style": {
+                                "padding": "var(--sk-space-6) var(--sk-space-5)",
+                                "boxSizing": "border-box"
+                              }
+                            },
+                            "children": [
+                              {
+                                "component": "Text",
+                                "props": {
+                                  "size": "md",
+                                  "variant": "muted"
+                                },
+                                "children": "Nothing is assigned to you in this plan yet."
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "component": "TabsPanel",
+                        "props": {
+                          "value": "all"
+                        },
+                        "children": [
+                          {
+                            "component": "Stack",
+                            "props": {
+                              "direction": "column",
+                              "style": {
+                                "padding": "var(--sk-space-6) var(--sk-space-5)",
+                                "boxSizing": "border-box"
+                              }
+                            },
+                            "children": [
+                              {
+                                "component": "Text",
+                                "props": {
+                                  "size": "md",
+                                  "variant": "muted"
+                                },
+                                "children": "Tasks, files and forms from this plan will show up here."
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "component": "TabsPanel",
+                        "props": {
+                          "value": "files"
+                        },
+                        "children": [
+                          {
+                            "component": "Stack",
+                            "props": {
+                              "direction": "column",
+                              "style": {
+                                "gap": "var(--sk-space-2)",
+                                "padding": "var(--sk-space-4) 0 0"
+                              }
+                            },
+                            "children": [
+                              {
+                                "component": "Stack",
+                                "props": {
+                                  "direction": "column",
+                                  "style": {
+                                    "gap": "0"
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "component": "Stack",
+                                    "props": {
+                                      "direction": "row",
+                                      "align": "center",
+                                      "style": {
+                                        "gap": "var(--sk-space-4)",
+                                        "padding": "var(--sk-space-5) var(--sk-space-4)",
+                                        "boxSizing": "border-box"
+                                      }
+                                    },
+                                    "children": [
+                                      {
+                                        "component": "Checkbox",
+                                        "props": {
+                                          "aria-label": "Send the signed agreement"
+                                        }
+                                      },
+                                      {
+                                        "component": "Text",
+                                        "props": {
+                                          "size": "md",
+                                          "weight": "medium",
+                                          "style": {
+                                            "flex": 1,
+                                            "minWidth": 0
+                                          }
+                                        },
+                                        "children": "Send the signed agreement"
+                                      },
+                                      {
+                                        "component": "Text",
+                                        "props": {
+                                          "size": "sm",
+                                          "variant": "muted"
+                                        },
+                                        "children": "Nov 24"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "component": "Stack",
+                                    "props": {
+                                      "direction": "column",
+                                      "style": {
+                                        "gap": "0",
+                                        "paddingLeft": "var(--sk-space-8)"
+                                      }
+                                    },
+                                    "children": [
+                                      {
+                                        "component": "Stack",
+                                        "props": {
+                                          "direction": "row",
+                                          "align": "center",
+                                          "style": {
+                                            "gap": "var(--sk-space-4)",
+                                            "padding": "var(--sk-space-5) var(--sk-space-4)",
+                                            "borderRadius": "var(--sk-radius-lg)",
+                                            "boxSizing": "border-box"
+                                          }
+                                        },
+                                        "children": [
+                                          {
+                                            "component": "Icon",
+                                            "props": {
+                                              "size": "md"
+                                            },
+                                            "children": [
+                                              {
+                                                "component": "icon:Page"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "component": "Stack",
+                                            "props": {
+                                              "direction": "column",
+                                              "style": {
+                                                "gap": "0",
+                                                "flex": 1,
+                                                "minWidth": 0
+                                              }
+                                            },
+                                            "children": [
+                                              {
+                                                "component": "Text",
+                                                "props": {
+                                                  "size": "md",
+                                                  "weight": "medium"
+                                                },
+                                                "children": "Brightwell service agreement"
+                                              },
+                                              {
+                                                "component": "Text",
+                                                "props": {
+                                                  "size": "sm",
+                                                  "variant": "muted"
+                                                },
+                                                "children": "PDF • 2.4 MB"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "component": "Button",
+                                            "props": {
+                                              "variant": "ghost",
+                                              "size": "sm"
+                                            },
+                                            "children": "Download"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "component": "Stack",
+                                        "props": {
+                                          "direction": "row",
+                                          "align": "center",
+                                          "style": {
+                                            "gap": "var(--sk-space-4)",
+                                            "padding": "var(--sk-space-5) var(--sk-space-4)",
+                                            "borderRadius": "var(--sk-radius-lg)",
+                                            "boxSizing": "border-box"
+                                          }
+                                        },
+                                        "children": [
+                                          {
+                                            "component": "Icon",
+                                            "props": {
+                                              "size": "md"
+                                            },
+                                            "children": [
+                                              {
+                                                "component": "icon:Page"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "component": "Stack",
+                                            "props": {
+                                              "direction": "column",
+                                              "style": {
+                                                "gap": "0",
+                                                "flex": 1,
+                                                "minWidth": 0
+                                              }
+                                            },
+                                            "children": [
+                                              {
+                                                "component": "Text",
+                                                "props": {
+                                                  "size": "md",
+                                                  "weight": "medium"
+                                                },
+                                                "children": "Onboarding questionnaire"
+                                              },
+                                              {
+                                                "component": "Text",
+                                                "props": {
+                                                  "size": "sm",
+                                                  "variant": "muted"
+                                                },
+                                                "children": "Form • 6 questions"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "component": "Button",
+                                            "props": {
+                                              "variant": "ghost",
+                                              "size": "sm"
+                                            },
+                                            "children": "Copy"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "component": "Stack",
+                                "props": {
+                                  "direction": "column",
+                                  "style": {
+                                    "gap": "0"
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "component": "Stack",
+                                    "props": {
+                                      "direction": "row",
+                                      "align": "center",
+                                      "style": {
+                                        "gap": "var(--sk-space-4)",
+                                        "padding": "var(--sk-space-5) var(--sk-space-4)",
+                                        "boxSizing": "border-box"
+                                      }
+                                    },
+                                    "children": [
+                                      {
+                                        "component": "Checkbox",
+                                        "props": {
+                                          "aria-label": "Collect brand assets"
+                                        }
+                                      },
+                                      {
+                                        "component": "Text",
+                                        "props": {
+                                          "size": "md",
+                                          "weight": "medium",
+                                          "style": {
+                                            "flex": 1,
+                                            "minWidth": 0
+                                          }
+                                        },
+                                        "children": "Collect brand assets"
+                                      },
+                                      {
+                                        "component": "Text",
+                                        "props": {
+                                          "size": "sm",
+                                          "variant": "muted"
+                                        },
+                                        "children": "Nov 28"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "component": "Stack",
+                                    "props": {
+                                      "direction": "column",
+                                      "style": {
+                                        "gap": "0",
+                                        "paddingLeft": "var(--sk-space-8)"
+                                      }
+                                    },
+                                    "children": [
+                                      {
+                                        "component": "Stack",
+                                        "props": {
+                                          "direction": "row",
+                                          "align": "center",
+                                          "style": {
+                                            "gap": "var(--sk-space-4)",
+                                            "padding": "var(--sk-space-5) var(--sk-space-4)",
+                                            "borderRadius": "var(--sk-radius-lg)",
+                                            "boxSizing": "border-box"
+                                          }
+                                        },
+                                        "children": [
+                                          {
+                                            "component": "Icon",
+                                            "props": {
+                                              "size": "md"
+                                            },
+                                            "children": [
+                                              {
+                                                "component": "icon:Page"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "component": "Stack",
+                                            "props": {
+                                              "direction": "column",
+                                              "style": {
+                                                "gap": "0",
+                                                "flex": 1,
+                                                "minWidth": 0
+                                              }
+                                            },
+                                            "children": [
+                                              {
+                                                "component": "Text",
+                                                "props": {
+                                                  "size": "md",
+                                                  "weight": "medium"
+                                                },
+                                                "children": "Logo pack"
+                                              },
+                                              {
+                                                "component": "Text",
+                                                "props": {
+                                                  "size": "sm",
+                                                  "variant": "muted"
+                                                },
+                                                "children": "ZIP • 18 MB"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "component": "Button",
+                                            "props": {
+                                              "variant": "ghost",
+                                              "size": "sm"
+                                            },
+                                            "children": "Download"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

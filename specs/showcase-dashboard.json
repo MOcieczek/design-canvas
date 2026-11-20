@@ -54,7 +54,7 @@
                   {
                     "component": "ThumbnailRoot",
                     "props": {
-                      "aria-label": "Wayward Group"
+                      "aria-label": "Skeptic"
                     },
                     "children": [
                       {
@@ -74,7 +74,7 @@
                       "size": "md"
                     },
                     "children": [
-                      "Wayward Group",
+                      "Skeptic",
                       {
                         "component": "Icon",
                         "props": {
@@ -131,12 +131,12 @@
                     "component": "ThumbnailRoot",
                     "props": {
                       "shape": "circle",
-                      "aria-label": "E"
+                      "aria-label": "Tomasz Keaton"
                     },
                     "children": [
                       {
                         "component": "ThumbnailFallback",
-                        "children": "E"
+                        "children": "T"
                       }
                     ]
                   }
@@ -192,7 +192,7 @@
                           "level": 1,
                           "size": 1
                         },
-                        "children": "Hey, Eugene"
+                        "children": "Hey, Tomasz"
                       },
                       {
                         "component": "Stack",
@@ -209,7 +209,7 @@
                           {
                             "component": "ThumbnailRoot",
                             "props": {
-                              "aria-label": "HubSpot"
+                              "aria-label": "Directory sync"
                             },
                             "children": [
                               {
@@ -239,7 +239,7 @@
                                   "size": "lg",
                                   "weight": "medium"
                                 },
-                                "children": "HubSpot synced"
+                                "children": "Directory synced"
                               },
                               {
                                 "component": "Stack",
@@ -273,7 +273,7 @@
                                       "variant": "muted",
                                       "size": "md"
                                     },
-                                    "children": "Last sync: 10:46 PM May 21st"
+                                    "children": "Last sync: 10:46 PM Nov 20th"
                                   }
                                 ]
                               }
@@ -322,12 +322,12 @@
                                   {
                                     "component": "ThumbnailRoot",
                                     "props": {
-                                      "aria-label": "Onboarding plan for Passport Ltd"
+                                      "aria-label": "Onboarding plan for Brightwell Ltd"
                                     },
                                     "children": [
                                       {
                                         "component": "ThumbnailFallback",
-                                        "children": "P"
+                                        "children": "B"
                                       }
                                     ]
                                   },
@@ -348,7 +348,7 @@
                                           "size": "lg",
                                           "weight": "medium"
                                         },
-                                        "children": "Onboarding plan for Passport Ltd"
+                                        "children": "Onboarding plan for Brightwell Ltd"
                                       },
                                       {
                                         "component": "Stack",
@@ -442,12 +442,12 @@
                                   {
                                     "component": "ThumbnailRoot",
                                     "props": {
-                                      "aria-label": "Onboarding plan for Kaspi Bank"
+                                      "aria-label": "Onboarding plan for Harbor & Finch"
                                     },
                                     "children": [
                                       {
                                         "component": "ThumbnailFallback",
-                                        "children": "K"
+                                        "children": "H"
                                       }
                                     ]
                                   },
@@ -468,7 +468,7 @@
                                           "size": "lg",
                                           "weight": "medium"
                                         },
-                                        "children": "Onboarding plan for Kaspi Bank"
+                                        "children": "Onboarding plan for Harbor & Finch"
                                       },
                                       {
                                         "component": "Stack",
@@ -520,12 +520,12 @@
                                   {
                                     "component": "ThumbnailRoot",
                                     "props": {
-                                      "aria-label": "Onboarding plan for Arrows Inc"
+                                      "aria-label": "Onboarding plan for Lumen Works"
                                     },
                                     "children": [
                                       {
                                         "component": "ThumbnailFallback",
-                                        "children": "A"
+                                        "children": "L"
                                       }
                                     ]
                                   },
@@ -546,7 +546,7 @@
                                           "size": "lg",
                                           "weight": "medium"
                                         },
-                                        "children": "Onboarding plan for Arrows Inc"
+                                        "children": "Onboarding plan for Lumen Works"
                                       },
                                       {
                                         "component": "Stack",
@@ -643,7 +643,7 @@
                                     "component": "ThumbnailRoot",
                                     "props": {
                                       "shape": "circle",
-                                      "aria-label": "How-to use templates"
+                                      "aria-label": "How to use templates"
                                     },
                                     "children": [
                                       {
@@ -662,7 +662,7 @@
                                       "size": "lg",
                                       "weight": "medium"
                                     },
-                                    "children": "How-to use templates"
+                                    "children": "How to use templates"
                                   },
                                   {
                                     "component": "Text",
@@ -670,7 +670,7 @@
                                       "variant": "muted",
                                       "size": "md"
                                     },
-                                    "children": "A few best practices for getting the most out of Arrows templates."
+                                    "children": "A few best practices for getting the most out of Skeptic templates."
                                   }
                                 ]
                               },
@@ -692,7 +692,7 @@
                                     "component": "ThumbnailRoot",
                                     "props": {
                                       "shape": "circle",
-                                      "aria-label": "Invite your customers"
+                                      "aria-label": "Invite your people"
                                     },
                                     "children": [
                                       {
@@ -711,7 +711,7 @@
                                       "size": "lg",
                                       "weight": "medium"
                                     },
-                                    "children": "Invite your customers"
+                                    "children": "Invite your people"
                                   },
                                   {
                                     "component": "Text",
@@ -832,7 +832,7 @@
                                   {
                                     "component": "ThumbnailRoot",
                                     "props": {
-                                      "aria-label": "Onboarding plan for Passport Ltd"
+                                      "aria-label": "Onboarding plan for Brightwell Ltd"
                                     },
                                     "children": [
                                       {
@@ -862,7 +862,7 @@
                                           "size": "lg",
                                           "weight": "medium"
                                         },
-                                        "children": "Onboarding plan for Passport Ltd"
+                                        "children": "Onboarding plan for Brightwell Ltd"
                                       },
                                       {
                                         "component": "Stack",
@@ -919,7 +919,7 @@
                                   {
                                     "component": "ThumbnailRoot",
                                     "props": {
-                                      "aria-label": "Onboarding plan for Kaspi Bank"
+                                      "aria-label": "Onboarding plan for Harbor & Finch"
                                     },
                                     "children": [
                                       {
@@ -949,7 +949,7 @@
                                           "size": "lg",
                                           "weight": "medium"
                                         },
-                                        "children": "Onboarding plan for Kaspi Bank"
+                                        "children": "Onboarding plan for Harbor & Finch"
                                       },
                                       {
                                         "component": "Stack",
@@ -1070,7 +1070,7 @@
                                   {
                                     "component": "ThumbnailRoot",
                                     "props": {
-                                      "aria-label": "Onboarding plan for Arrows Inc"
+                                      "aria-label": "Onboarding plan for Lumen Works"
                                     },
                                     "children": [
                                       {
@@ -1100,7 +1100,7 @@
                                           "size": "lg",
                                           "weight": "medium"
                                         },
-                                        "children": "Onboarding plan for Arrows Inc"
+                                        "children": "Onboarding plan for Lumen Works"
                                       },
                                       {
                                         "component": "Stack",
@@ -1351,7 +1351,7 @@
                                     "component": "TextField",
                                     "props": {
                                       "aria-label": "Email",
-                                      "placeholder": "name@company.com",
+                                      "placeholder": "name@skeptic.com",
                                       "style": {
                                         "flex": 1
                                       }
@@ -1411,12 +1411,12 @@
                                     "component": "ThumbnailRoot",
                                     "props": {
                                       "shape": "circle",
-                                      "aria-label": "Farzad Ban"
+                                      "aria-label": "Aiko Devereux"
                                     },
                                     "children": [
                                       {
                                         "component": "ThumbnailFallback",
-                                        "children": "F"
+                                        "children": "A"
                                       }
                                     ]
                                   },
@@ -1437,7 +1437,7 @@
                                           "size": "lg",
                                           "weight": "medium"
                                         },
-                                        "children": "Farzad Ban"
+                                        "children": "Aiko Devereux"
                                       },
                                       {
                                         "component": "Stack",
@@ -1455,7 +1455,7 @@
                                               "variant": "muted",
                                               "size": "md"
                                             },
-                                            "children": "farzad@openpurpose.com"
+                                            "children": "aiko@skeptic.com"
                                           }
                                         ]
                                       }
@@ -1534,12 +1534,12 @@
                                     "component": "ThumbnailRoot",
                                     "props": {
                                       "shape": "circle",
-                                      "aria-label": "Eugene Olefir"
+                                      "aria-label": "Tomasz Keaton"
                                     },
                                     "children": [
                                       {
                                         "component": "ThumbnailFallback",
-                                        "children": "E"
+                                        "children": "T"
                                       }
                                     ]
                                   },
@@ -1560,7 +1560,7 @@
                                           "size": "lg",
                                           "weight": "medium"
                                         },
-                                        "children": "Eugene Olefir"
+                                        "children": "Tomasz Keaton"
                                       },
                                       {
                                         "component": "Stack",
@@ -1578,7 +1578,7 @@
                                               "variant": "muted",
                                               "size": "md"
                                             },
-                                            "children": "eugene@openpurpose.com"
+                                            "children": "tomasz@skeptic.com"
                                           }
                                         ]
                                       }

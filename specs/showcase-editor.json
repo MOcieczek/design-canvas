@@ -61,7 +61,7 @@
                             "size": "md"
                           },
                           "children": [
-                            "Acme website",
+                            "Skeptic website",
                             {
                               "component": "Icon",
                               "props": {
@@ -114,7 +114,7 @@
                                         "justifyContent": "flex-start"
                                       }
                                     },
-                                    "children": "Acme website"
+                                    "children": "Skeptic website"
                                   },
                                   {
                                     "component": "Button",
