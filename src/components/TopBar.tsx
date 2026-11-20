@@ -2,6 +2,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { getComponent } from "../ds/registry";
 import { Icon, TabsList, TabsRoot, TabsTab, Toggle, ToggleGroup } from "../ui";
 import { useSelection, type Mode } from "../state/selection";
+import { ProjectSwitcher } from "./ProjectSwitcher";
 
 /** One mode of the view / inspect / create switch: an icon-only toggle. */
 function ModeToggle({ value, label, icon, fallback }: { value: string; label: string; icon: string; fallback: string }) {
@@ -39,6 +40,11 @@ export function TopBar() {
           <TabsTab value="canvas">Canvas</TabsTab>
         </TabsList>
       </TabsRoot>
+      {!onDesignSystem && (
+        <div className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-auto">
+          <ProjectSwitcher />
+        </div>
+      )}
       <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-auto">
         {/* View / inspect / create: exactly one is always on — pressing the active one does nothing. */}
         <ToggleGroup

@@ -1,3 +1,4 @@
+import { setResolvedProject, withProject } from "./project";
 import { useSyncExternalStore } from "react";
 import type { Spec, SpecNode } from "./types";
 
@@ -42,7 +43,7 @@ async function writeSpec(spec: Spec) {
   const json = JSON.stringify(spec);
   known.set(spec.id, json);
   inFlight.add(spec.id);
-  const res = await fetch("/api/specs/save", {
+  const res = await fetch(withProject("/api/specs/save"), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ spec }),
@@ -65,9 +66,10 @@ function scheduleSave(id: string) {
 
 /** Reads ./specs from the server and folds it into the live set. */
 async function refresh() {
-  const res = await fetch("/api/specs/list");
-  const body = (await res.json()) as { ok: boolean; specs: Spec[]; scope?: "canvas" | "external" };
+  const res = await fetch(withProject("/api/specs/list"));
+  const body = (await res.json()) as { ok: boolean; specs: Spec[]; scope?: "canvas" | "external"; project?: string; defaultProject?: string };
   if (!body.ok) return;
+  if (body.project) setResolvedProject(body.project, body.defaultProject ?? body.project);
   scope = body.scope ?? "canvas";
   const files = body.specs;
   const next: Spec[] = [];

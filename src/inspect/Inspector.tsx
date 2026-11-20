@@ -15,6 +15,7 @@ import { getNode, parsePath, pathKey, removeNode, replaceComponent, setProp, set
 import { isSlotProp, type Spec, type SpecNode } from "../spec/types";
 import { useSelection } from "../state/selection";
 import { PanelShell } from "./PanelShell";
+import { DsSelect } from "../components/DsSelect";
 import { Row, Section } from "./controls";
 import { ColourSection } from "./ColourSection";
 import {
@@ -26,15 +27,6 @@ import {
   PopoverPositioner,
   PopoverRoot,
   Search,
-  SelectItem,
-  SelectItemText,
-  SelectList,
-  SelectPopup,
-  SelectPortal,
-  SelectPositioner,
-  SelectRoot,
-  SelectTrigger,
-  SelectValue,
   Separator,
   Stack,
   Switch,
@@ -67,26 +59,7 @@ function similarity(a: ComponentInfo | null | undefined, b: ComponentInfo | null
 
 function Choice({ value, options, onChange, label }: { value: string; options: string[]; onChange: (value: string) => void; label: string }) {
   const items = [{ label: "Default", value: DEFAULT }, ...options.map((o) => ({ label: o, value: o }))];
-  return (
-    <SelectRoot items={items} value={value || DEFAULT} onValueChange={(v: string) => onChange(v === DEFAULT ? "" : v)}>
-      <SelectTrigger aria-label={label} style={{ minWidth: 140 }}>
-        <SelectValue />
-      </SelectTrigger>
-      <SelectPortal>
-        <SelectPositioner sideOffset={4}>
-          <SelectPopup>
-            <SelectList>
-              {items.map((item) => (
-                <SelectItem key={item.value} value={item.value}>
-                  <SelectItemText>{item.label}</SelectItemText>
-                </SelectItem>
-              ))}
-            </SelectList>
-          </SelectPopup>
-        </SelectPositioner>
-      </SelectPortal>
-    </SelectRoot>
-  );
+  return <DsSelect items={items} value={value || DEFAULT} onValueChange={(v) => onChange(v === DEFAULT ? "" : v)} label={label} />;
 }
 
 /** An icon-only history action (undo / redo). */
@@ -467,26 +440,7 @@ export function Inspector({ specs }: { specs: Spec[] }) {
 /** The Component dropdown: current first, then the rest by similarity. */
 function SwapSelect({ current, options, onPick }: { current: string; options: string[]; onPick: (name: string) => void }) {
   const items = [current, ...options].map((n) => ({ label: n, value: n }));
-  return (
-    <SelectRoot items={items} value={current} onValueChange={(v: string) => v !== current && onPick(v)}>
-      <SelectTrigger aria-label="Swap component" style={{ minWidth: 160 }}>
-        <SelectValue />
-      </SelectTrigger>
-      <SelectPortal>
-        <SelectPositioner sideOffset={4}>
-          <SelectPopup>
-            <SelectList>
-              {items.map((item) => (
-                <SelectItem key={item.value} value={item.value}>
-                  <SelectItemText>{item.label}</SelectItemText>
-                </SelectItem>
-              ))}
-            </SelectList>
-          </SelectPopup>
-        </SelectPositioner>
-      </SelectPortal>
-    </SelectRoot>
-  );
+  return <DsSelect items={items} value={current} onValueChange={(v) => v !== current && onPick(v)} label="Swap component" />;
 }
 
 /** A numeric-looking enum value stays a string except where the meta lists

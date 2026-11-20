@@ -155,6 +155,22 @@ then shows only that folder. See **[docs/authoring-specs.md](docs/authoring-spec
 format, how to show overlays open, content and token rules, and how to check a spec.
 `scripts/author-specs/` has Python helpers and a worked example (Dashboard, Modal, Popover).
 
+## Projects: switching between screens folders
+
+The select at the top left of the canvas switches between **projects**: the canvas's own test
+screens plus every folder listed in `./projects.json` (local, git-ignored):
+
+```json
+{ "projects": [ { "name": "Skeptic DS", "specs": "~/canvas-screens/skeptic-ds" },
+                { "name": "Brand app", "specs": "~/brand-canvas/designs/wip/client-portal" } ] }
+```
+
+Each tab remembers its own project, reloads when you switch, and keeps a separate pan, zoom
+and frame layout per project. The design system stays the one in `workspace.json`. Screens are
+read from and written to the project's folder (new ones to its first folder); nothing is
+written to another project's. A canvas started with `CANVAS_SPECS=<folder>` opens on that
+folder (it is listed in the switcher too). The switcher is hidden when there is only one project.
+
 ## Built-in showcase screens
 
 Every design system gets the same four desktop product pages on the Canvas — a
