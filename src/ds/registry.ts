@@ -328,11 +328,20 @@ export type PropSpec = { name: string } & (
   | { kind: "slot" } // an element (an icon)
 );
 
+/** One node of a design system's `defaultSpec`: a part name in dot notation ("Select.Trigger"), how many siblings, and what's inside. */
+export type DefaultSpecNode = { part: string; count?: number; children?: DefaultSpecNode[] };
+
 export type ComponentInfo = {
   name: string;
   description: string;
   props: PropSpec[];
   usage?: { do: string[]; dont: string[] };
+  /** The design system's own grouping for a palette (action, input, layout…), if it declares one. */
+  category?: string;
+  /** The example export that best shows this component's default look in a tile. */
+  thumbnailExample?: string;
+  /** The design system's minimal composition for a default instance. */
+  defaultSpec?: DefaultSpecNode;
 };
 
 const metaFiles = Object.keys(metaSource)
@@ -367,12 +376,22 @@ export function loadComponentInfo(name: string): Promise<ComponentInfo | null> {
   const file = metaFiles.find((f) => name === f.base || name.startsWith(f.base));
   const pending: Promise<ComponentInfo | null> = file
     ? metaSource[file.path]().then((mod) => {
-        const meta = (mod.meta ?? mod.default) as { name?: string; description?: string; props?: Record<string, unknown>; usage?: ComponentInfo["usage"] } | undefined;
+        const meta = (mod.meta ?? mod.default) as
+          | (Pick<ComponentInfo, "category" | "thumbnailExample" | "defaultSpec" | "usage"> & { name?: string; description?: string; props?: Record<string, unknown> })
+          | undefined;
         if (!meta) return null;
         const props = Object.entries(meta.props ?? {})
           .map(([propName, raw]) => toPropSpec(propName, raw))
           .filter((p): p is PropSpec => p !== null);
-        return { name: meta.name ?? name, description: meta.description ?? "", props, usage: meta.usage };
+        return {
+          name: meta.name ?? name,
+          description: meta.description ?? "",
+          props,
+          usage: meta.usage,
+          category: meta.category,
+          thumbnailExample: meta.thumbnailExample,
+          defaultSpec: meta.defaultSpec,
+        };
       })
     : Promise.resolve(null);
   infoCache.set(key, pending);

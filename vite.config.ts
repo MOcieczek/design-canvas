@@ -4,6 +4,7 @@ import tailwindcss from '@tailwindcss/vite'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
 import { exportApiPlugin } from './vite-plugins/exportApi.ts'
+import { tokenApiPlugin } from './vite-plugins/tokenApi.ts'
 import { workspacePlugin } from './vite-plugins/workspace/plugin.ts'
 import { computeAliases, regenerate, activeDesignSystemRoot } from './vite-plugins/workspace/generate.mjs'
 
@@ -44,7 +45,7 @@ export default defineConfig({
   // pointing the tool at a different design system starts a clean cache
   // instead of re-bundling the previous one's files (which may be gone).
   cacheDir: path.join(root, 'node_modules', '.vite', createHash('sha1').update(dsRoot ?? '').digest('hex').slice(0, 10)),
-  plugins: [react(), tailwindcss(), exportApiPlugin(root), workspacePlugin(root)],
+  plugins: [react(), tailwindcss(), exportApiPlugin(root), tokenApiPlugin(root), workspacePlugin(root)],
   resolve: {
     alias: {
       // Whatever the active render-config declares (e.g. "@/lib/utils") —

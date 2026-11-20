@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentType } from "react";
-import { getComponent, ICON_PREFIX, listNavItems, loadExamples } from "../ds/registry";
+import { getComponent, ICON_PREFIX, listNavItems, loadComponentInfo, loadExamples } from "../ds/registry";
 import { ErrorBoundary } from "../components/ErrorBoundary";
 import { Button, Chip, Scroll, Stack, Text } from "../ui";
 import { createBlankScreen, commitRoot, getSpecs } from "../spec/store";
@@ -44,10 +44,14 @@ function Thumbnail({ name }: { name: string }) {
       return;
     }
     let cancelled = false;
-    loadExamples(name)
-      ?.then((list) => {
+    Promise.all([loadExamples(name) ?? Promise.resolve([]), loadComponentInfo(name)])
+      .then(([list, info]) => {
         if (cancelled) return;
-        const pick = pickDefaultExample(list);
+        // The design system names the example that shows a component's default look,
+        // unless that one lays several variants or sizes side by side.
+        const wanted = info?.thumbnailExample?.toLowerCase();
+        const named = wanted ? list.find((e) => e.label.replace(/\s/g, "").toLowerCase() === wanted) : undefined;
+        const pick = named && pickDefaultExample([named]) ? named : pickDefaultExample(list);
         if (pick) {
           setExample(() => pick.Component as ComponentType);
         } else if (Direct) {

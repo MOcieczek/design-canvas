@@ -102,8 +102,11 @@ export function setSketch(root: SpecNode, path: NodePath, patch: Partial<Sketch>
 }
 
 /** Appends a node to a sketch frame's root at a draft position. */
-export function addSketchNode(root: SpecNode, node: SpecNode, at: { x: number; y: number }): { root: SpecNode; path: NodePath } {
+export function addSketchNode(root: SpecNode, node: SpecNode, at: Sketch): { root: SpecNode; path: NodePath } {
   const children = Array.isArray(root.children) ? root.children : [];
-  const placed: SpecNode = { ...node, sketch: { x: Math.max(0, Math.round(at.x)), y: Math.max(0, Math.round(at.y)) } };
+  const sketch: Sketch = { x: Math.max(0, Math.round(at.x)), y: Math.max(0, Math.round(at.y)) };
+  if (at.width !== undefined) sketch.width = Math.round(at.width);
+  if (at.height !== undefined) sketch.height = Math.round(at.height);
+  const placed: SpecNode = { ...node, sketch };
   return { root: { ...root, children: [...children, placed] }, path: [children.length] };
 }

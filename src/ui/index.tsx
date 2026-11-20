@@ -125,6 +125,7 @@ export const DrawerTitle = pick("DrawerTitle", plain("h2"));
 export const hasDrawer = Boolean(getComponent("DrawerRoot") && getComponent("DrawerPopup"));
 
 export const PopoverRoot = pick("PopoverRoot", Passthrough);
+export const PopoverTrigger = pick("PopoverTrigger", ({ render, children, ...rest }: AnyProps) => render ?? <button type="button" {...rest}>{children}</button>);
 export const PopoverPortal = pick("PopoverPortal", Passthrough);
 export const PopoverPositioner = pick("PopoverPositioner", plain("div"));
 export const PopoverPopup = pick("PopoverPopup", plain("div"));

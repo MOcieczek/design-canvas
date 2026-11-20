@@ -26,7 +26,7 @@ function frameAt(x: number, y: number): FrameHit | null {
 }
 
 /** A screen point as a position inside the frame, in the frame's own pixels. */
-function localPoint(frame: HTMLElement, x: number, y: number): { x: number; y: number; scale: number } {
+export function localPoint(frame: HTMLElement, x: number, y: number): { x: number; y: number; scale: number } {
   const rect = frame.getBoundingClientRect();
   const scale = frame.offsetWidth > 0 ? rect.width / frame.offsetWidth : 1;
   return { x: (x - rect.left) / scale + frame.scrollLeft, y: (y - rect.top) / scale + frame.scrollTop, scale };

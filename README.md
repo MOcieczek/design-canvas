@@ -202,7 +202,8 @@ deleted, and aren't files in `./specs` (which holds your own frames).
   "aliases": { "<import specifier used inside the files>": "<real path relative to repo root>" },
   "theme": {
     "cssEntry": "<real path to a theme/tokens CSS file, if any>",
-    "stylesheets": ["<optional: more real CSS files to load after it, in order>"]
+    "stylesheets": ["<optional: more real CSS files to load after it, in order>"],
+    "tokenSource": "<optional: where colour tokens can be edited — see \"Swapping colour tokens\">"
   },
 
   "entryPoint": "<real path to the source entry file, e.g. src/index.ts>"
@@ -359,7 +360,12 @@ the left:
   default example, or the default variant of a plain text component). Drag a
   tile onto a sketch frame to place it; drag a placed component to move it. The
   inspector (right) edits its variant, size and other options, plus its width and
-  height on the sketch. Delete removes it; Cmd/Ctrl+Z undoes.
+  height on the sketch. In Inspect and Create mode the **Delete** key removes the
+  selected component; Cmd/Ctrl+Z undoes.
+- **Cmd/Ctrl+C** copies the selected component (with everything inside it) from
+  any frame; select a sketch frame and **Cmd/Ctrl+V** pastes it there at the
+  exact position and size it has on its original screen. Pasting back into the
+  frame it came from offsets each copy by 16px so it doesn't hide the original.
 - A compound component (Select, Tabs, Form…) drops in as its default example,
   read from the design system's example code into a spec tree; one that can't be
   read that way falls back to a render-config composition, then to the bare
@@ -371,3 +377,41 @@ the left:
   `compose-requests.jsonl` (git-ignored) for a Claude session watching that file,
   and copies the same instructions to the clipboard. The composed screen is
   written as a new frame, "<name> (composed)", so the sketch stays editable.
+
+## Swapping colour tokens
+
+Colours are changed with the design system's own tokens, never raw values.
+
+- **On a canvas frame** (Inspect or Create mode): the inspector's *Colour*
+  section sets a component's background, text or border colour from a token
+  picker (semantic tokens first, then the scale). The choice is stored on that
+  one component as `style: { background: "var(--sk-color-primary)" }`, so it keeps
+  following the token.
+- **On the Design System page** (View / Inspect toggle, top right): in Inspect
+  mode, point at a component and click it. The panel lists the colour tokens the
+  design system's CSS applies to it (found by reading the matching rules from its
+  stylesheets). Re-pointing one, say `primary` from gray-900 to another scale
+  colour, **rewrites the alias in the design system's token source and runs its
+  token build**, so every component that uses the token changes, live. The
+  *Colors* page lists the semantic tokens and the scale; click a swatch in
+  Inspect mode to edit that token directly.
+
+That second part writes into the design system's repo (one line in its
+`semantic/color.<theme>.json`, for the theme currently showing), so review and
+commit it there. The tool needs to know where the token source is; add it to the
+render-config's `theme`:
+
+```json
+"tokenSource": {
+  "dir": "packages/tokens",
+  "build": "node build-tokens.mjs",
+  "prefix": "sk",
+  "primitives": ["src/core/color.json", "src/brand/color.json"],
+  "semantic": { "light": "semantic/color.light.json", "dark": "semantic/color.dark.json" }
+}
+```
+
+`dir` is relative to the design system's root, `primitives` are the files that
+define the colour scale, `semantic` the per-theme files whose values alias into
+it, `prefix` the CSS variable prefix (`--sk-…`), and `build` the command that
+regenerates its CSS. Without `tokenSource` the colour controls simply don't appear.

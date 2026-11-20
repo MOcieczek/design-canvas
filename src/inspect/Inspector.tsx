@@ -14,13 +14,12 @@ import { canRedo, canUndo, commitRoot, redo, undo } from "../spec/store";
 import { getNode, parsePath, pathKey, removeNode, replaceComponent, setProp, setSketch, setText, type NodePath } from "../spec/ops";
 import { isSlotProp, type Spec, type SpecNode } from "../spec/types";
 import { useSelection } from "../state/selection";
+import { PanelShell } from "./PanelShell";
+import { Row, Section } from "./controls";
+import { ColourSection } from "./ColourSection";
 import {
   Button,
   Chip,
-  DrawerPopup,
-  DrawerPortal,
-  DrawerRoot,
-  DrawerTitle,
   Icon,
   PopoverPopup,
   PopoverPortal,
@@ -65,29 +64,6 @@ function similarity(a: ComponentInfo | null | undefined, b: ComponentInfo | null
 }
 
 // ───────────────────────── Small controls ─────────────────────────
-
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <Stack gap="5">
-      <Text size="sm" weight="medium">
-        {title}
-      </Text>
-      <Separator />
-      {children}
-    </Stack>
-  );
-}
-
-function Row({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <Stack direction="row" align="center" justify="between" gap="5">
-      <Text size="sm" variant="muted">
-        {label}
-      </Text>
-      {children}
-    </Stack>
-  );
-}
 
 function Choice({ value, options, onChange, label }: { value: string; options: string[]; onChange: (value: string) => void; label: string }) {
   const items = [{ label: "Default", value: DEFAULT }, ...options.map((o) => ({ label: o, value: o }))];
@@ -380,46 +356,16 @@ export function Inspector({ specs }: { specs: Spec[] }) {
   // is selected (clicking the canvas, Esc, or deleting it closes it).
   if (!selectedNode || !node || !spec) return null;
 
-  // The inspector is the design system's floating Drawer: no backdrop,
-  // non-blocking — the canvas behind stays usable. It hangs below the
-  // view/edit toggles (so they stay reachable) and is only as tall as its
-  // content, up to the bottom inset.
   return (
-    <DrawerRoot open modal={false} disablePointerDismissal onOpenChange={() => {}}>
-      <DrawerPortal>
-        <DrawerPopup
-          variant="floating"
-          initialFocus={false}
-          aria-labelledby="inspect-title"
-          style={{ width: 360, top: "calc(4rem + var(--sk-space-4, 8px))", bottom: "auto", maxHeight: "calc(100vh - 4rem - var(--sk-space-4, 8px) - var(--sk-space-6, 16px))" }}
-          onMouseDown={(e: React.MouseEvent) => e.stopPropagation()}
-          onWheel={(e: React.WheelEvent) => e.stopPropagation()}
-        >
-          <Stack
-            direction="row"
-            align="center"
-            justify="between"
-            gap="4"
-            style={{
-              position: "sticky",
-              top: 0,
-              zIndex: 1,
-              padding: "var(--sk-space-6, 16px) var(--sk-space-8, 24px)",
-              background: "var(--sk-color-surface, #fff)",
-              borderBottom: "1px solid var(--sk-color-border-subtle, rgba(0,0,0,0.1))",
-            }}
-          >
-            <DrawerTitle id="inspect-title" style={{ padding: 0, font: "var(--sk-typography-body-lg-medium)", letterSpacing: "normal", minWidth: 0 }}>
-              Inspect {displayName(node.component)}
-            </DrawerTitle>
-            <Stack direction="row" gap="2" style={{ flexShrink: 0 }}>
-              <HistoryButton icon="Undo" label="Undo" disabled={!canUndo(spec.id)} onClick={() => undo(spec.id)} />
-              <HistoryButton icon="Redo" label="Redo" disabled={!canRedo(spec.id)} onClick={() => redo(spec.id)} />
-            </Stack>
-          </Stack>
-
-          <div>
-          <Stack gap="8" style={{ padding: "var(--sk-space-6, 16px) var(--sk-space-8, 24px)" }}>
+    <PanelShell
+      title={`Inspect ${displayName(node.component)}`}
+      actions={
+        <>
+          <HistoryButton icon="Undo" label="Undo" disabled={!canUndo(spec.id)} onClick={() => undo(spec.id)} />
+          <HistoryButton icon="Redo" label="Redo" disabled={!canRedo(spec.id)} onClick={() => redo(spec.id)} />
+        </>
+      }
+    >
             {
               <>
                 <Section title="Position">
@@ -476,6 +422,11 @@ export function Inspector({ specs }: { specs: Spec[] }) {
                   </Text>
                 )}
 
+                <ColourSection
+                  style={(node.props?.style ?? {}) as Record<string, unknown>}
+                  onChange={(next) => edit(setProp(spec.root, path, "style", next))}
+                />
+
                 {node.sketch && (
                   <Section title="Size on the sketch">
                     <Stack direction="row" gap="5">
@@ -509,11 +460,7 @@ export function Inspector({ specs }: { specs: Spec[] }) {
                 </Section>
               </>
             }
-          </Stack>
-          </div>
-        </DrawerPopup>
-      </DrawerPortal>
-    </DrawerRoot>
+    </PanelShell>
   );
 }
 
