@@ -1,3 +1,4 @@
+import { copyNode, hasCopy, pasteNode } from "../create/clipboard";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 import { commitRoot, forgetSpec, redo, undo, useSpecs, useSpecsLoaded } from "../spec/store";
 import { removeNode, parsePath } from "../spec/ops";
@@ -483,7 +484,7 @@ function CanvasView() {
     setFocusRequest(null);
   }, [focusRequest, layout, handleHeaderDoubleClick, setFocusRequest]);
 
-  // Edit mode keys: Delete removes the selected component, Cmd/Ctrl+Z undoes,
+  // Edit mode keys: Delete removes the selected component, Cmd/Ctrl+C / V copy and paste it, Cmd/Ctrl+Z undoes,
   // Shift+Cmd/Ctrl+Z redoes, Escape drops the selection. (Typing in a field,
   // such as the inspector's, keeps its own keys.)
   useEffect(() => {
@@ -501,6 +502,20 @@ function CanvasView() {
         else undo(id);
         return;
       }
+      // Copy / paste components between frames; a paste lands in a sketch frame at the original position.
+      if (meta && e.key.toLowerCase() === "c" && selectedNode && !window.getSelection()?.toString()) {
+        if (copyNode(selectedNode.specId, selectedNode.path)) e.preventDefault();
+        return;
+      }
+      if (meta && e.key.toLowerCase() === "v" && hasCopy()) {
+        const pasted = pasteNode(selectedNode?.specId ?? selectedSpecId);
+        if (pasted) {
+          e.preventDefault();
+          setSelectedSpecId(pasted.specId);
+          setSelectedNode(pasted);
+        }
+        return;
+      }
       if (e.key === "Escape") {
         setSelectedNode(null);
         return;
@@ -515,7 +530,7 @@ function CanvasView() {
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [editMode, selectedNode, selectedSpecId, specs, setSelectedNode]);
+  }, [editMode, selectedNode, selectedSpecId, specs, setSelectedNode, setSelectedSpecId]);
 
   // First run: an empty canvas gets the example screens, as ordinary frames.
   // (Once. Delete them and they stay deleted; "Add example screens" brings them back.)

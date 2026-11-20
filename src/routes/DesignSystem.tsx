@@ -17,6 +17,10 @@ import {
 import { GuidedSetup } from "./GuidedSetup";
 import { ErrorBoundary } from "../components/ErrorBoundary";
 import { Button, Icon, Scroll, Separator, Text } from "../ui";
+import { DsInspectLayer, TOKEN_ATTR } from "../inspect/DsInspector";
+import { Swatch } from "../tokens/TokenPicker";
+import { aliasLabel, currentTheme, shortName, useColorTokens } from "../tokens/colors";
+import { useSelection } from "../state/selection";
 
 function RenderError({ error }: { error: Error }) {
   return (
@@ -49,7 +53,7 @@ const THEME_GROUPS: { id: ThemeTokenGroup; label: string }[] = [
   { id: "radii", label: "Radii" },
 ];
 
-type Selection = { kind: "component"; name: string } | { kind: "theme"; group: ThemeTokenGroup };
+type Selection = { kind: "component"; name: string } | { kind: "theme"; group: ThemeTokenGroup } | { kind: "colors" };
 
 function NavButton({
   label,
@@ -85,12 +89,15 @@ function Caption({ children, className }: { children: ReactNode; className?: str
 function Sidebar({
   repoLabel,
   themeGroups,
+  tokenColors,
   componentNames,
   selection,
   onSelect,
 }: {
   repoLabel: string;
   themeGroups: ThemeTokenGroup[];
+  /** The design system's colour tokens come from its token source (no Colors group in its theme CSS). */
+  tokenColors: boolean;
   componentNames: string[];
   selection: Selection | null;
   onSelect: (selection: Selection) => void;
@@ -106,9 +113,10 @@ function Sidebar({
 
       <div className="flex-1 min-h-0">
         <Scroll>
-      {themeGroups.length > 0 && (
+      {(themeGroups.length > 0 || tokenColors) && (
         <>
           <nav className="flex flex-col gap-0.5 px-2 pb-2">
+            {tokenColors && <NavButton label="Colors" isSelected={selection?.kind === "colors"} onClick={() => onSelect({ kind: "colors" })} />}
             {THEME_GROUPS.filter((g) => themeGroups.includes(g.id)).map((g) => (
               <NavButton
                 key={g.id}
@@ -408,6 +416,50 @@ function RadiiView({ tokens }: { tokens: ThemeToken[] }) {
   );
 }
 
+/**
+ * The colour tokens as the design system's token source declares them: the
+ * semantic colours with the scale colour each points at (in the theme showing),
+ * then the scale itself. Swatches are painted by the live CSS variables, so they
+ * follow a token change as it happens. In inspect mode a semantic row selects
+ * that token for re-pointing.
+ */
+function ColorTokensView() {
+  const { primitives, semantic } = useColorTokens();
+  const { editMode } = useSelection();
+  const theme = currentTheme();
+  return (
+    <div className="flex flex-col gap-8 w-full max-w-3xl self-start mt-8 pb-8">
+      <div>
+        <Caption className="mb-3">Semantic</Caption>
+        <div className="grid grid-cols-4 gap-5">
+          {semantic.map((t) => (
+            <div key={t.path} {...{ [TOKEN_ATTR]: t.cssVar }} className="flex flex-col gap-1.5 min-w-0" style={{ cursor: editMode ? "pointer" : undefined }}>
+              <Swatch cssVar={t.cssVar} size={56} />
+              <div className="flex flex-col min-w-0">
+                <Text size="xs" className="truncate">{shortName(t.cssVar)}</Text>
+                <Text size="xs" variant="subtle" className="truncate" title={aliasLabel(t.alias[theme])}>
+                  {aliasLabel(t.alias[theme])}
+                </Text>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div>
+        <Caption className="mb-3">Scale</Caption>
+        <div className="grid grid-cols-4 gap-5">
+          {primitives.map((t) => (
+            <div key={t.path} className="flex flex-col gap-1.5 min-w-0">
+              <Swatch cssVar={t.cssVar} size={56} />
+              <Text size="xs" className="truncate" title={aliasLabel(`{${t.path}}`)}>{aliasLabel(`{${t.path}}`)}</Text>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function ThemeGroupView({ group }: { group: ThemeTokenGroup }) {
   const tokens = getThemeTokens(group);
   if (tokens.length === 0) {
@@ -437,6 +489,8 @@ export function DesignSystem() {
   const allTokens = getThemeTokens();
   const themeGroups = THEME_GROUPS.map((g) => g.id).filter((id) => allTokens.some((t) => t.group === id));
   const [selection, setSelection] = useState<Selection | null>(names[0] ? { kind: "component", name: names[0] } : null);
+  const { editable: hasTokenSource } = useColorTokens();
+  const tokenColors = hasTokenSource && !themeGroups.includes("colors");
 
   // No components resolved yet — either nothing's been imported, or import/
   // setup is still in progress. The workspace plugin restarts the dev
@@ -453,13 +507,17 @@ export function DesignSystem() {
       <Sidebar
         repoLabel={repoLabel}
         themeGroups={themeGroups}
+        tokenColors={tokenColors}
         componentNames={names}
         selection={selection}
         onSelect={setSelection}
       />
       <div className="flex-1 min-w-0 canvas-texture">
+        <DsInspectLayer resetKey={selection ? JSON.stringify(selection) : ""}>
         <Scroll className="ds-showcase min-h-full flex items-center justify-center p-8">
-          {selection?.kind === "theme" ? (
+          {selection?.kind === "colors" ? (
+            <ColorTokensView />
+          ) : selection?.kind === "theme" ? (
             <ThemeGroupView group={selection.group} />
           ) : selection?.kind === "component" ? (
             <ComponentShowcase name={selection.name} />
@@ -469,6 +527,7 @@ export function DesignSystem() {
             </Text>
           )}
         </Scroll>
+        </DsInspectLayer>
       </div>
     </div>
   );

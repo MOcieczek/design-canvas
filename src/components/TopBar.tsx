@@ -24,6 +24,8 @@ export function TopBar() {
   const { pathname } = useLocation();
   const { mode, setMode } = useSelection();
   const value = pathname.startsWith("/design-system") ? "design-system" : "canvas";
+  // The design system page has no frames to create in: just view and inspect.
+  const onDesignSystem = value === "design-system";
 
   // Floats over the page (no bar background, no border): the canvas / design
   // system surface runs edge to edge underneath, and only the tabs themselves
@@ -37,22 +39,20 @@ export function TopBar() {
           <TabsTab value="canvas">Canvas</TabsTab>
         </TabsList>
       </TabsRoot>
-      {value === "canvas" && (
-        <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-auto">
-          {/* View / inspect / create: exactly one is always on — pressing the active one does nothing. */}
-          <ToggleGroup
-            aria-label="Canvas mode"
-            value={[mode]}
-            onValueChange={(next: string[]) => {
-              if (next.length > 0) setMode(next[0] as Mode);
-            }}
-          >
-            <ModeToggle value="view" label="View" icon="Eye" fallback="View" />
-            <ModeToggle value="inspect" label="Inspect" icon="Search" fallback="Inspect" />
-            <ModeToggle value="create" label="Create" icon="EditPencil" fallback="Create" />
-          </ToggleGroup>
-        </div>
-      )}
+      <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-auto">
+        {/* View / inspect / create: exactly one is always on — pressing the active one does nothing. */}
+        <ToggleGroup
+          aria-label={onDesignSystem ? "Design system mode" : "Canvas mode"}
+          value={[onDesignSystem && mode === "create" ? "inspect" : mode]}
+          onValueChange={(next: string[]) => {
+            if (next.length > 0) setMode(next[0] as Mode);
+          }}
+        >
+          <ModeToggle value="view" label="View" icon="Eye" fallback="View" />
+          <ModeToggle value="inspect" label="Inspect" icon="Search" fallback="Inspect" />
+          {!onDesignSystem && <ModeToggle value="create" label="Create" icon="EditPencil" fallback="Create" />}
+        </ToggleGroup>
+      </div>
     </header>
   );
 }

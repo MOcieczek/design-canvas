@@ -1,6 +1,6 @@
 import { Fragment, isValidElement, type ReactNode } from "react";
-import { findComposition, getComponent, getFamilyParts, loadExamples, nameOfComponent } from "../ds/registry";
-import type { Composition, CompositionNode } from "../ds/registry";
+import { findComposition, getComponent, getFamilyParts, loadComponentInfo, loadExamples, nameOfComponent } from "../ds/registry";
+import type { Composition, CompositionNode, DefaultSpecNode } from "../ds/registry";
 import type { SpecNode } from "../spec/types";
 
 /**
@@ -130,6 +130,58 @@ function compositionNode(node: CompositionNode): SpecNode {
   };
 }
 
+/** "Select.Trigger" → "SelectTrigger": a part's name as the design system exports it. */
+const partName = (part: string) => part.replace(/\./g, "");
+
+/** Every node of a converted tree (and its slot nodes), in document order, grouped by component. */
+function poolByComponent(root: SpecNode): Map<string, SpecNode[]> {
+  const pool = new Map<string, SpecNode[]>();
+  const walk = (n: SpecNode) => {
+    pool.set(n.component, [...(pool.get(n.component) ?? []), n]);
+    for (const v of Object.values(n.props ?? {})) if (v && typeof v === "object" && "$node" in (v as object)) walk((v as { $node: SpecNode }).$node);
+    if (Array.isArray(n.children)) for (const c of n.children) if (typeof c === "object") walk(c);
+  };
+  walk(root);
+  return pool;
+}
+
+/**
+ * The design system's own minimal composition (`defaultSpec`) as a spec tree.
+ * It says which parts make up a default instance and how many of each; what it
+ * doesn't carry — a part's props and its text — is taken from the matching part
+ * of the example's tree, in order. Null if it names something that isn't exported.
+ */
+function fromDefaultSpec(def: DefaultSpecNode, example: SpecNode): SpecNode | null {
+  const pool = poolByComponent(example);
+  const used = new Map<string, number>();
+  const build = (d: DefaultSpecNode): SpecNode[] | null => {
+    const component = partName(d.part);
+    if (!getComponent(component)) return null;
+    const out: SpecNode[] = [];
+    for (let i = 0; i < (d.count ?? 1); i++) {
+      const at = used.get(component) ?? 0;
+      used.set(component, at + 1);
+      const list = pool.get(component) ?? [];
+      const source = list[Math.min(at, list.length - 1)];
+      const node: SpecNode = { component };
+      if (source?.props) node.props = JSON.parse(JSON.stringify(source.props));
+      const kids: Converted[] = [];
+      for (const child of d.children ?? []) {
+        const built = build(child);
+        if (!built) return null;
+        kids.push(...built);
+      }
+      if (kids.length > 0) node.children = kids;
+      else if (typeof source?.children === "string") node.children = source.children;
+      else if (DEFAULT_TEXT[component]) node.children = DEFAULT_TEXT[component];
+      out.push(node);
+    }
+    return out;
+  };
+  const built = build(def);
+  return built?.[0] ?? null;
+}
+
 /** The node to drop for a navigation entry (a component or a compound family). */
 export async function nodeForComponent(name: string): Promise<SpecNode> {
   // A plain text component drops in as itself with its default text — the
@@ -146,6 +198,13 @@ export async function nodeForComponent(name: string): Promise<SpecNode> {
       if (pick) {
         const rendered = (pick.Component as unknown as () => ReactNode)();
         const converted = convertChildren(rendered, 0);
+        // A compound component: the design system's own minimal composition decides
+        // which parts there are; the example supplies their props and text.
+        const info = await loadComponentInfo(name);
+        if (info?.defaultSpec?.children?.length && converted.length === 1 && typeof converted[0] === "object") {
+          const fromSpec = fromDefaultSpec(info.defaultSpec, converted[0]);
+          if (fromSpec) return fromSpec;
+        }
         if (converted.length === 1 && typeof converted[0] === "object") return converted[0];
         if (converted.length > 1) return { component: "Stack", props: { direction: "column", gap: "4" }, children: converted };
       }

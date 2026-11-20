@@ -112,6 +112,10 @@ export const SpecCard = memo(function SpecCard({
         onMouseLeave: () => setHoveredNode(null),
         onPointerDownCapture: (e: React.PointerEvent) => {
           e.stopPropagation();
+          // Pressing on a frame takes the keyboard back from a field (the inspector's, say),
+          // so Delete, copy and paste act on the selected component, not on the field's text.
+          const active = document.activeElement as HTMLElement | null;
+          if (active && active !== document.body && active.matches?.("input, textarea, select, [contenteditable]")) active.blur();
           // Create mode: pressing a placed component selects it and lets you drag it.
           if (!createMode || !spec.sketch || e.button !== 0 || !frameEl) return;
           const hit = sketchItemAt(e.clientX, e.clientY, spec.id);

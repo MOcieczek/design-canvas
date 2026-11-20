@@ -235,8 +235,12 @@ export function workspacePlugin(toolRoot: string): Plugin {
           if (hash === lastThemeHash) return; // rewritten with identical content
           lastThemeHash = hash;
           try {
+            // A token change usually leaves generated.js as it was (the CSS itself
+            // hot-updates); only a change that rewrites it needs the restart.
+            const generated = path.join(toolRoot, "src", "ds", "generated.js");
+            const before = hashFile(generated);
             regenerate(toolRoot);
-            server.restart();
+            if (hashFile(generated) !== before) server.restart();
           } catch (err: any) {
             server.config.logger.error(`[design-canvas] regenerate failed: ${err?.message ?? err}`);
           }
