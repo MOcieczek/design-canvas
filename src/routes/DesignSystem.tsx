@@ -18,6 +18,7 @@ import { GuidedSetup } from "./GuidedSetup";
 import { ErrorBoundary } from "../components/ErrorBoundary";
 import { Button, Icon, Scroll, Separator, Text } from "../ui";
 import { DsInspectLayer, TOKEN_ATTR } from "../inspect/DsInspector";
+import { OverlayStage } from "./OverlayStage";
 import { Swatch } from "../tokens/TokenPicker";
 import { aliasLabel, currentTheme, shortName, useColorTokens } from "../tokens/colors";
 import { useSelection } from "../state/selection";
@@ -160,6 +161,8 @@ function renderCompositionNode(node: CompositionNode): ReactNode {
 /** What the design system itself ships to demonstrate a component (its
  * variants, sizes, states…), each example labeled by its export name. */
 function ExamplesView({ name, examples }: { name: string; examples: ComponentExample[] }) {
+  // A family with a portal part (Modal, Drawer, Popover…) shows its popup open, in place.
+  const opensOnInteraction = getFamilyParts(name)?.some((p) => /Portal$/.test(p)) ?? false;
   return (
     <div className="flex flex-col gap-10 w-full max-w-3xl">
       {examples.map(({ label, Component }) => (
@@ -168,9 +171,22 @@ function ExamplesView({ name, examples }: { name: string; examples: ComponentExa
             {label}
           </Text>
           <ErrorBoundary key={name + label} fallback={(error) => <RenderError error={error} />}>
-            <div className="flex flex-wrap items-center gap-3">
-              <Component />
-            </div>
+            {opensOnInteraction ? (
+              <OverlayStage
+                id={name + label}
+                onlyIfOpenByDefault
+                build={() => (Component as unknown as () => ReactNode)()}
+                fallback={
+                  <div className="flex flex-wrap items-center gap-3">
+                    <Component />
+                  </div>
+                }
+              />
+            ) : (
+              <div className="flex flex-wrap items-center gap-3">
+                <Component />
+              </div>
+            )}
           </ErrorBoundary>
         </section>
       ))}
@@ -247,7 +263,7 @@ function FallbackShowcase({ name }: { name: string }) {
   if (composition) {
     return (
       <ErrorBoundary key={composition.name} fallback={(error) => <RenderError error={error} />}>
-        {renderCompositionNode(composition.root)}
+        <OverlayStage id={composition.name} build={() => renderCompositionNode(composition.root)} fallback={renderCompositionNode(composition.root)} />
       </ErrorBoundary>
     );
   }
