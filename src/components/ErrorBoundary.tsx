@@ -1,6 +1,6 @@
 import { Component, type ReactNode } from "react";
 
-type Props = { children: ReactNode; fallback: (error: Error) => ReactNode };
+type Props = { children: ReactNode; fallback: (error: Error) => ReactNode; /** When this changes, a caught error is cleared and the children are tried again. */ resetKey?: unknown };
 type State = { error: Error | null };
 
 /**
@@ -16,6 +16,10 @@ export class ErrorBoundary extends Component<Props, State> {
 
   static getDerivedStateFromError(error: Error) {
     return { error };
+  }
+
+  componentDidUpdate(prev: Props) {
+    if (this.state.error && prev.resetKey !== this.props.resetKey) this.setState({ error: null });
   }
 
   render() {

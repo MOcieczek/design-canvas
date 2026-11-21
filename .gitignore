@@ -39,3 +39,6 @@ dist-ssr
 
 # Local list of projects (screens folders) the canvas can switch between
 /projects.json
+
+# Per-project frame positions and view (written by the canvas)
+/.canvas-state/

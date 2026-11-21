@@ -100,6 +100,12 @@ const familyOfPart = new Map<string, string>(
   Object.entries(families).flatMap(([family, parts]) => parts.map((part) => [part, family] as const)),
 );
 
+/** Anything the design system exports by name, components or not (a hook or factory such as
+ * `createToastManager`), or undefined. */
+export function getDsExport<T = unknown>(name: string): T | undefined {
+  return (rawComponents as Record<string, unknown>)[name] as T | undefined;
+}
+
 /** Every renderable component, parts of compound families included (FieldRoot,
  * FieldLabel…) — what a spec may name. */
 export function listComponentNames(): string[] {
