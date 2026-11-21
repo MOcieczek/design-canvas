@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { Section, Row } from "./controls";
 import { Stack, Text } from "../ui";
 import { TokenPicker, type TokenGroup } from "../tokens/TokenPicker";
-import { asVar, shortName, useColorTokens } from "../tokens/colors";
+import { aliasLabel, asVar, currentTheme, shortName, useColorTokens } from "../tokens/colors";
 
 /** The style properties a component's colours can be set through. */
 const ROLES = [
@@ -22,7 +22,7 @@ export function ColourSection({ style, onChange }: { style: Record<string, unkno
   const { editable, primitives, semantic } = useColorTokens();
   const groups = useMemo<TokenGroup[]>(
     () => [
-      { title: "Semantic", options: semantic.map((t) => ({ id: t.cssVar, label: shortName(t.cssVar), cssVar: t.cssVar })) },
+      { title: "Semantic", options: semantic.map((t) => ({ id: t.cssVar, label: shortName(t.cssVar), cssVar: t.cssVar, detail: aliasLabel(t.alias[currentTheme()]) })) },
       { title: "Scale", options: primitives.map((t) => ({ id: t.cssVar, label: shortName(t.cssVar), cssVar: t.cssVar })) },
     ],
     [semantic, primitives],

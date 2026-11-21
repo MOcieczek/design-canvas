@@ -655,7 +655,7 @@ function CanvasView() {
   return (
     <div
       ref={containerRef}
-      className={`h-full w-full canvas-texture overflow-hidden relative ${handCursor ? "hand-cursor" : "cursor-default"}`}
+      className={`h-full w-full canvas-texture overflow-clip relative ${handCursor ? "hand-cursor" : "cursor-default"}`}
       onMouseDownCapture={handlePanCapture}
       onMouseDown={handleBackgroundMouseDown}
     >
