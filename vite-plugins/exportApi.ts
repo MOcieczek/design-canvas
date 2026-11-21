@@ -193,6 +193,27 @@ export function exportApiPlugin(toolRoot: string): Plugin {
           sendJson(res, 400, { ok: false, error: err?.message ?? String(err) });
         }
       });
+      // Where a project's frames sit and how the view is panned/zoomed: kept here, per project,
+      // not in the browser, so it survives a different port, browser or cleared site data.
+      server.middlewares.use("/api/canvas-state", async (req, res) => {
+        try {
+          const project = projects.resolve(req.url);
+          const dir = path.join(toolRoot, ".canvas-state");
+          const file = path.join(dir, `${project.id}.json`);
+          if (req.method === "POST") {
+            const state = await readJsonBody(req);
+            await fs.mkdir(dir, { recursive: true });
+            const tmp = `${file}.tmp`;
+            await fs.writeFile(tmp, JSON.stringify(state) + "\n", "utf-8");
+            await fs.rename(tmp, file);
+            return sendJson(res, 200, { ok: true });
+          }
+          const state = await fs.readFile(file, "utf-8").then((t) => JSON.parse(t)).catch(() => null);
+          sendJson(res, 200, { ok: true, state });
+        } catch (err: any) {
+          sendJson(res, 400, { ok: false, error: err?.message ?? String(err) });
+        }
+      });
       // The projects a tab can switch between.
       server.middlewares.use("/api/projects", (_req, res) => {
         const { list, defaultId } = projects.list();

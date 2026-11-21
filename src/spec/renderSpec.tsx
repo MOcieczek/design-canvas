@@ -3,6 +3,7 @@ import { isFrameProp, useFrameElement } from "./frameContext";
 import { pathKey, type NodePath } from "./ops";
 import { getComponent } from "../ds/registry";
 import { Text } from "../ui";
+import { ErrorBoundary } from "../components/ErrorBoundary";
 import { isSlotProp, type SpecNode } from "./types";
 
 const FLEX_ALIGN: Record<string, string> = { start: "flex-start", end: "flex-end", between: "space-between", around: "space-around", evenly: "space-evenly" };
@@ -239,7 +240,17 @@ export function renderSpecNode(node: SpecNode, key?: Key, path: NodePath = [], o
             {...(opts.edit ? { [SPEC_PATH_ATTR]: `${opts.specId ?? ""}|${pathKey([...path, i])}`, "data-sketch-item": "" } : {})}
             style={{ position: "absolute", left: x, top: y, ...(width !== undefined ? { width } : {}), ...(height !== undefined ? { height } : {}) }}
           >
-            {rendered}
+            {/* One placed piece that can't render (a part without its root) shows its own error; it doesn't blank the frame. */}
+            <ErrorBoundary
+              resetKey={child}
+              fallback={(error) => (
+                <Text size="xs" variant="danger" style={{ display: "block", padding: "var(--sk-space-4, 8px)", border: "1.5px dashed currentColor", borderRadius: "var(--sk-radius-lg, 8px)" }}>
+                  {child.component} can't render here: {error.message}
+                </Text>
+              )}
+            >
+              {rendered}
+            </ErrorBoundary>
           </div>
         );
       })

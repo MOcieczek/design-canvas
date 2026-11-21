@@ -165,8 +165,9 @@ screens plus every folder listed in `./projects.json` (local, git-ignored):
                 { "name": "Brand app", "specs": "~/brand-canvas/designs/wip/client-portal" } ] }
 ```
 
-Each tab remembers its own project, reloads when you switch, and keeps a separate pan, zoom
-and frame layout per project. The design system stays the one in `workspace.json`. Screens are
+Each tab remembers its own project and reloads when you switch. Frame positions, pan and zoom
+are kept per project on the server (`.canvas-state/<project>.json`, git-ignored), so they
+survive a different port, another browser or cleared site data. The design system stays the one in `workspace.json`. Screens are
 read from and written to the project's folder (new ones to its first folder); nothing is
 written to another project's. A canvas started with `CANVAS_SPECS=<folder>` opens on that
 folder (it is listed in the switcher too). The switcher is hidden when there is only one project.
@@ -391,6 +392,9 @@ the left:
   any frame; select a sketch frame and **Cmd/Ctrl+V** pastes it there at the
   exact position and size it has on its original screen. Pasting back into the
   frame it came from offsets each copy by 16px so it doesn't hide the original.
+  Selecting a *part* of a compound component (a Thumbnail's Image, a Select's Trigger)
+  copies the whole component it belongs to, since a part can't render on its own. A
+  notice says what was copied or pasted, or why nothing happened.
 - A compound component (Select, Tabs, Form…) drops in as its default example,
   read from the design system's example code into a spec tree; one that can't be
   read that way falls back to a render-config composition, then to the bare

@@ -1,4 +1,4 @@
-import { copyNode, hasCopy, pasteNode } from "../create/clipboard";
+import { copyNode, pasteNode } from "../create/clipboard";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 import { commitRoot, forgetSpec, redo, undo, useSpecs, useSpecScope, useSpecsLoaded } from "../spec/store";
 import { removeNode, parsePath } from "../spec/ops";
@@ -19,6 +19,7 @@ import {
 import { ConfirmDeleteDialog } from "../canvas/ConfirmDeleteDialog";
 import { useSelection } from "../state/selection";
 import { projectKey } from "../spec/project";
+import { saveViewState, serverViewState, useViewStateLoaded } from "../spec/viewState";
 import { Button, Stack, Text } from "../ui";
 
 // v2: frame sizes now come from each spec (desktop-sized showcase frames), so
@@ -120,7 +121,9 @@ function fitView(frames: Frame[]): { pan: Point; zoom: number } | null {
 
 /** Waits for the frames to be read from ./specs, so the first view can fit them. */
 export function Canvas() {
-  return useSpecsLoaded() ? <CanvasView /> : <div className="h-full w-full canvas-texture" />;
+  const specsLoaded = useSpecsLoaded();
+  const viewLoaded = useViewStateLoaded();
+  return specsLoaded && viewLoaded ? <CanvasView /> : <div className="h-full w-full canvas-texture" />;
 }
 
 function CanvasView() {
@@ -130,7 +133,7 @@ function CanvasView() {
   const containerRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<DragState>(null);
 
-  const [layout, setLayout] = useState<Layout>(() => placeFrames(loadJSON<Layout>(LAYOUT_KEY(), {}), specs));
+  const [layout, setLayout] = useState<Layout>(() => placeFrames((serverViewState().layout as Layout | undefined) ?? loadJSON<Layout>(LAYOUT_KEY(), {}), specs));
   // A frame that appears later (seeded examples, a new design) gets a place too.
   useEffect(() => {
     setLayout((current) => (specs.every((s) => current[s.id]) ? current : placeFrames(current, specs)));
@@ -139,12 +142,13 @@ function CanvasView() {
   // First visit (no stored view): fit every frame on screen, centered. After
   // that the user's own pan/zoom is what's restored.
   const [initialView] = useState<{ pan: Point; zoom: number } | null>(() => {
-    if (localStorage.getItem(PAN_KEY()) !== null || localStorage.getItem(ZOOM_KEY()) !== null) return null;
+    const saved = serverViewState();
+    if (saved.pan || saved.zoom !== undefined || localStorage.getItem(PAN_KEY()) !== null || localStorage.getItem(ZOOM_KEY()) !== null) return null;
     return fitView(specs.map((s) => layout[s.id]).filter(Boolean));
   });
-  const [pan, setPan] = useState<Point>(() => initialView?.pan ?? loadJSON(PAN_KEY(), { x: 0, y: 0 }));
+  const [pan, setPan] = useState<Point>(() => initialView?.pan ?? serverViewState().pan ?? loadJSON(PAN_KEY(), { x: 0, y: 0 }));
   const [zoom, setZoom] = useState<number>(() =>
-    initialView ? initialView.zoom : clamp(loadJSON(ZOOM_KEY(), 1), MIN_ZOOM, MAX_ZOOM),
+    initialView ? initialView.zoom : clamp(serverViewState().zoom ?? loadJSON(ZOOM_KEY(), 1), MIN_ZOOM, MAX_ZOOM),
   );
   const [viewport, setViewport] = useState({ width: window.innerWidth, height: window.innerHeight });
   // The view (pan + zoom) lives in refs and is written straight to the world
@@ -240,14 +244,17 @@ function CanvasView() {
 
   useEffect(() => {
     localStorage.setItem(LAYOUT_KEY(), JSON.stringify(layout));
+    saveViewState({ layout });
   }, [layout]);
 
   useEffect(() => {
     localStorage.setItem(PAN_KEY(), JSON.stringify(pan));
+    saveViewState({ pan });
   }, [pan]);
 
   useEffect(() => {
     localStorage.setItem(ZOOM_KEY(), JSON.stringify(zoom));
+    saveViewState({ zoom });
   }, [zoom]);
 
   useEffect(() => {
@@ -512,14 +519,15 @@ function CanvasView() {
         return;
       }
       // Copy / paste components between frames; a paste lands in a sketch frame at the original position.
-      if (meta && e.key.toLowerCase() === "c" && selectedNode && !window.getSelection()?.toString()) {
-        if (copyNode(selectedNode.specId, selectedNode.path)) e.preventDefault();
+      if (meta && e.key.toLowerCase() === "c" && selectedNode) {
+        e.preventDefault();
+        copyNode(selectedNode.specId, selectedNode.path);
         return;
       }
-      if (meta && e.key.toLowerCase() === "v" && hasCopy()) {
+      if (meta && e.key.toLowerCase() === "v") {
+        e.preventDefault();
         const pasted = pasteNode(selectedNode?.specId ?? selectedSpecId);
         if (pasted) {
-          e.preventDefault();
           setSelectedSpecId(pasted.specId);
           setSelectedNode(pasted);
         }
@@ -647,7 +655,7 @@ function CanvasView() {
   return (
     <div
       ref={containerRef}
-      className={`h-full w-full canvas-texture overflow-hidden relative ${handCursor ? "hand-cursor" : "cursor-default"}`}
+      className={`h-full w-full canvas-texture overflow-clip relative ${handCursor ? "hand-cursor" : "cursor-default"}`}
       onMouseDownCapture={handlePanCapture}
       onMouseDown={handleBackgroundMouseDown}
     >

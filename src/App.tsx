@@ -3,6 +3,7 @@ import { TopBar } from "./components/TopBar";
 import { DesignSystem } from "./routes/DesignSystem";
 import { Canvas } from "./routes/Canvas";
 import { SelectionProvider } from "./state/selection";
+import { NoticeHost } from "./state/notice";
 
 export default function App() {
   return (
@@ -17,6 +18,7 @@ export default function App() {
           </Routes>
         </main>
       </div>
+      <NoticeHost />
     </SelectionProvider>
   );
 }
