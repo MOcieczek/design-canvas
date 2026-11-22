@@ -29,7 +29,7 @@ export const DEFAULT_TEXT: Record<string, string> = {
 
 /** Examples that lay several variants, sizes or states out together — never
  * what a component "is" by default. */
-const MULTI_EXAMPLE = /(variants|sizes|levels|weights|states|colou?rs|column|row|all|disabled|loading|error|invalid|indeterminate|group|list)/i;
+const MULTI_EXAMPLE = /(variants|sizes|levels|weights|states|colou?rs|column|row|disabled|loading|error|invalid|indeterminate)/i;
 
 /** The one example that shows a component as a single default instance: a
  * default-labelled one, else the first that isn't a side-by-side comparison.
@@ -145,14 +145,31 @@ function poolByComponent(root: SpecNode): Map<string, SpecNode[]> {
   return pool;
 }
 
+/** The words a part of a compound component shows when nothing else gives it text. */
+const PART_TEXT: [RegExp, string][] = [
+  [/ItemText$/, "Option"],
+  [/Trigger$/, "Open"],
+  [/Title$/, "Title"],
+  [/Description$/, "Description"],
+  [/Label$/, "Label"],
+  [/Tab$/, "Tab"],
+  [/Panel$/, "Panel"],
+  [/Item$/, "Item"],
+  [/Close$/, "Close"],
+  [/Action$/, "Action"],
+];
+const textForPart = (component: string) => PART_TEXT.find(([re]) => re.test(component))?.[1];
+
 /**
  * The design system's own minimal composition (`defaultSpec`) as a spec tree.
- * It says which parts make up a default instance and how many of each; what it
- * doesn't carry — a part's props and its text — is taken from the matching part
- * of the example's tree, in order. Null if it names something that isn't exported.
+ * It says which parts make up a default instance and how many of each. What it
+ * doesn't carry — a part's props, its text, what's inside a part it lists as a
+ * leaf (an icon in a Select's chevron) — is taken from the matching part of the
+ * example's tree, in order. With no example (it needs hooks, say) the parts are
+ * built on their own with plain words for text. Null if it names something that isn't exported.
  */
-function fromDefaultSpec(def: DefaultSpecNode, example: SpecNode): SpecNode | null {
-  const pool = poolByComponent(example);
+function fromDefaultSpec(def: DefaultSpecNode, example: SpecNode | null): SpecNode | null {
+  const pool = example ? poolByComponent(example) : new Map<string, SpecNode[]>();
   const used = new Map<string, number>();
   const build = (d: DefaultSpecNode): SpecNode[] | null => {
     const component = partName(d.part);
@@ -172,8 +189,9 @@ function fromDefaultSpec(def: DefaultSpecNode, example: SpecNode): SpecNode | nu
         kids.push(...built);
       }
       if (kids.length > 0) node.children = kids;
-      else if (typeof source?.children === "string") node.children = source.children;
+      else if (source?.children !== undefined) node.children = JSON.parse(JSON.stringify(source.children));
       else if (DEFAULT_TEXT[component]) node.children = DEFAULT_TEXT[component];
+      else if (!example && textForPart(component)) node.children = textForPart(component);
       out.push(node);
     }
     return out;
@@ -182,12 +200,37 @@ function fromDefaultSpec(def: DefaultSpecNode, example: SpecNode): SpecNode | nu
   return built?.[0] ?? null;
 }
 
+/**
+ * A popup is placed open, inside the screen it's dropped on: its root is held open (and not
+ * modal, so the canvas stays usable), and its portal points at the screen, so the popup is laid
+ * out against the screen rather than the browser window. Without this only its trigger shows.
+ */
+function openOverlays(node: SpecNode): SpecNode {
+  const hasPortal = (n: SpecNode): boolean => /Portal$/.test(n.component) || (Array.isArray(n.children) && n.children.some((c) => typeof c === "object" && hasPortal(c)));
+  const walk = (n: SpecNode): SpecNode => {
+    const next: SpecNode = { ...n };
+    if (/Portal$/.test(n.component)) next.props = { ...n.props, container: { $frame: true } };
+    // A Select's list aligns itself to its trigger against the browser window; placed like any
+    // other popup it follows the screen instead.
+    else if (/SelectPositioner$/.test(n.component)) next.props = { ...n.props, alignItemWithTrigger: false };
+    else if (/Root$/.test(n.component) && hasPortal(n)) next.props = { ...n.props, defaultOpen: true, modal: false, disablePointerDismissal: true };
+    if (Array.isArray(n.children)) next.children = n.children.map((c) => (typeof c === "object" ? walk(c) : c));
+    return next;
+  };
+  return hasPortal(node) ? walk(node) : node;
+}
+
 /** The node to drop for a navigation entry (a component or a compound family). */
 export async function nodeForComponent(name: string): Promise<SpecNode> {
+  return openOverlays(await dropNode(name));
+}
+
+async function dropNode(name: string): Promise<SpecNode> {
   // A plain text component drops in as itself with its default text — the
   // default variant, as its thumbnail shows (not the example that lays every
   // variant out together).
   if (DEFAULT_TEXT[name] && getComponent(name)) return { component: name, children: DEFAULT_TEXT[name] };
+  const info = await loadComponentInfo(name);
 
   // 1. The design system's own default example.
   const pending = loadExamples(name);
@@ -200,7 +243,6 @@ export async function nodeForComponent(name: string): Promise<SpecNode> {
         const converted = convertChildren(rendered, 0);
         // A compound component: the design system's own minimal composition decides
         // which parts there are; the example supplies their props and text.
-        const info = await loadComponentInfo(name);
         if (info?.defaultSpec?.children?.length && converted.length === 1 && typeof converted[0] === "object") {
           const fromSpec = fromDefaultSpec(info.defaultSpec, converted[0]);
           if (fromSpec) return fromSpec;
@@ -212,11 +254,16 @@ export async function nodeForComponent(name: string): Promise<SpecNode> {
       // hooks, or something else only React can run — fall through
     }
   }
-  // 2. A hand-written composition for a compound family.
+  // 2. The design system's own composition, built on its own (an example that needs hooks).
+  if (info?.defaultSpec?.children?.length) {
+    const fromSpec = fromDefaultSpec(info.defaultSpec, null);
+    if (fromSpec) return fromSpec;
+  }
+  // 3. A hand-written composition for a compound family.
   const parts = getFamilyParts(name);
   const composition: Composition | undefined = parts ? parts.map((p) => findComposition(p)).find(Boolean) : findComposition(name);
   if (composition) return compositionNode(composition.root);
-  // 3. The bare component.
-  return { component: name, ...(DEFAULT_TEXT[name] ? { children: DEFAULT_TEXT[name] } : {}) };
+  // 4. The component itself; a compound family that isn't a component is placed as its root.
+  const component = getComponent(name) ? name : parts?.find((p) => /Root$/.test(p)) ?? name;
+  return { component, ...(DEFAULT_TEXT[component] ? { children: DEFAULT_TEXT[component] } : {}) };
 }
-
