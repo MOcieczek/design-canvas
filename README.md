@@ -377,6 +377,11 @@ Drawer (inset, no backdrop, non-blocking).
 
 ## Create mode: sketch a screen, then have Claude compose it
 
+The inspector edits the design system's options for the selected component (a part of a
+compound component edits its Root's options, e.g. a Thumbnail's size) and, under *Other
+properties*, every other prop on it: a Select's placeholder and option labels, a Thumbnail
+image's source, an aria-label.
+
 The mode toggle at the top right has three modes: **View** (eye), **Inspect**
 (magnifier) and **Create** (pen). Create is inspect plus a component panel on
 the left:
@@ -394,7 +399,10 @@ the left:
   frame it came from offsets each copy by 16px so it doesn't hide the original.
   Selecting a *part* of a compound component (a Thumbnail's Image, a Select's Trigger)
   copies the whole component it belongs to, since a part can't render on its own. A
-  notice says what was copied or pasted, or why nothing happened.
+  notice says what was copied or pasted, or why nothing happened. The clipboard is shared
+  by every project and canvas on this machine, so you can copy in one project and paste in another.
+- A popup component (Modal, Drawer, Popover, Menu, Select…) drops in **open, inside the
+  screen**, so you can see and edit the popup itself, not just its trigger.
 - A compound component (Select, Tabs, Form…) drops in as its default example,
   read from the design system's example code into a spec tree; one that can't be
   read that way falls back to a render-config composition, then to the bare

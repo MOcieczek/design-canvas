@@ -18,6 +18,7 @@ import { PanelShell } from "./PanelShell";
 import { DsSelect } from "../components/DsSelect";
 import { Row, Section } from "./controls";
 import { ColourSection } from "./ColourSection";
+import { OtherProps } from "./OtherProps";
 import {
   Button,
   Chip,
@@ -278,7 +279,10 @@ export function Inspector({ specs }: { specs: Spec[] }) {
 
   function renderProp(p: PropSpec) {
     if (!spec || !node) return null;
-    const value = node.props?.[p.name];
+    // Options belong to the component that takes them: for a part of a compound component
+    // (a Thumbnail's fallback) that is its root, so they are edited there.
+    const path = optionsPath;
+    const value = optionsNode?.props?.[p.name];
     if (p.kind === "enum")
       return (
         <Row key={p.name} label={p.name}>
@@ -324,6 +328,23 @@ export function Inspector({ specs }: { specs: Spec[] }) {
 
   const isIcon = node?.component.startsWith(ICON_PREFIX);
   const isRoot = path.length === 0;
+
+  // Where the design system's options live: on the nearest ancestor Root of the same compound
+  // family when this node is one of its parts, else on the node itself.
+  let optionsPath = path;
+  if (spec && node && !/Root$/.test(node.component)) {
+    const family = getFamilyOf(node.component);
+    for (let at = path.slice(0, -1); family && at.length >= 0; at = at.slice(0, -1)) {
+      const ancestor = getNode(spec.root, at);
+      if (ancestor && getFamilyOf(ancestor.component) === family && /Root$/.test(ancestor.component)) {
+        optionsPath = at;
+        break;
+      }
+      if (at.length === 0) break;
+    }
+  }
+  const optionsNode = spec ? getNode(spec.root, optionsPath) : undefined;
+  const optionsOnRoot = optionsPath.length !== path.length;
 
   // Nothing selected, nothing to show: the panel exists only while a component
   // is selected (clicking the canvas, Esc, or deleting it closes it).
@@ -385,9 +406,16 @@ export function Inspector({ specs }: { specs: Spec[] }) {
                 )}
 
                 {!isIcon && info && info.props.length > 0 && (
-                  <Section title="Options">
+                  <Section title={optionsOnRoot && optionsNode ? `Options (${displayName(optionsNode.component)})` : "Options"}>
                     <Stack gap="5">{info.props.map(renderProp)}</Stack>
                   </Section>
+                )}
+                {!isIcon && (
+                  <OtherProps
+                    props={node.props}
+                    known={new Set(optionsOnRoot ? [] : (info?.props.map((p) => p.name) ?? []))}
+                    onChange={(name, value) => edit(setProp(spec.root, path, name, value))}
+                  />
                 )}
                 {!isIcon && info && info.props.length === 0 && (
                   <Text size="xs" variant="muted">

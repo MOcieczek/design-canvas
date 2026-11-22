@@ -526,11 +526,12 @@ function CanvasView() {
       }
       if (meta && e.key.toLowerCase() === "v") {
         e.preventDefault();
-        const pasted = pasteNode(selectedNode?.specId ?? selectedSpecId);
-        if (pasted) {
-          setSelectedSpecId(pasted.specId);
-          setSelectedNode(pasted);
-        }
+        void pasteNode(selectedNode?.specId ?? selectedSpecId).then((pasted) => {
+          if (pasted) {
+            setSelectedSpecId(pasted.specId);
+            setSelectedNode(pasted);
+          }
+        });
         return;
       }
       if (e.key === "Escape") {

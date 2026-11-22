@@ -19,6 +19,24 @@ import { localPoint } from "./drag";
 type Copied = { node: SpecNode; name: string; box: Sketch; specId: string; pastes: number };
 let copied: Copied | null = null;
 
+/** The clipboard lives on the server too, so it survives switching project (a page reload) and
+ * works between canvases on different ports. */
+const saveClip = (clip: Copied) =>
+  void fetch("/api/clipboard", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(clip) }).catch(() => {});
+
+async function loadClip(): Promise<Copied | null> {
+  try {
+    const body = (await (await fetch("/api/clipboard")).json()) as { ok: boolean; clip: Copied | null };
+    if (body.ok && body.clip) {
+      // A different copy than this page's: it starts fresh (no nudge count).
+      if (!copied || JSON.stringify(copied.node) !== JSON.stringify(body.clip.node) || copied.specId !== body.clip.specId) copied = { ...body.clip, pastes: 0 };
+    }
+  } catch {
+    // no server answer: whatever this page copied
+  }
+  return copied;
+}
+
 const q = (value: string) => CSS.escape(value);
 
 function frameOf(specId: string) {
@@ -79,11 +97,10 @@ export function copyNode(specId: string, pathText: string): boolean {
   }
   const { sketch: _placement, ...bare } = JSON.parse(JSON.stringify(node)) as SpecNode;
   copied = { node: bare, name: node.component.replace(/^icon:/, ""), box, specId, pastes: 0 };
+  saveClip(copied);
   notify(at.length < parsePath(pathText).length ? `Copied the whole ${copied.name}` : `Copied ${copied.name}`);
   return true;
 }
-
-export const hasCopy = () => copied !== null;
 
 /** The sketch frame a paste goes into: the selected one, else the only one there is. */
 function targetFrame(selectedSpecId: string | null): string | null {
@@ -94,7 +111,8 @@ function targetFrame(selectedSpecId: string | null): string | null {
 }
 
 /** Pastes the copy into the target sketch frame at its original position. Returns where it landed. */
-export function pasteNode(selectedSpecId: string | null): { specId: string; path: string } | null {
+export async function pasteNode(selectedSpecId: string | null): Promise<{ specId: string; path: string } | null> {
+  await loadClip();
   if (!copied) {
     notify("Nothing copied yet. Select a component and press Cmd/Ctrl+C.");
     return null;

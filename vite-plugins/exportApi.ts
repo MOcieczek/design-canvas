@@ -214,6 +214,24 @@ export function exportApiPlugin(toolRoot: string): Plugin {
           sendJson(res, 400, { ok: false, error: err?.message ?? String(err) });
         }
       });
+      // The copy/paste clipboard: shared by every project and every canvas on this machine, so a
+      // component copied in one project can be pasted in another.
+      server.middlewares.use("/api/clipboard", async (req, res) => {
+        try {
+          const dir = path.join(toolRoot, ".canvas-state");
+          const file = path.join(dir, "clipboard.json");
+          if (req.method === "POST") {
+            const clip = await readJsonBody(req);
+            await fs.mkdir(dir, { recursive: true });
+            await fs.writeFile(file, JSON.stringify(clip) + "\n", "utf-8");
+            return sendJson(res, 200, { ok: true });
+          }
+          const clip = await fs.readFile(file, "utf-8").then((t) => JSON.parse(t)).catch(() => null);
+          sendJson(res, 200, { ok: true, clip });
+        } catch (err: any) {
+          sendJson(res, 400, { ok: false, error: err?.message ?? String(err) });
+        }
+      });
       // The projects a tab can switch between.
       server.middlewares.use("/api/projects", (_req, res) => {
         const { list, defaultId } = projects.list();
