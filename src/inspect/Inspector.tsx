@@ -406,6 +406,14 @@ export function Inspector({ specs }: { specs: Spec[] }) {
         </>
       }
     >
+      {!isIcon && info?.description && (
+        <Section title="Description" defaultOpen={false}>
+          <Text size="sm" variant="muted">
+            {info.description}
+          </Text>
+        </Section>
+      )}
+
       <Section title="Position">
         <div style={{ background: "var(--sk-color-surface-subtle)", borderRadius: "var(--sk-radius-lg)", padding: "var(--sk-space-2)" }}>
           <LayerTree spec={spec} path={path} onSelect={(p) => setSelectedNode({ specId: spec.id, path: pathKey(p) })} />

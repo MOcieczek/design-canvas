@@ -6,7 +6,7 @@ local Skeptic DS). Read `README.md` for how it works.
 
 ## Scope
 
-- Work on **this tool** here: canvas, inspect/create modes, token swap, rendering, the
+- Work on **this tool** here: canvas, view/edit modes, token swap, rendering, the
   spec format. Product apps and the design system itself are worked on in their own
   sessions and repos, not here.
 - Putting a **screen on the canvas** doesn't need a tool change: it's one JSON file in

@@ -76,7 +76,7 @@ export const SpecCard = memo(function SpecCard({
 }: SpecCardProps) {
   const [frameEl, setFrameEl] = useState<HTMLElement | null>(null);
   const [composeState, setComposeState] = useState<"idle" | "busy" | "sent" | "error">("idle");
-  const { mode, editMode, createMode, setSelectedNode, setHoveredNode, setSelectedSpecId } = useSelection();
+  const { editMode, createMode, setSelectedNode, setHoveredNode, setSelectedSpecId } = useSelection();
 
   // Edit mode: the frame's contents stop reacting (no opening a modal, no
   // typing) and clicks pick the component under the pointer instead.
@@ -233,7 +233,7 @@ export const SpecCard = memo(function SpecCard({
           ref={setFrameEl}
           data-frame-id={spec.id}
           data-frame-sketch={spec.sketch ? "true" : "false"}
-          className={mode === "inspect" ? "inspect-cursor" : createMode ? "sketch-cursor" : undefined}
+          className={editMode ? `edit-cursor${spec.sketch ? " sketch-cursor" : ""}` : undefined}
           {...editHandlers}
           style={{
             position: "absolute",

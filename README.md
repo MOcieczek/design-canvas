@@ -346,7 +346,7 @@ system has no such component. The remaining shell styling (`@theme` in
 `src/index.css`) is re-pointed at the design system's tokens (`--sk-*` for
 Skeptic DS), each with a neutral fallback.
 
-## Edit mode: inspect, swap, delete
+## Edit mode: inspect, edit, swap, delete
 
 Frames are ordinary spec files in `./specs` — the example screens too (seeded
 once on first run, or with "Add example screens"; they're resolved against the
@@ -375,7 +375,7 @@ elevation; section labels with their divider underneath; far-apart sections and
 a heading close to its content. The Inspector is the design system's floating
 Drawer (inset, no backdrop, non-blocking).
 
-## Create mode: sketch a screen, then have Claude compose it
+## Sketch a screen, then have Claude compose it
 
 The inspector edits the design system's options for the selected component (a part of a
 compound component edits its Root's options, e.g. a Thumbnail's size) and, under *Other
@@ -388,8 +388,8 @@ selection (a Drawer's `variant` is on its Popup, whichever part you've selected)
 can be switched from anywhere inside the component. Switching a Drawer between `edge` and
 `floating` also adds or removes its backdrop, as the design system's rules require.
 
-The mode toggle at the top right has three modes: **View** (eye), **Inspect**
-(magnifier) and **Create** (pen). Create is inspect plus a component panel on
+The mode toggle at the top right has two modes: **View** (eye) and **Edit** (pen). Edit
+selects components and opens the inspector, and on the canvas adds a component panel on
 the left:
 
 - **New screen** makes an empty, desktop-sized *sketch* frame and zooms to it.
@@ -397,7 +397,7 @@ the left:
   default example, or the default variant of a plain text component). Drag a
   tile onto a sketch frame to place it; drag a placed component to move it. The
   inspector (right) edits its variant, size and other options, plus its width and
-  height on the sketch. In Inspect and Create mode the **Delete** key removes the
+  height on the sketch. In Edit mode the **Delete** key removes the
   selected component; Cmd/Ctrl+Z undoes.
 - **Cmd/Ctrl+C** copies the selected component (with everything inside it) from
   any frame; select a sketch frame and **Cmd/Ctrl+V** pastes it there at the
@@ -425,19 +425,19 @@ the left:
 
 Colours are changed with the design system's own tokens, never raw values.
 
-- **On a canvas frame** (Inspect or Create mode): the inspector's *Colour*
+- **On a canvas frame** (Edit mode): the inspector's *Colour*
   section sets a component's background, text or border colour from a token
   picker (semantic tokens first, then the scale). The choice is stored on that
   one component as `style: { background: "var(--sk-color-primary)" }`, so it keeps
   following the token.
-- **On the Design System page** (View / Inspect toggle, top right): in Inspect
+- **On the Design System page** (View / Edit toggle, top right): in Edit
   mode, point at a component and click it. The panel lists the colour tokens the
   design system's CSS applies to it (found by reading the matching rules from its
   stylesheets). Re-pointing one, say `primary` from gray-900 to another scale
   colour, **rewrites the alias in the design system's token source and runs its
   token build**, so every component that uses the token changes, live. The
   *Colors* page lists the semantic tokens and the scale; click a swatch in
-  Inspect mode to edit that token directly.
+  Edit mode to edit that token directly.
 
 That second part writes into the design system's repo (one line in its
 `semantic/color.<theme>.json`, for the theme currently showing), so review and

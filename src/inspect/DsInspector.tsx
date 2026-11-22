@@ -210,7 +210,7 @@ export function DsInspectLayer({ resetKey, children }: { resetKey: string; child
   // through the React tree, and a click in the panel must not count as a click on the page.
   return (
     <>
-      <div ref={wrap} className={active ? "inspect-cursor" : undefined} style={{ display: "contents" }} {...handlers}>
+      <div ref={wrap} className={active ? "edit-cursor" : undefined} style={{ display: "contents" }} {...handlers}>
         {children}
       </div>
       {active && hover && hover !== selected && <Outline box={boxOf(hover)} />}
