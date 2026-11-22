@@ -2,7 +2,7 @@ import { copyNode, pasteNode } from "../create/clipboard";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 import { commitRoot, forgetSpec, redo, undo, useSpecs, useSpecScope, useSpecsLoaded } from "../spec/store";
 import { removeNode, parsePath } from "../spec/ops";
-import { seedExamples } from "../showcase";
+import { seedExamples, syncExamples } from "../showcase";
 import { InspectOverlay } from "../inspect/InspectOverlay";
 import { Inspector } from "../inspect/Inspector";
 import { ComponentPanel, PaletteGhost } from "../create/ComponentPanel";
@@ -561,6 +561,16 @@ function CanvasView() {
     setFitAfterSeed(true);
     void seedExamples();
   }, [specs.length, scope]);
+  // Once per load: bring whichever showcase screens are still here up to date
+  // with the design system (a changed/added part of their composition),
+  // keeping anything edited on top of them. Runs after seeding above, not
+  // instead of it — a fresh seed already matches, so this is a no-op then.
+  const syncedRef = useRef(false);
+  useEffect(() => {
+    if (scope !== "canvas" || syncedRef.current || specs.length === 0) return;
+    syncedRef.current = true;
+    syncExamples();
+  }, [scope, specs.length]);
   // ...and once the seeded frames have places, show them all.
   useEffect(() => {
     if (!fitAfterSeed || specs.length === 0 || !specs.every((s) => layout[s.id])) return;
