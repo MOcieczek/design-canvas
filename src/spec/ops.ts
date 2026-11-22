@@ -53,6 +53,25 @@ function updateAt(root: SpecNode, path: NodePath, edit: (node: SpecNode) => Spec
   return { ...root, props: Object.keys(props).length > 0 ? props : undefined };
 }
 
+/** Replaces the node at `path` with what `edit` returns (a copy, other nodes shared). */
+export function updateNode(root: SpecNode, path: NodePath, edit: (node: SpecNode) => SpecNode): SpecNode {
+  return updateAt(root, path, edit) ?? root;
+}
+
+/** Sets the text of the `index`-th child of the node at `path` (a string child among others). */
+export function setChildText(root: SpecNode, path: NodePath, index: number, text: string): SpecNode {
+  return updateNode(root, path, (node) => (Array.isArray(node.children) ? { ...node, children: node.children.map((c, i) => (i === index ? text : c)) } : node));
+}
+
+/** Inserts `node` into the children of the node at `parentPath`, at `index`. */
+export function insertChild(root: SpecNode, parentPath: NodePath, index: number, node: SpecNode): SpecNode {
+  return updateNode(root, parentPath, (parent) => {
+    const children = Array.isArray(parent.children) ? [...parent.children] : typeof parent.children === "string" ? [parent.children] : [];
+    children.splice(Math.max(0, Math.min(index, children.length)), 0, node);
+    return { ...parent, children };
+  });
+}
+
 export function removeNode(root: SpecNode, path: NodePath): SpecNode {
   if (path.length === 0) return root; // the root can't be removed
   return updateAt(root, path, () => null) ?? root;

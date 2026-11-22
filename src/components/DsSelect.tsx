@@ -38,6 +38,7 @@ export function DsSelect({
   label,
   placeholder,
   minWidth = 160,
+  block = false,
 }: {
   items: { label: string; value: string }[];
   value: string;
@@ -45,10 +46,12 @@ export function DsSelect({
   label: string;
   placeholder?: string;
   minWidth?: number;
+  /** Fill the width it is given (a row in a panel). */
+  block?: boolean;
 }) {
   return (
     <SelectRoot items={items} value={value} onValueChange={onValueChange}>
-      <SelectTrigger aria-label={label} style={{ minWidth }}>
+      <SelectTrigger aria-label={label} style={block ? { width: "100%" } : { minWidth }}>
         <SelectValue placeholder={placeholder} />
         <SelectIcon>
           <Glyph name="NavArrowDown" size="lg" fallback="▾" />

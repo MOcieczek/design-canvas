@@ -77,11 +77,8 @@ const heading = (t: string, level: number, size?: number) => node("Heading", { l
 const button = (children: (RoleNode | string)[] | string, variant = "default", size = "md", style?: Style) =>
   node("Button", { variant, size, ...(style ? { style } : {}) }, children);
 
-const badge = (t: string, color: string) => node("Badge", { variant: "tag", color }, t);
 const separator = (orientation: "horizontal" | "vertical" = "horizontal", height?: number) =>
   node("Separator", { orientation, style: height ? { alignSelf: "center", height } : { alignSelf: "stretch" } });
-
-const ELLIPSIS: Style = { display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" };
 
 // ─────────────────────── Shared building blocks ───────────────────────
 
@@ -114,12 +111,8 @@ const chip = (label: string, o: { icon?: string; trailing?: string; selected?: b
     label,
   );
 
-const labelled = (children: RoleNode[]) => node("FieldRoot", undefined, [node("FieldItem", undefined, children)]);
-
 const surface = (tone: "canvas" | "page" | "sheet" | "plain" | "card" | "floating" | "toolbar" | "pill", children: RoleNode[], o: { dir?: "row" | "column"; gap?: number; align?: string; justify?: string; style?: Style } = {}) =>
   node("Surface", { tone, direction: o.dir ?? "row", ...(o.align ? { align: o.align } : {}), ...(o.justify ? { justify: o.justify } : {}), style: { gap: o.gap ?? 4, ...o.style } }, children);
-
-const sectionLabel = (t: string, style?: Style) => text(t, { variant: "subtle", size: "xs", weight: "semibold", style });
 
 // ───────────────────── App shell (from the design system's composition rules) ─────────────────────
 // A fixed 64px header on the page background, then the content canvas: a white

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Stack, Switch, Text, TextField } from "../ui";
+import { Stack, Switch, TextField } from "../ui";
 import { isSlotProp } from "../spec/types";
 import { Row, Section } from "./controls";
 
@@ -15,10 +15,12 @@ function JsonField({ name, value, onChange }: { name: string; value: unknown; on
   const [bad, setBad] = useState(false);
   useEffect(() => setText(JSON.stringify(value)), [value]);
   return (
-    <Stack gap="2">
+    <Row label={name}>
       <TextField
-        label={name}
+        aria-label={name}
         value={text}
+        error={bad}
+        errorMessage={bad ? "Not valid JSON yet; the last valid value is kept." : undefined}
         onChange={(e: { target: { value: string } }) => {
           setText(e.target.value);
           try {
@@ -29,12 +31,7 @@ function JsonField({ name, value, onChange }: { name: string; value: unknown; on
           }
         }}
       />
-      {bad && (
-        <Text size="xs" variant="danger">
-          Not valid JSON yet; the last valid value is kept.
-        </Text>
-      )}
-    </Stack>
+    </Row>
   );
 }
 
@@ -49,22 +46,27 @@ export function OtherProps({ props, known, onChange }: { props: Record<string, u
   if (entries.length === 0) return null;
   return (
     <Section title="Other properties">
-      <Stack gap="5">
+      <Stack gap="4">
         {entries.map(([name, value]) => {
           if (typeof value === "string")
-            return <TextField key={name} label={name} value={value} onChange={(e: { target: { value: string } }) => onChange(name, e.target.value)} />;
+            return (
+              <Row key={name} label={name}>
+                <TextField aria-label={name} value={value} onChange={(e: { target: { value: string } }) => onChange(name, e.target.value)} />
+              </Row>
+            );
           if (typeof value === "number")
             return (
-              <TextField
-                key={name}
-                label={name}
-                inputMode="numeric"
-                value={String(value)}
-                onChange={(e: { target: { value: string } }) => {
-                  const n = Number(e.target.value);
-                  onChange(name, e.target.value.trim() !== "" && Number.isFinite(n) ? n : undefined);
-                }}
-              />
+              <Row key={name} label={name}>
+                <TextField
+                  aria-label={name}
+                  inputMode="numeric"
+                  value={String(value)}
+                  onChange={(e: { target: { value: string } }) => {
+                    const n = Number(e.target.value);
+                    onChange(name, e.target.value.trim() !== "" && Number.isFinite(n) ? n : undefined);
+                  }}
+                />
+              </Row>
             );
           if (typeof value === "boolean")
             return (
@@ -73,21 +75,15 @@ export function OtherProps({ props, known, onChange }: { props: Record<string, u
               </Row>
             );
           if (isLabelList(value))
-            return (
-              <Stack key={name} gap="4">
-                <Text size="sm" variant="muted">
-                  {name}
-                </Text>
-                {value.map((item, i) => (
-                  <TextField
-                    key={i}
-                    label={`Option ${i + 1}`}
-                    value={item.label}
-                    onChange={(e: { target: { value: string } }) => onChange(name, value.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)))}
-                  />
-                ))}
-              </Stack>
-            );
+            return value.map((item, i) => (
+              <Row key={`${name}${i}`} label={`${name} ${i + 1}`}>
+                <TextField
+                  aria-label={`${name} ${i + 1}`}
+                  value={item.label}
+                  onChange={(e: { target: { value: string } }) => onChange(name, value.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)))}
+                />
+              </Row>
+            ));
           return <JsonField key={name} name={name} value={value} onChange={(v) => onChange(name, v)} />;
         })}
       </Stack>

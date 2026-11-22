@@ -1,12 +1,33 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import type React from "react";
 import { getComponent } from "../ds/registry";
-import { Button, PopoverPopup, PopoverPortal, PopoverPositioner, PopoverRoot, PopoverTrigger, Search, Stack, Text } from "../ui";
+import { Badge, Button, PopoverPopup, PopoverPortal, PopoverPositioner, PopoverRoot, PopoverTrigger, Search, Stack, Text } from "../ui";
 import { asVar } from "./colors";
 
 /** One colour in the list: `detail` is the muted second part (what a semantic colour points at). */
 export type TokenOption = { id: string; label: string; cssVar: string; detail?: string };
 export type TokenGroup = { title: string; options: TokenOption[] };
+
+/** What a token looks like in the list: a colour, a corner, a type sample, a spacing bar. */
+export type Preview = (cssVar?: string) => ReactNode;
+
+const PREVIEW_BOX = { width: 24, height: 24, flexShrink: 0, display: "inline-flex", alignItems: "center", justifyContent: "center" } as const;
+
+export const RadiusPreview: Preview = (cssVar) => (
+  <span aria-hidden="true" style={{ ...PREVIEW_BOX, boxSizing: "border-box", background: "var(--sk-color-surface-subtle)", border: "1.5px solid var(--sk-color-fg-muted)", borderRadius: cssVar ? `var(${cssVar})` : 0 }} />
+);
+
+export const TypePreview: Preview = (cssVar) => (
+  <span aria-hidden="true" style={{ ...PREVIEW_BOX, background: "var(--sk-color-surface-subtle)", borderRadius: "var(--sk-radius-md)", color: "var(--sk-color-fg)", font: cssVar ? `var(${cssVar})` : "var(--sk-typography-body)", letterSpacing: "normal", lineHeight: 1, overflow: "hidden" }}>
+    Aa
+  </span>
+);
+
+export const SpacePreview: Preview = (cssVar) => (
+  <span aria-hidden="true" style={{ ...PREVIEW_BOX, background: "var(--sk-color-surface-subtle)", borderRadius: "var(--sk-radius-md)", justifyContent: "flex-start" }}>
+    <span style={{ display: "block", height: 8, width: cssVar ? `var(${cssVar})` : 0, maxWidth: "100%", background: "var(--sk-color-fg-muted)", borderRadius: "var(--sk-radius-sm)" }} />
+  </span>
+);
 
 const NO_COLOUR = "repeating-conic-gradient(var(--sk-color-border) 0% 25%, var(--sk-color-surface) 0% 50%) 50% / 8px 8px";
 
@@ -29,8 +50,17 @@ export function Swatch({ cssVar, size, thumbSize = "sm" }: { cssVar?: string; si
   );
 }
 
-/** A row of the list: the colour's thumbnail, its name, and (muted) what it points at. */
-function ColourRow({ option, selected, onPick }: { option: TokenOption; selected: boolean; onPick: () => void }) {
+/** The small "Default" marker: this is the value the component has when nothing is overridden. */
+function DefaultBadge() {
+  return (
+    <Badge variant="secondary" style={{ flexShrink: 0, alignSelf: "center" }}>
+      Default
+    </Badge>
+  );
+}
+
+/** A row of the list: the token's preview, its name, (muted) its value or what it points at, and the Default marker. */
+function TokenRow({ option, selected, isDefault, preview, onPick }: { option: TokenOption; selected: boolean; isDefault: boolean; preview: Preview; onPick: () => void }) {
   return (
     <Button
       variant={selected ? "secondary" : "ghost"}
@@ -39,7 +69,7 @@ function ColourRow({ option, selected, onPick }: { option: TokenOption; selected
       aria-pressed={selected}
       style={{ width: "100%", justifyContent: "flex-start", gap: "var(--sk-space-5)" }}
     >
-      <Swatch cssVar={option.cssVar} />
+      {preview(option.cssVar || undefined)}
       <Text size="md" weight="medium" style={{ flex: 1, minWidth: 0, textAlign: "left", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
         {option.label}
       </Text>
@@ -48,6 +78,7 @@ function ColourRow({ option, selected, onPick }: { option: TokenOption; selected
           {option.detail}
         </Text>
       )}
+      {isDefault && <DefaultBadge />}
     </Button>
   );
 }
@@ -61,35 +92,43 @@ export function TokenPicker({
   label,
   currentLabel,
   currentVar,
+  isDefault,
   groups,
   selectedId,
+  defaultId,
   onPick,
-  onClear,
+  onReset,
+  preview = (cssVar) => <Swatch cssVar={cssVar} />,
   disabled,
 }: {
   label: string;
+  /** The token shown on the button (the one in effect). */
   currentLabel: string;
   currentVar?: string;
+  /** The one in effect is the component's own: the button says so. */
+  isDefault?: boolean;
   groups: TokenGroup[];
   selectedId?: string;
+  /** The option that is the component's default; choosing it calls `onReset`. */
+  defaultId?: string;
   onPick: (option: TokenOption) => void;
-  onClear?: () => void;
+  onReset?: () => void;
+  preview?: Preview;
   disabled?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
-  // The colours whose name (or what they point at) contains every word typed.
+  // The tokens whose name (or value) contains every word typed.
   const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const matches = (o: TokenOption) => words.every((w) => `${o.label} ${o.detail ?? ""}`.toLowerCase().includes(w));
   const shownGroups = groups.map((g) => ({ ...g, options: g.options.filter(matches) })).filter((g) => g.options.length > 0);
-  const showDefault = !!onClear && (words.length === 0 || words.every((w) => "default".includes(w)));
-  const first = showDefault ? "default" : shownGroups[0]?.options[0];
-  const choose = (option: TokenOption | "default") => {
-    if (option === "default") onClear?.();
+  const first = shownGroups[0]?.options[0];
+  const choose = (option: TokenOption) => {
+    if (option.id === defaultId && onReset) onReset();
     else onPick(option);
     setOpen(false);
   };
-  // Opening the list brings the current colour into view (there are dozens of rows).
+  // Opening the list brings the current token into view (there are dozens of rows).
   useEffect(() => {
     if (!open) return;
     setQuery("");
@@ -109,9 +148,16 @@ export function TokenPicker({
       <PopoverTrigger
         disabled={disabled}
         render={
-          <Button variant="outline" size="md" aria-label={label} disabled={disabled} style={{ minWidth: 140, justifyContent: "flex-start", gap: "var(--sk-space-4)" }}>
-            <Swatch cssVar={currentVar} />
-            <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{currentLabel}</span>
+          <Button
+            variant="secondary"
+            size="md"
+            aria-label={label}
+            disabled={disabled}
+            style={{ width: "100%", justifyContent: "flex-start", gap: "var(--sk-space-4)", background: "var(--sk-color-surface-subtle)", borderRadius: "var(--sk-radius-lg)" }}
+          >
+            {preview(currentVar)}
+            <span style={{ flex: 1, minWidth: 0, textAlign: "left", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{currentLabel}</span>
+            {isDefault && <DefaultBadge />}
           </Button>
         }
       />
@@ -120,8 +166,8 @@ export function TokenPicker({
           <PopoverPopup aria-label={label} data-token-picker="" style={{ width: 320, padding: 0, display: "flex", flexDirection: "column", overflow: "hidden" }}>
             <div style={{ padding: "var(--sk-space-4)" }}>
               <Search
-                label="Search colours"
-                placeholder="Search colours"
+                label={`Search ${label.toLowerCase()}`}
+                placeholder="Search tokens"
                 value={query}
                 onChange={(e: { target: { value: string } }) => setQuery(e.target.value)}
                 onKeyDown={(e: React.KeyboardEvent) => {
@@ -134,20 +180,21 @@ export function TokenPicker({
             </div>
             <div style={{ maxHeight: 320, overflowY: "auto", padding: "0 var(--sk-space-2) var(--sk-space-2)" }} data-token-list="">
               <Stack gap="0">
-                {showDefault && <ColourRow option={{ id: "", label: "Default", cssVar: "" }} selected={!selectedId} onPick={() => choose("default")} />}
                 {shownGroups.map((group) => (
                   <Stack key={group.title} gap="0">
-                    <Text size="xs" weight="semibold" variant="subtle" style={{ padding: "var(--sk-space-5) var(--sk-space-4) var(--sk-space-2)" }}>
-                      {group.title}
-                    </Text>
+                    {group.title && (
+                      <Text size="xs" weight="semibold" variant="subtle" style={{ padding: "var(--sk-space-5) var(--sk-space-4) var(--sk-space-2)" }}>
+                        {group.title}
+                      </Text>
+                    )}
                     {group.options.map((option) => (
-                      <ColourRow key={option.id} option={option} selected={option.id === selectedId} onPick={() => choose(option)} />
+                      <TokenRow key={option.id} option={option} selected={option.id === selectedId} isDefault={option.id === defaultId} preview={preview} onPick={() => choose(option)} />
                     ))}
                   </Stack>
                 ))}
-                {!showDefault && shownGroups.length === 0 && (
+                {shownGroups.length === 0 && (
                   <Text size="sm" variant="muted" style={{ padding: "var(--sk-space-5) var(--sk-space-4)" }}>
-                    No colour matches "{query.trim()}".
+                    No token matches "{query.trim()}".
                   </Text>
                 )}
               </Stack>
