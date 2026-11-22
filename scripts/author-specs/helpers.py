@@ -3,6 +3,7 @@
 A spec is plain JSON, so any language works; these helpers just keep the nesting
 readable. Everything is tokens only (var(--sk-*)), never a raw value.
 """
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -56,14 +57,93 @@ def icon(name, size="md"):
     return node("Icon", {"size": size}, [node(f"icon:{name}")])
 
 
-def thumb(label, content, shape=None, size=None):
+_TAG_COLORS = ["red", "green", "yellow", "blue", "purple", "pink", "teal", "orange"]
+
+
+def label_color(seed):
+    """Deterministic (never 'gray') colour for a Badge tag or Thumbnail fallback that stands
+    for an entity with no inherent brand colour of its own — a person, a customer with no
+    logo, a plain category label. Same seed always gives the same colour; different seeds
+    land on different colours often enough to read as varied. COMPOSITION.md §13."""
+    h = int(hashlib.sha256(seed.encode()).hexdigest(), 16)
+    return _TAG_COLORS[h % len(_TAG_COLORS)]
+
+
+# The DS's own demo images (apps/sandbox/public/demo/ in the skeptic-ds repo) — the
+# real logo/photo for "yourself" (Tomasz Keaton, the signed-in owner throughout these
+# screens) and "your own company" (Skeptic). Never reuse these for anyone/anything else
+# (Aiko Devereux, Priya Nakamura, or a customer) — those stay on the colour-fallback
+# convention (label_color, COMPOSITION.md §13), since there's one real photo/logo here,
+# not one per entity, and reusing it would make distinct people/companies look identical.
+SKEPTIC_LOGO = "/demo/skeptic-icon.png"
+TOMASZ_AVATAR = "/demo/avatar.webp"
+
+
+def thumb(label, content, shape=None, size=None, color=None, image=None):
     props = {"aria-label": label}
     if shape:
         props["shape"] = shape
     if size:
         props["size"] = size
+    # `color` is a fallback-only fill (Thumbnail.meta.ts's don't-list) — never set it
+    # alongside a real `image`, even when the image happens to be fully opaque today;
+    # a future asset with real transparency would bleed the color through it.
+    if color and not image:
+        props["color"] = color
     inner = content if isinstance(content, str) else [content]
-    return node("ThumbnailRoot", props, [node("ThumbnailFallback", None, inner)])
+    children = []
+    if image:
+        children.append(node("ThumbnailImage", {"src": image, "alt": label}))
+    children.append(node("ThumbnailFallback", None, inner))
+    return node("ThumbnailRoot", props, children)
+
+
+# A fixed, documented colour-per-state mapping (COMPOSITION.md §13a) — distinct
+# from label_color()'s pseudo-random per-entity colour (§13). Never mix the two
+# conventions: a status tile's colour means "this state," always the same colour
+# for the same state, paired with a matching icon — never pseudo-random, never
+# shape="circle" (reserved for a real person avatar).
+STATUS_TILES = {
+    "sent": ("gray", "SendDiagonal"),
+    "in_progress": ("yellow", "Hourglass"),
+    "completed": ("green", "Check"),
+    "error": ("red", "WarningTriangle"),
+}
+
+
+def status_tile(status_key, label=None):
+    """A status-coded Thumbnail tile (COMPOSITION.md §13a) — always square, always
+    paired with a state-matching icon, colour fixed per state from STATUS_TILES.
+    Never use for entity identity (person/customer) — that's thumb() + label_color()."""
+    color, icon_name = STATUS_TILES[status_key]
+    return node("ThumbnailRoot", {"aria-label": label or status_key, "shape": "square", "color": color}, [
+        node("ThumbnailFallback", None, [icon(icon_name, "sm")]),
+    ])
+
+
+def cover_image(src, alt, width=None, height=320, radius="xl"):
+    """A content image — a cover photo/hero image/inline picture that's part of the
+    content itself, at its own real (often non-square) dimensions. Never `thumb()`/
+    `ThumbnailRoot`, which is a fixed-size square/circle identity tile and will
+    force-crop anything else (COMPOSITION.md §10, Thumbnail.meta.ts's don't-list).
+    Wraps the real `Image` component in a sizing `Stack` (Image itself always fills
+    its parent — the parent is what carries the content's actual dimensions)."""
+    style = {"height": height, "flexShrink": 0}
+    if width:
+        style["width"] = width
+    else:
+        style["alignSelf"] = "stretch"
+    return node("Stack", {"style": style}, [
+        node("Image", {"src": src, "alt": alt, "radius": radius}),
+    ])
+
+
+def icon_tile(icon_name, label="", color="blue"):
+    """A decorative icon tile with no image/logo/avatar concept behind it
+    (COMPOSITION.md §5, e.g. the Dashboard's knowledge-base cards) — `thumb()`/
+    `ThumbnailRoot`, default `shape="square"` (never circle, reserved for a
+    person avatar) with a fallback `color` since there's no real image."""
+    return thumb(label or icon_name, icon(icon_name, "md"), color=color)
 
 
 def button(label, variant="ghost", size="md", leading=None, trailing=None, **extra):
@@ -82,16 +162,26 @@ def icon_button(label, name, variant="ghost", size="md"):
 
 
 # ───────────── The List row recipe (COMPOSITION.md §6) ─────────────
+def truncated(text_node):
+    """Forces a text node to truncate with an ellipsis instead of wrapping — a name or
+    title in a list row must never wrap onto a second line (COMPOSITION.md §6)."""
+    text_node.setdefault("props", {}).setdefault("style", {}).update(
+        {"overflow": "hidden", "textOverflow": "ellipsis", "whiteSpace": "nowrap", "minWidth": 0}
+    )
+    return text_node
+
+
 def list_row(thumbnail, title, subtitle, actions=None, selected=False):
     style = {"gap": S(6), "padding": f"{S(5)} {S(6)}", "boxSizing": "border-box"}
     if selected:
         style.update({"background": "var(--sk-color-bg-subtle)", "borderRadius": "var(--sk-radius-xl)"})
+    title_node = truncated(text(title, "lg", "medium")) if isinstance(title, str) else title
     cols = [
         thumbnail,
-        stack("column", children=[text(title, "lg", "medium") if isinstance(title, str) else title, subtitle], gap="0", flex=1, minWidth=0),
+        stack("column", children=[title_node, subtitle], gap="0", flex=1, minWidth=0),
     ]
     if actions:
-        cols.append(stack("row", "center", children=actions, gap="0"))
+        cols.append(stack("row", "center", children=actions, gap="0", flexShrink=0))
     return stack("row", "center", children=cols, **style)
 
 
@@ -111,17 +201,27 @@ def status(label):
 
 # ───────────── The shell (COMPOSITION.md §1, §4) ─────────────
 def header():
+    """The one page header, identical on every page (COMPOSITION.md §1) — never parametrize
+    its width per page; a page with wider content should narrow its content to 672px
+    (canvas()'s single-column width) instead of widening the header to match it."""
     return stack(
         "row", "center", "between",
         children=[
             stack("row", "center", children=[
-                thumb("Skeptic", icon("Building")),
+                thumb("Skeptic", icon("Building"), color=label_color("Skeptic"), image=SKEPTIC_LOGO),
                 button("Skeptic", "ghost", "md", trailing="NavArrowDown"),
-            ], gap=S(4), width=280),
+            ], gap=S(4), width=260, flexShrink=0),
             stack("row", None, "center", children=[
-                node("Search", {"label": "Search plans, customers, templates", "placeholder": "Search plans, customers, templates", "style": {"width": 672, "maxWidth": "100%"}}),
+                # A `column` wrapper so Search's outer box (not just its <input>, which is
+                # the only part a `style` prop on the Search node itself would reach) stretches
+                # to the full 672px via the default cross-axis stretch, instead of guessing a
+                # pixel width for the input that happens to add up to 672 once its icon/padding
+                # are included.
+                stack("column", children=[
+                    node("Search", {"label": "Search plans, customers, templates", "placeholder": "Search plans, customers, templates"}),
+                ], width=672, flexShrink=0, maxWidth="100%"),
             ], gap=S(4), flex=1, minWidth=0),
-            stack("row", "center", "end", children=[thumb("Tomasz Keaton", "T", "circle")], gap=S(4), width=280),
+            stack("row", "center", "end", children=[thumb("Tomasz Keaton", "T", "circle", color=label_color("Tomasz Keaton"), image=TOMASZ_AVATAR)], gap=S(4), width=260, flexShrink=0),
         ],
         gap=S(6), height=64, padding=f"0 {S(6)}", boxSizing="border-box", flexShrink=0,
     )
@@ -153,10 +253,10 @@ def section(title, content, right=None):
 
 def plan_rows():
     return [
-        list_row(thumb("Brightwell Ltd", "B"), "Onboarding plan for Brightwell Ltd", status("Active"),
+        list_row(thumb("Brightwell Ltd", "B", color=label_color("Brightwell Ltd")), "Onboarding plan for Brightwell Ltd", status("Active"),
                  [button("Open"), icon_button("More", "MoreVert")], selected=True),
-        list_row(thumb("Harbor & Finch", "H"), "Onboarding plan for Harbor & Finch", status("Active")),
-        list_row(thumb("Lumen Works", "L"), "Onboarding plan for Lumen Works", status("Active")),
+        list_row(thumb("Harbor & Finch", "H", color=label_color("Harbor & Finch")), "Onboarding plan for Harbor & Finch", status("Active")),
+        list_row(thumb("Lumen Works", "L", color=label_color("Lumen Works")), "Onboarding plan for Lumen Works", status("Active")),
     ]
 
 
