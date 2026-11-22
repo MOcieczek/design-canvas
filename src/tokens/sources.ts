@@ -65,10 +65,16 @@ function allRules(): CSSStyleRule[] {
   return out;
 }
 
-const TOKEN_VAR = /var\(\s*(--[a-z0-9-]+)/;
-
 function sourceFor(el: Element, role: ColourSource["role"], known: Set<string>, rules: CSSStyleRule[]): string | null {
-  let best: { cssVar: string; weight: number } | null = null;
+  return sourceForProps(el, PROPS[role], known, rules)[0] ?? null;
+}
+
+const ALL_VARS = /var\(\s*(--[a-z0-9-]+)/g;
+
+/** The tokens one of the properties is set to by the winning matching rule (all of them, in order:
+ * `padding: var(--a) var(--b)` gives both). */
+function sourceForProps(el: Element, props: string[], known: Set<string>, rules: CSSStyleRule[]): string[] {
+  let best: { vars: string[]; weight: number } | null = null;
   rules.forEach((rule, order) => {
     const selectors = splitSelectors(rule.selectorText).filter((sel) => {
       try {
@@ -79,15 +85,35 @@ function sourceFor(el: Element, role: ColourSource["role"], known: Set<string>, 
     });
     if (selectors.length === 0) return;
     const spec = Math.max(...selectors.map(specificity));
-    for (const prop of PROPS[role]) {
+    for (const prop of props) {
       const value = rule.style.getPropertyValue(prop);
-      const cssVar = value ? TOKEN_VAR.exec(value)?.[1] : undefined;
-      if (!cssVar || !known.has(cssVar)) continue;
+      if (!value) continue;
+      const vars = [...value.matchAll(ALL_VARS)].map((m) => m[1]).filter((v) => known.has(v));
+      if (vars.length === 0) continue;
       const weight = (rule.style.getPropertyPriority(prop) === "important" ? 1e9 : 0) + spec * 1000 + order;
-      if (!best || weight >= best.weight) best = { cssVar, weight };
+      if (!best || weight >= best.weight) best = { vars, weight };
     }
   });
-  return best ? (best as { cssVar: string }).cssVar : null;
+  return best ? (best as { vars: string[] }).vars : [];
+}
+
+/**
+ * The tokens the design system's own CSS gives an element for each wanted property (the values it
+ * has when nothing is overridden): `wanted` maps a name to the CSS properties that can carry it.
+ * `inherited` names (text colour, font) are also looked for on a few ancestors.
+ */
+export function defaultTokens(el: Element, wanted: Record<string, string[]>, known: Set<string>, inherited: string[] = [], stopAt?: Element): Record<string, string[]> {
+  const rules = allRules();
+  const out: Record<string, string[]> = {};
+  for (const [name, props] of Object.entries(wanted)) {
+    let found = sourceForProps(el, props, known, rules);
+    if (found.length === 0 && inherited.includes(name)) {
+      let up: Element | null = el.parentElement;
+      for (let i = 0; up && up !== stopAt && i < 5 && found.length === 0; i++, up = up.parentElement) found = sourceForProps(up, props, known, rules);
+    }
+    out[name] = found;
+  }
+  return out;
 }
 
 /** The colour tokens behind an element's background, text and border. Text colour,

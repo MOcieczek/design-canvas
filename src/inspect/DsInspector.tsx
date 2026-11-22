@@ -74,10 +74,9 @@ function TokenRow({ label, token, note }: { label: string; token: SemanticColor;
 function ColourBody({ sources, token }: { sources: ColourSource[]; token?: SemanticColor }) {
   const { semantic, busy, error } = useColorTokens();
   const byVar = new Map(semantic.map((t) => [t.cssVar, t]));
-  const theme = currentTheme();
   return (
     <Section title="Colour">
-      <Stack gap="6">
+      <Stack gap="4">
         {token && <TokenRow label="Points at" token={token} />}
         {sources.map((s) => {
           const t = byVar.get(s.cssVar);
@@ -97,9 +96,11 @@ function ColourBody({ sources, token }: { sources: ColourSource[]; token?: Seman
             No colour token sets a colour on this element. Select its parent or something inside it.
           </Text>
         )}
-        <Text size="xs" variant="muted">
-          {busy ? "Updating the design system…" : `Changing a colour re-points the token in the design system's ${theme} theme, so every component that uses it changes.`}
-        </Text>
+        {busy && (
+          <Text size="xs" variant="muted">
+            Updating the design system…
+          </Text>
+        )}
         {error && (
           <Text size="xs" variant="danger">
             {error}

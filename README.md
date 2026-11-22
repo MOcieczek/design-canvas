@@ -380,7 +380,13 @@ Drawer (inset, no backdrop, non-blocking).
 The inspector edits the design system's options for the selected component (a part of a
 compound component edits its Root's options, e.g. a Thumbnail's size) and, under *Other
 properties*, every other prop on it: a Select's placeholder and option labels, a Thumbnail
-image's source, an aria-label.
+image's source, an aria-label. Colour, radius, typography and spacing are set from the design
+system's tokens (the lists come from the render-config's `tokenSource`, including its `scales`).
+A field shows the token in effect, marked *Default* when it is the one the design system's own
+CSS gives the component; choosing the default removes the override. An option is set on the part that takes it, found from the
+selection (a Drawer's `variant` is on its Popup, whichever part you've selected), so a variant
+can be switched from anywhere inside the component. Switching a Drawer between `edge` and
+`floating` also adds or removes its backdrop, as the design system's rules require.
 
 The mode toggle at the top right has three modes: **View** (eye), **Inspect**
 (magnifier) and **Create** (pen). Create is inspect plus a component panel on

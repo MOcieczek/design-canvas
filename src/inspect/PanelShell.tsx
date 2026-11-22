@@ -15,7 +15,7 @@ export function PanelShell({ title, actions, children }: { title: string; action
           variant="floating"
           initialFocus={false}
           aria-labelledby="inspect-title"
-          style={{ width: 360, top: "calc(4rem + var(--sk-space-4, 8px))", bottom: "auto", maxHeight: "calc(100vh - 4rem - var(--sk-space-4, 8px) - var(--sk-space-6, 16px))" }}
+          style={{ width: 360, borderRadius: "var(--radius-panel)", top: "calc(4rem + var(--sk-space-4, 8px))", bottom: "auto", maxHeight: "calc(100vh - 4rem - var(--sk-space-4, 8px) - var(--sk-space-6, 16px))" }}
           onMouseDown={(e: React.MouseEvent) => e.stopPropagation()}
           onWheel={(e: React.WheelEvent) => e.stopPropagation()}
         >
@@ -28,7 +28,7 @@ export function PanelShell({ title, actions, children }: { title: string; action
               position: "sticky",
               top: 0,
               zIndex: 1,
-              padding: "var(--sk-space-6, 16px) var(--sk-space-8, 24px)",
+              padding: "var(--sk-space-5, 12px) var(--sk-space-6, 16px)",
               background: "var(--sk-color-surface, #fff)",
               borderBottom: "1px solid var(--sk-color-border-subtle, rgba(0,0,0,0.1))",
             }}
@@ -43,7 +43,7 @@ export function PanelShell({ title, actions, children }: { title: string; action
             )}
           </Stack>
           <div>
-            <Stack gap="8" style={{ padding: "var(--sk-space-6, 16px) var(--sk-space-8, 24px)" }}>
+            <Stack gap="6" style={{ padding: "var(--sk-space-5, 12px) var(--sk-space-6, 16px) var(--sk-space-6, 16px)" }}>
               {children}
             </Stack>
           </div>

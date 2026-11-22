@@ -25,6 +25,8 @@ type TokenSource = {
   build?: string;
   prefix?: string;
   primitives: string[];
+  /** Other token scales a component's style can point at (radius, typography…): kind -> token files. */
+  scales?: Record<string, string[]>;
   semantic: { light?: string; dark?: string };
 };
 
@@ -115,6 +117,22 @@ export function tokenApiPlugin(toolRoot: string): Plugin {
             }
           }
           sendJson(res, 200, { ok: true, editable: true, primitives, semantic: [...semantic.values()] });
+        } catch (err: any) {
+          sendJson(res, 500, { ok: false, error: err?.message ?? String(err) });
+        }
+      });
+
+      // A non-colour scale (radius, typography…): the tokens a style can be set to.
+      server.middlewares.use("/api/tokens/scale", async (req, res) => {
+        try {
+          const found = tokenSource(toolRoot);
+          const kind = new URL(req.url ?? "/", "http://canvas.local").searchParams.get("kind") ?? "";
+          const files = found?.source.scales?.[kind];
+          if (!found || !files) return sendJson(res, 200, { ok: true, tokens: [] });
+          const prefix = found.source.prefix ? `${found.source.prefix}-` : "";
+          const base = path.join(found.ds, found.source.dir);
+          const tokens = (await readLeaves(base, files)).map((l) => ({ path: l.path.join("."), cssVar: `--${prefix}${l.path.map(kebab).join("-")}` }));
+          sendJson(res, 200, { ok: true, tokens });
         } catch (err: any) {
           sendJson(res, 500, { ok: false, error: err?.message ?? String(err) });
         }
