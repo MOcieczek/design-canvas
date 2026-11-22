@@ -3,17 +3,18 @@ import { createContext, useContext, useMemo, useState, type ReactNode } from "re
 /** A node inside a frame: which frame, and its path through the tree ("0.1.leadingIcon"). */
 export type NodeRef = { specId: string; path: string };
 
-export type Mode = "view" | "inspect" | "create";
+export type Mode = "view" | "edit";
 
 type SelectionContextValue = {
   selectedSpecId: string | null;
   setSelectedSpecId: (id: string | null) => void;
-  /** view: use the frames. inspect: clicking inside a frame selects a component
-   * instead of using it. create: inspect, plus the component panel and drag-to-place. */
+  /** view: use the frames. edit: clicking inside a frame selects a component instead of using
+   * it, with the inspector, and (on the canvas) the component panel and drag-to-place. */
   mode: Mode;
   setMode: (mode: Mode) => void;
-  /** Inspect or create: frame contents are selectable, not usable. */
+  /** Frame contents are selectable, not usable. */
   editMode: boolean;
+  /** Edit mode on the canvas: the same, with the component panel and sketch frames. */
   createMode: boolean;
   /** A frame to bring into view (a new screen was just made); the canvas clears it. */
   focusRequest: string | null;
@@ -44,8 +45,8 @@ export function SelectionProvider({ children }: { children: ReactNode }) {
           setHoveredNode(null);
         }
       },
-      editMode: mode !== "view",
-      createMode: mode === "create",
+      editMode: mode === "edit",
+      createMode: mode === "edit",
       focusRequest,
       setFocusRequest,
       selectedNode,

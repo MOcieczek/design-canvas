@@ -27,7 +27,7 @@ CANVAS_SPECS=~/canvas-screens/skeptic-ds PORT=5174 npm run dev --prefix /Users/m
 - That canvas shows **only** the screens in your folder (several folders may be given,
   separated like `PATH`). The canvas's own test screens, and its "Add example screens"
   button, don't appear there.
-- New screens (and "New screen" in Create mode) are written to the first folder. Nothing is
+- New screens (and "New screen" in Edit mode) are written to the first folder. Nothing is
   ever written into `./specs`.
 - Pick a free port; each canvas keeps its own frame layout per port, and several can run at once.
 - Preview configs (`~/.claude/launch.json`) can do the same with `"runtimeExecutable": "env"`
@@ -145,7 +145,7 @@ Use the helpers or write your own generator in any language; the file format is 
    the canvas is on your folder).
 2. Open `http://localhost:<your port>/canvas` and double-click the frame's header to zoom to it. Look for the "N unknown"
    badge and "Threw while rendering".
-3. Use **Inspect** (magnifier) to click components: the inspector shows the node, its props
+3. Use **Edit** (pen) to click components: the inspector shows the node, its props
    and its colour tokens. If something isn't a real DS part, it shows there.
 4. The canvas edits the same files (inspector changes, copy/paste, delete), so a file you
    generated can be rewritten by someone editing it; regenerate only if you mean to.
@@ -153,7 +153,7 @@ Use the helpers or write your own generator in any language; the file format is 
 ## 7. What the canvas won't do for you
 
 - It doesn't know the screen's purpose; it only renders the tree.
-- A `sketch` spec (components placed freely by hand in Create mode) is a different thing:
+- A `sketch` spec (components placed freely by hand in Edit mode) is a different thing:
   it holds draft positions and is meant to be *composed* into a real layout. Don't author
   those by hand.
 - Hover and focus states can't be shown by a spec; a row whose actions appear on hover
