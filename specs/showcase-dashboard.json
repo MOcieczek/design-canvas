@@ -265,7 +265,7 @@
                                       "variant": "muted",
                                       "size": "md"
                                     },
-                                    "children": "·"
+                                    "children": "\u00b7"
                                   },
                                   {
                                     "component": "Text",
@@ -888,7 +888,7 @@
                                               "variant": "muted",
                                               "size": "md"
                                             },
-                                            "children": "·"
+                                            "children": "\u00b7"
                                           },
                                           {
                                             "component": "Text",
@@ -975,7 +975,7 @@
                                               "variant": "muted",
                                               "size": "md"
                                             },
-                                            "children": "·"
+                                            "children": "\u00b7"
                                           },
                                           {
                                             "component": "Text",
@@ -1126,7 +1126,7 @@
                                               "variant": "muted",
                                               "size": "md"
                                             },
-                                            "children": "·"
+                                            "children": "\u00b7"
                                           },
                                           {
                                             "component": "Text",
@@ -1162,9 +1162,6 @@
           }
         },
         "children": [
-          {
-            "component": "DrawerBackdrop"
-          },
           {
             "component": "DrawerPopup",
             "props": {

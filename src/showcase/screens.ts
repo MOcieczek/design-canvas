@@ -315,7 +315,6 @@ const member = (name: string, ago: string, email: string) =>
   });
 
 const drawerPanel = node("DrawerPortal", { container: { $frame: true } }, [
-  node("DrawerBackdrop"),
   node("DrawerPopup", { "aria-labelledby": "settings-title", style: { height: "100%" } }, [
     surface("plain", [node("DrawerTitle", { id: "settings-title", style: { padding: 0 } }, "Settings"), node("DrawerClose", { render: slot(iconButton("close", "Close", "ghost", "sm")) })], {
       dir: "row",
