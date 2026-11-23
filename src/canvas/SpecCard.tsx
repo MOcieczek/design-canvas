@@ -45,6 +45,7 @@ const FrameBody = memo(function FrameBody({ spec, edit, frameEl }: { spec: Spec;
   return (
     <ErrorBoundary
       key={spec.id}
+      resetKey={spec}
       fallback={(error) => (
         <Text
           size="xs"

@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import { getSpacingScale } from "../ds/registry";
 
 /**
@@ -43,6 +43,9 @@ export function useScale(kind: ScaleKind): ScaleToken[] {
     (l) => (listeners.add(l), () => listeners.delete(l)),
     () => (kind === "spacing" ? undefined : store[kind]),
   );
-  if (kind === "spacing") return getSpacingScale().map((t) => ({ cssVar: t.name, label: shortName(t.name), detail: `${t.px}px` }));
-  return (names ?? []).map((cssVar) => ({ cssVar, label: shortName(cssVar), detail: liveValue(kind, cssVar) }));
+  // Memoized: a new array every render would make everything that depends on it re-run forever.
+  return useMemo(() => {
+    if (kind === "spacing") return getSpacingScale().map((t) => ({ cssVar: t.name, label: shortName(t.name), detail: `${t.px}px` }));
+    return (names ?? []).map((cssVar) => ({ cssVar, label: shortName(cssVar), detail: liveValue(kind, cssVar) }));
+  }, [kind, names]);
 }
