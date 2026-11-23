@@ -20,6 +20,8 @@
 //   Input  Textarea  Checkbox  Switch  Separator  ToggleGroup  Toggle  Form
 //   FieldRoot  FieldLabel  FieldControl  FieldItem
 //   IconButton{variant, size, label}  Avatar (children: initials)
+//   Card (a flat bordered container)  Toolbar (a floating pill of icon Buttons + Separator)
+//   Thumbnail{shape, size, color: a tag colour for a fallback tile}
 //   Chip{leadingIcon, trailingIcon, selected}  Search{label, placeholder}
 //   TextField{label, icon, helperText, optional, …}  RichTextarea{label, placeholder}
 //   TabsRoot{defaultValue}  TabsList  TabsTab{value}
@@ -119,18 +121,29 @@ const surface = (tone: "canvas" | "page" | "sheet" | "plain" | "card" | "floatin
 // sheet, rounded at the top and inset a little from the edges. Content columns
 // are 672px; sections sit far apart, a heading sits close to its content.
 
+/** An entity's colour: one of the design system's tag colours, kept stable by hashing the name
+ * (COMPOSITION §13: a fallback tile for a company or person takes an identity colour). */
+const TAG_COLOURS = ["red", "green", "blue", "purple", "pink", "teal", "orange", "yellow"];
+const entityColour = (name: string) => TAG_COLOURS[[...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % TAG_COLOURS.length];
+
 /** A Thumbnail tile with its fallback: initials, or an icon. */
-const thumb = (o: { shape?: "circle"; size?: "sm" | "md" | "lg" | "xl"; initials?: string; glyph?: string; label?: string } = {}) =>
-  node("Thumbnail", { ...(o.shape ? { shape: o.shape } : {}), ...(o.size ? { size: o.size } : {}), "aria-label": o.label ?? o.initials ?? "Logo" }, [
+const thumb = (o: { shape?: "circle"; size?: "sm" | "md" | "lg" | "xl"; initials?: string; glyph?: string; label?: string; color?: string; image?: string } = {}) =>
+  node("Thumbnail", { ...(o.shape ? { shape: o.shape } : {}), ...(o.size ? { size: o.size } : {}), ...(o.color ? { color: o.color } : {}), "aria-label": o.label ?? o.initials ?? "Logo" }, [
+    ...(o.image ? [node("ThumbnailImage", { src: o.image, alt: o.label ?? o.initials ?? "Logo" })] : []),
     node("ThumbnailFallback", undefined, o.glyph ? [glyph(o.glyph)] : (o.initials ?? "")),
   ]);
+
+/** The design system's demo pictures (served from its public folder): a profile photo for a round
+ * avatar, a logo mark for a square thumbnail. */
+const PHOTO = "/demo/avatar.webp";
+const LOGO = "/demo/skeptic-icon.png";
 
 const appHeader = (o: { name: string; placeholder: string; initials: string; extra?: RoleNode[] }) =>
   stack(
     [
-      stack([thumb({ glyph: "building", label: o.name }), button([o.name, icon("chevron-down", "sm")], "ghost")], { dir: "row", gap: 8, align: "center", style: { width: 280 } }),
+      stack([thumb({ glyph: "building", label: o.name, image: LOGO }), button([o.name, icon("chevron-down", "sm")], "ghost")], { dir: "row", gap: 8, align: "center", style: { width: 280 } }),
       stack([node("Search", { label: o.placeholder, placeholder: o.placeholder, style: { width: 672, maxWidth: "100%" } })], { dir: "row", justify: "center", style: { flex: 1, minWidth: 0 } }),
-      stack([...(o.extra ?? []), thumb({ shape: "circle", initials: o.initials })], { dir: "row", gap: 8, align: "center", justify: "end", style: { width: 280 } }),
+      stack([...(o.extra ?? []), thumb({ shape: "circle", initials: o.initials, color: entityColour(o.initials), image: PHOTO })], { dir: "row", gap: 8, align: "center", justify: "end", style: { width: 280 } }),
     ],
     { dir: "row", align: "center", justify: "between", gap: 16, style: { height: 64, padding: [0, 16], boxSizing: "border-box", flexShrink: 0 } },
   );
@@ -194,7 +207,7 @@ const shareModal = node("ModalRoot", undefined, [
 
 const editorHeader = stack(
   [
-    stack([node("Thumbnail"), projectPicker], { dir: "row", gap: 8, align: "center" }),
+    stack([thumb({ glyph: "page", label: "Project", image: LOGO }), projectPicker], { dir: "row", gap: 8, align: "center" }),
     node("TabsRoot", { defaultValue: "design", style: { position: "absolute", left: "50%", transform: "translateX(-50%)" } }, [node("TabsList", undefined, [node("TabsTab", { value: "design" }, "Design"), node("TabsTab", { value: "prototype" }, "Prototype")])]),
     stack([tip("Settings", iconButton("settings", "Settings", "outline")), button("Preview", "outline"), separator("vertical", 32), shareModal], { dir: "row", gap: 8, align: "center" }),
   ],
@@ -203,18 +216,14 @@ const editorHeader = stack(
 
 // The floating tool bar: tools, a shape menu, a divider, then close.
 const tool = (name: string, label: string) => tip(label, iconButton(name, label, "ghost"));
-const toolbar = surface(
-  "pill",
-  [
-    tool("cursor", "Select"),
-    tool("pencil", "Draw"),
-    stack([tool("square", "Shape"), tip("More shapes", iconButton("chevron-down", "More shapes", "ghost", "sm"))], { dir: "row", gap: 0, align: "center" }),
-    tool("text", "Text"),
-    separator("vertical", 32),
-    tool("close", "Close"),
-  ],
-  { gap: 8, align: "center", style: { position: "absolute", bottom: 24, left: "50%", transform: "translateX(-50%)", padding: [8, 16] } },
-);
+const toolbar = node("Toolbar", { style: { position: "absolute", bottom: 24, left: "50%", transform: "translateX(-50%)" } }, [
+  tool("cursor", "Select"),
+  tool("pencil", "Draw"),
+  stack([tool("square", "Shape"), tip("More shapes", iconButton("chevron-down", "More shapes", "ghost", "sm"))], { dir: "row", gap: 0, align: "center" }),
+  tool("text", "Text"),
+  separator("vertical", 32),
+  tool("close", "Close"),
+]);
 
 const editor: ShowcaseScreen = {
   id: "showcase-editor",
@@ -233,7 +242,7 @@ const sectionHead = (t: string, trailing?: RoleNode) =>
 
 const planRow = (name: string, initials: string, first = false) =>
   listRow({
-    lead: thumb({ initials, label: name }),
+    lead: thumb({ initials, label: name, color: entityColour(name) }),
     title: name,
     subtitle: [icon("play", "sm"), "Active"],
     actions: first ? [button("Open", "ghost"), iconButton("more", "More", "ghost")] : undefined,
@@ -248,11 +257,9 @@ const templateRow = (name: string, edited: string, withActions = false) =>
   });
 
 const kbCard = (title: string, description: string) =>
-  surface("card", [thumb({ shape: "circle", glyph: "archive", label: title }), text(title, { size: "lg", weight: "medium" }), text(description, { variant: "muted", size: "md" })], {
-    dir: "column",
-    gap: 16,
-    style: { flex: 1, padding: 16, boxSizing: "border-box" },
-  });
+  node("Card", { style: { flex: 1 } }, [
+    stack([thumb({ glyph: "archive", label: title, color: "blue" }), text(title, { size: "lg", weight: "medium" }), text(description, { variant: "muted", size: "md" })], { dir: "column", gap: 16 }),
+  ]);
 
 const dashboardColumn = stack(
   [
@@ -301,7 +308,7 @@ const optionRow = (value: string, label: string, indent = false) =>
 
 const member = (name: string, ago: string, email: string) =>
   listRow({
-    lead: thumb({ shape: "circle", initials: name[0], label: name }),
+    lead: thumb({ shape: "circle", initials: name[0], label: name, color: entityColour(name), image: name === "Tomasz Keaton" ? PHOTO : undefined }),
     title: name,
     subtitle: [email],
     actions: [button([ago ? "Admin" : "Admin", icon("chevron-down", "sm")], "ghost"), iconButton("more", "More", "ghost")],
@@ -316,7 +323,7 @@ const drawerPanel = node("DrawerPortal", { container: { $frame: true } }, [
       style: { position: "sticky", top: 0, zIndex: 1, padding: [16, 24] },
     }),
     node("TabsRoot", { defaultValue: "members", style: { padding: [0, 24, 24] } }, [
-      node("TabsList", undefined, ["Profile", "Company", "Members", "Attributes", "Billing"].map((t) => node("TabsTab", { value: t.toLowerCase(), style: { flex: 1 } }, t))),
+      node("TabsList", { fullWidth: true }, ["Profile", "Company", "Members", "Attributes", "Billing"].map((t) => node("TabsTab", { value: t.toLowerCase(), style: { flex: 1 } }, t))),
       node("TabsPanel", { value: "members" }, [
         stack(
           [

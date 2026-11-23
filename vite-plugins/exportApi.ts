@@ -5,6 +5,7 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { readJsonBody, sendJson } from "./httpUtil.ts";
 import { readWorkspace, requireApp } from "./workspace/config.mjs";
+import { loadRenderConfig } from "./workspace/generate.mjs";
 import { describeAppLink } from "./workspace/appLink.mjs";
 import { createProjects, type Project } from "./projects.ts";
 
@@ -214,6 +215,53 @@ export function exportApiPlugin(toolRoot: string): Plugin {
           sendJson(res, 400, { ok: false, error: err?.message ?? String(err) });
         }
       });
+      // Assets a screen points at (`/demo/avatar.webp`) are looked for in the project's own
+      // `<project folder>/public/`, then in the design system's public folders (the render-config's
+      // `theme.publicDirs`, e.g. its sandbox's demo images), so nothing has to be copied into this
+      // repo. Only pictures and fonts are served this way.
+      const designSystemPublicDirs = (): string[] => {
+        try {
+          const { config } = readWorkspace(toolRoot);
+          if (!config) return [];
+          const dirs = (loadRenderConfig(config)?.theme?.publicDirs ?? []) as string[];
+          return dirs.map((d) => path.join(config.designSystem.path, d));
+        } catch {
+          return [];
+        }
+      };
+      const ASSET_TYPES: Record<string, string> = {
+        ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".gif": "image/gif",
+        ".svg": "image/svg+xml", ".avif": "image/avif", ".ico": "image/x-icon", ".woff2": "font/woff2", ".woff": "font/woff",
+      };
+      server.middlewares.use(async (req, res, next) => {
+        try {
+          if ((req.method !== "GET" && req.method !== "HEAD") || !req.url) return next();
+          const pathname = decodeURIComponent(new URL(req.url, "http://canvas.local").pathname);
+          const type = ASSET_TYPES[path.extname(pathname).toLowerCase()];
+          if (!type || pathname.startsWith("/@") || pathname.startsWith("/src/") || pathname.startsWith("/node_modules/")) return next();
+          // Prefer the project this request names; else any project that has the file.
+          const wanted = projects.resolve(req.url);
+          const { list } = projects.list();
+          const roots = [
+            ...[wanted, ...list.filter((p) => p.id !== wanted.id)].flatMap((project) => project.dirs.map((dir) => path.join(dir, "public"))),
+            ...designSystemPublicDirs(),
+          ];
+          for (const root of roots) {
+            const file = path.join(root, pathname);
+            if (!file.startsWith(root + path.sep)) continue;
+            const body = await fs.readFile(file).catch(() => null);
+            if (!body) continue;
+            res.statusCode = 200;
+            res.setHeader("Content-Type", type);
+            res.setHeader("Cache-Control", "no-cache");
+            return res.end(req.method === "HEAD" ? undefined : body);
+          }
+          next();
+        } catch {
+          next();
+        }
+      });
+
       // The copy/paste clipboard: shared by every project and every canvas on this machine, so a
       // component copied in one project can be pasted in another.
       server.middlewares.use("/api/clipboard", async (req, res) => {

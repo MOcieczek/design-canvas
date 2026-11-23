@@ -98,17 +98,11 @@ body {
   will resurface and need a config-driven (not blanket) fix.
 */
 
-/*
-  Edit mode: the pointer over a frame's contents is a pen — you're editing, not using. A cursor
-  image can't read CSS variables, so its colors are fixed (dark pen on a white halo, readable on
-  any background); the hotspot is the pen's tip. crosshair is the fallback.
-*/
+/* Edit mode: a frame's contents are selected, not used: the regular arrow, not the pointing hand
+   a button would show. (Placed items on a sketch show the move cursor, below.) */
 .edit-cursor,
 .edit-cursor * {
-  cursor:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg stroke='white' stroke-width='4.5'%3E%3Cpath d='M14.363 5.652l1.48-1.48a2 2 0 012.829 0l1.414 1.414a2 2 0 010 2.828l-1.48 1.48m-4.243-4.242l-9.616 9.615a2 2 0 00-.578 1.238l-.242 2.74a1 1 0 001.084 1.085l2.74-.242a2 2 0 001.24-.578l9.615-9.616m-4.243-4.242l4.243 4.242'/%3E%3C/g%3E%3Cg stroke='%2318181b' stroke-width='1.8'%3E%3Cpath d='M14.363 5.652l1.48-1.48a2 2 0 012.829 0l1.414 1.414a2 2 0 010 2.828l-1.48 1.48m-4.243-4.242l-9.616 9.615a2 2 0 00-.578 1.238l-.242 2.74a1 1 0 001.084 1.085l2.74-.242a2 2 0 001.24-.578l9.615-9.616m-4.243-4.242l4.243 4.242'/%3E%3C/g%3E%3C/svg%3E")
-      3 21,
-    crosshair !important;
+  cursor: default !important;
 }
 
 /* Holding Space turns the whole canvas into a hand, frames included. */

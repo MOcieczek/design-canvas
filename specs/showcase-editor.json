@@ -45,7 +45,27 @@
             },
             "children": [
               {
-                "component": "ThumbnailRoot"
+                "component": "ThumbnailRoot",
+                "props": {
+                  "aria-label": "Project"
+                },
+                "children": [
+                  {
+                    "component": "ThumbnailImage",
+                    "props": {
+                      "src": "/demo/skeptic-icon.png",
+                      "alt": "Project"
+                    }
+                  },
+                  {
+                    "component": "ThumbnailFallback",
+                    "children": [
+                      {
+                        "component": "icon:Page"
+                      }
+                    ]
+                  }
+                ]
               },
               {
                 "component": "PopoverRoot",
@@ -217,7 +237,7 @@
                               },
                               "children": [
                                 {
-                                  "component": "icon:Star"
+                                  "component": "icon:Settings"
                                 }
                               ]
                             }
@@ -403,21 +423,14 @@
         ]
       },
       {
-        "component": "Stack",
+        "component": "Toolbar",
         "props": {
           "style": {
-            "background": "var(--sk-color-surface)",
-            "borderRadius": "var(--sk-radius-full)",
-            "boxShadow": "var(--sk-shadow-level-3)",
-            "gap": "var(--sk-space-4)",
             "position": "absolute",
             "bottom": "var(--sk-space-8)",
             "left": "50%",
-            "transform": "translateX(-50%)",
-            "padding": "var(--sk-space-4) var(--sk-space-6)"
-          },
-          "direction": "row",
-          "align": "center"
+            "transform": "translateX(-50%)"
+          }
         },
         "children": [
           {

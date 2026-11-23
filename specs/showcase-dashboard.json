@@ -58,6 +58,13 @@
                     },
                     "children": [
                       {
+                        "component": "ThumbnailImage",
+                        "props": {
+                          "src": "/demo/skeptic-icon.png",
+                          "alt": "Skeptic"
+                        }
+                      },
+                      {
                         "component": "ThumbnailFallback",
                         "children": [
                           {
@@ -131,9 +138,17 @@
                     "component": "ThumbnailRoot",
                     "props": {
                       "shape": "circle",
-                      "aria-label": "Tomasz Keaton"
+                      "color": "teal",
+                      "aria-label": "T"
                     },
                     "children": [
+                      {
+                        "component": "ThumbnailImage",
+                        "props": {
+                          "src": "/demo/avatar.webp",
+                          "alt": "T"
+                        }
+                      },
                       {
                         "component": "ThumbnailFallback",
                         "children": "T"
@@ -265,7 +280,7 @@
                                       "variant": "muted",
                                       "size": "md"
                                     },
-                                    "children": "\u00b7"
+                                    "children": "·"
                                   },
                                   {
                                     "component": "Text",
@@ -322,6 +337,7 @@
                                   {
                                     "component": "ThumbnailRoot",
                                     "props": {
+                                      "color": "pink",
                                       "aria-label": "Onboarding plan for Brightwell Ltd"
                                     },
                                     "children": [
@@ -442,6 +458,7 @@
                                   {
                                     "component": "ThumbnailRoot",
                                     "props": {
+                                      "color": "blue",
                                       "aria-label": "Onboarding plan for Harbor & Finch"
                                     },
                                     "children": [
@@ -520,6 +537,7 @@
                                   {
                                     "component": "ThumbnailRoot",
                                     "props": {
+                                      "color": "yellow",
                                       "aria-label": "Onboarding plan for Lumen Works"
                                     },
                                     "children": [
@@ -626,100 +644,110 @@
                             },
                             "children": [
                               {
-                                "component": "Stack",
+                                "component": "Card",
                                 "props": {
                                   "style": {
-                                    "border": "1px solid var(--sk-color-border-subtle)",
-                                    "borderRadius": "var(--sk-radius-xxl)",
-                                    "gap": "var(--sk-space-6)",
-                                    "flex": 1,
-                                    "padding": "var(--sk-space-6)",
-                                    "boxSizing": "border-box"
-                                  },
-                                  "direction": "column"
+                                    "flex": 1
+                                  }
                                 },
                                 "children": [
                                   {
-                                    "component": "ThumbnailRoot",
+                                    "component": "Stack",
                                     "props": {
-                                      "shape": "circle",
-                                      "aria-label": "How to use templates"
+                                      "direction": "column",
+                                      "style": {
+                                        "gap": "var(--sk-space-6)"
+                                      }
                                     },
                                     "children": [
                                       {
-                                        "component": "ThumbnailFallback",
+                                        "component": "ThumbnailRoot",
+                                        "props": {
+                                          "color": "blue",
+                                          "aria-label": "How to use templates"
+                                        },
                                         "children": [
                                           {
-                                            "component": "icon:Archive"
+                                            "component": "ThumbnailFallback",
+                                            "children": [
+                                              {
+                                                "component": "icon:Archive"
+                                              }
+                                            ]
                                           }
                                         ]
+                                      },
+                                      {
+                                        "component": "Text",
+                                        "props": {
+                                          "size": "lg",
+                                          "weight": "medium"
+                                        },
+                                        "children": "How to use templates"
+                                      },
+                                      {
+                                        "component": "Text",
+                                        "props": {
+                                          "variant": "muted",
+                                          "size": "md"
+                                        },
+                                        "children": "A few best practices for getting the most out of Skeptic templates."
                                       }
                                     ]
-                                  },
-                                  {
-                                    "component": "Text",
-                                    "props": {
-                                      "size": "lg",
-                                      "weight": "medium"
-                                    },
-                                    "children": "How to use templates"
-                                  },
-                                  {
-                                    "component": "Text",
-                                    "props": {
-                                      "variant": "muted",
-                                      "size": "md"
-                                    },
-                                    "children": "A few best practices for getting the most out of Skeptic templates."
                                   }
                                 ]
                               },
                               {
-                                "component": "Stack",
+                                "component": "Card",
                                 "props": {
                                   "style": {
-                                    "border": "1px solid var(--sk-color-border-subtle)",
-                                    "borderRadius": "var(--sk-radius-xxl)",
-                                    "gap": "var(--sk-space-6)",
-                                    "flex": 1,
-                                    "padding": "var(--sk-space-6)",
-                                    "boxSizing": "border-box"
-                                  },
-                                  "direction": "column"
+                                    "flex": 1
+                                  }
                                 },
                                 "children": [
                                   {
-                                    "component": "ThumbnailRoot",
+                                    "component": "Stack",
                                     "props": {
-                                      "shape": "circle",
-                                      "aria-label": "Invite your people"
+                                      "direction": "column",
+                                      "style": {
+                                        "gap": "var(--sk-space-6)"
+                                      }
                                     },
                                     "children": [
                                       {
-                                        "component": "ThumbnailFallback",
+                                        "component": "ThumbnailRoot",
+                                        "props": {
+                                          "color": "blue",
+                                          "aria-label": "Invite your people"
+                                        },
                                         "children": [
                                           {
-                                            "component": "icon:Archive"
+                                            "component": "ThumbnailFallback",
+                                            "children": [
+                                              {
+                                                "component": "icon:Archive"
+                                              }
+                                            ]
                                           }
                                         ]
+                                      },
+                                      {
+                                        "component": "Text",
+                                        "props": {
+                                          "size": "lg",
+                                          "weight": "medium"
+                                        },
+                                        "children": "Invite your people"
+                                      },
+                                      {
+                                        "component": "Text",
+                                        "props": {
+                                          "variant": "muted",
+                                          "size": "md"
+                                        },
+                                        "children": "Share a plan with the people who need to follow it."
                                       }
                                     ]
-                                  },
-                                  {
-                                    "component": "Text",
-                                    "props": {
-                                      "size": "lg",
-                                      "weight": "medium"
-                                    },
-                                    "children": "Invite your people"
-                                  },
-                                  {
-                                    "component": "Text",
-                                    "props": {
-                                      "variant": "muted",
-                                      "size": "md"
-                                    },
-                                    "children": "Share a plan with the people who need to follow it."
                                   }
                                 ]
                               },
@@ -888,7 +916,7 @@
                                               "variant": "muted",
                                               "size": "md"
                                             },
-                                            "children": "\u00b7"
+                                            "children": "·"
                                           },
                                           {
                                             "component": "Text",
@@ -975,7 +1003,7 @@
                                               "variant": "muted",
                                               "size": "md"
                                             },
-                                            "children": "\u00b7"
+                                            "children": "·"
                                           },
                                           {
                                             "component": "Text",
@@ -1126,7 +1154,7 @@
                                               "variant": "muted",
                                               "size": "md"
                                             },
-                                            "children": "\u00b7"
+                                            "children": "·"
                                           },
                                           {
                                             "component": "Text",
@@ -1239,6 +1267,9 @@
                 "children": [
                   {
                     "component": "TabsList",
+                    "props": {
+                      "fullWidth": true
+                    },
                     "children": [
                       {
                         "component": "TabsTab",
@@ -1348,7 +1379,7 @@
                                     "component": "TextField",
                                     "props": {
                                       "aria-label": "Email",
-                                      "placeholder": "name@skeptic.com",
+                                      "placeholder": "name@company.com",
                                       "style": {
                                         "flex": 1
                                       }
@@ -1408,6 +1439,7 @@
                                     "component": "ThumbnailRoot",
                                     "props": {
                                       "shape": "circle",
+                                      "color": "purple",
                                       "aria-label": "Aiko Devereux"
                                     },
                                     "children": [
@@ -1531,9 +1563,17 @@
                                     "component": "ThumbnailRoot",
                                     "props": {
                                       "shape": "circle",
+                                      "color": "yellow",
                                       "aria-label": "Tomasz Keaton"
                                     },
                                     "children": [
+                                      {
+                                        "component": "ThumbnailImage",
+                                        "props": {
+                                          "src": "/demo/avatar.webp",
+                                          "alt": "Tomasz Keaton"
+                                        }
+                                      },
                                       {
                                         "component": "ThumbnailFallback",
                                         "children": "T"
