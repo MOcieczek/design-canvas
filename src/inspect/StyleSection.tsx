@@ -77,9 +77,13 @@ export function StyleSection({ specId, path, component, style, onChange }: { spe
   const [defaults, setDefaults] = useState<Record<string, string[]>>({});
   useEffect(() => {
     const found = elementOf(specId, path);
-    if (!found) return setDefaults({});
-    const wanted = Object.fromEntries(FIELDS.flatMap((g) => g.fields).map((f) => [f.key, f.props]));
-    setDefaults(defaultTokens(found.el, wanted, known, ["color", "font"], found.frame ?? undefined));
+    let next: Record<string, string[]> = {};
+    if (found) {
+      const wanted = Object.fromEntries(FIELDS.flatMap((g) => g.fields).map((f) => [f.key, f.props]));
+      next = defaultTokens(found.el, wanted, known, ["color", "font"], found.frame ?? undefined);
+    }
+    // Only a different answer re-renders (an equal one is a new object, and would loop).
+    setDefaults((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
   }, [specId, path, component, known]);
 
   const apply = (field: Field, cssVar: string | null) => {
