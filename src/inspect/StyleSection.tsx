@@ -86,10 +86,35 @@ export function StyleSection({ specId, path, component, style, onChange }: { spe
     setDefaults((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
   }, [specId, path, component, known]);
 
+  // A border colour shows only if there is a border. Where the component draws none, give it a
+  // hairline along with the colour (and take it away again when the colour is reset).
+  const applyBorderBox = (next: Record<string, unknown>, coloured: boolean) => {
+    if (!coloured) {
+      if (next.borderStyle === "solid" && next.borderWidth === 1) {
+        delete next.borderStyle;
+        delete next.borderWidth;
+        if (next.borderRadius === "inherit") delete next.borderRadius;
+      }
+      return;
+    }
+    const el = elementOf(specId, path)?.el;
+    if (!el || next.border !== undefined || next.borderWidth !== undefined) return;
+    const own = getComputedStyle(el);
+    if (own.borderTopStyle !== "none" && parseFloat(own.borderTopWidth) > 0) return;
+    next.borderStyle = "solid";
+    next.borderWidth = 1;
+    // Inside a rounded box that clips (a Thumbnail's image), follow its corners or they are cut off.
+    const parent = el.parentElement ? getComputedStyle(el.parentElement) : null;
+    if (next.borderRadius === undefined && parseFloat(own.borderTopLeftRadius) === 0 && parent && parent.overflow === "hidden" && parseFloat(parent.borderTopLeftRadius) > 0) {
+      next.borderRadius = "inherit";
+    }
+  };
+
   const apply = (field: Field, cssVar: string | null) => {
     const next = { ...style };
     if (cssVar) next[field.key] = asVar(cssVar);
     else delete next[field.key];
+    if (field.key === "borderColor") applyBorderBox(next, !!cssVar);
     if (field.kind === "typography") {
       // A type style may come with its own tracking (--*-letter-spacing-<name>).
       const tracking = cssVar ? cssVar.replace(/^(--[a-z0-9]+)-typography-/, "$1-letter-spacing-") : "";
