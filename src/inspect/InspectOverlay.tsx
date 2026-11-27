@@ -73,9 +73,8 @@ export function InspectOverlay({ containerRef, specs }: { containerRef: RefObjec
         height: box.height,
         pointerEvents: "none",
         zIndex: 15,
-        outline: `${strong ? 2 : 1}px ${strong ? "solid" : "dashed"} var(--color-accent-cyan)`,
+        outline: `1px ${strong ? "solid" : "dashed"} var(--color-selection)`,
         outlineOffset: -1,
-        borderRadius: "var(--sk-radius-sm, 4px)",
       }}
     >
       {strong && (
@@ -85,8 +84,8 @@ export function InspectOverlay({ containerRef, specs }: { containerRef: RefObjec
             left: -1,
             bottom: "100%",
             padding: "0 var(--sk-space-3, 6px)",
-            background: "var(--color-accent-cyan)",
-            color: "var(--sk-color-fg-inverse, #fff)",
+            background: "var(--color-selection)",
+            color: "var(--sk-color-swatch-blue-fg, #fff)",
             borderRadius: "var(--sk-radius-sm, 4px) var(--sk-radius-sm, 4px) 0 0",
             whiteSpace: "nowrap",
           }}

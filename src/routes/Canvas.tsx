@@ -1,5 +1,6 @@
 import { copyNode, pasteNode } from "../create/clipboard";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
+import { flushSync } from "react-dom";
 import { commitRoot, forgetSpec, redo, undo, useSpecs, useSpecScope, useSpecsLoaded } from "../spec/store";
 import { removeNode, parsePath } from "../spec/ops";
 import { seedExamples, syncExamples } from "../showcase";
@@ -17,6 +18,7 @@ import {
   MIN_FRAME_HEIGHT,
 } from "../canvas/SpecCard";
 import { ConfirmDeleteDialog } from "../canvas/ConfirmDeleteDialog";
+import { FrameSelection, type Corner, type FrameSelectionHandle } from "../canvas/FrameSelection";
 import { useSelection } from "../state/selection";
 import { projectKey } from "../spec/project";
 import { saveViewState, serverViewState, useViewStateLoaded } from "../spec/viewState";
@@ -44,6 +46,8 @@ const MAX_ZOOM = 4;
 // continuous zoom regardless of whether the delta came from a small mouse-
 // wheel notch or a big trackpad-pinch jump.
 const ZOOM_WHEEL_SPEED = 0.002;
+/** How far (screen px) a press has to travel before it is a drag and not a click. */
+const DRAG_THRESHOLD = 3;
 
 function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
@@ -55,9 +59,21 @@ type Layout = Record<string, Frame>;
 
 type DragState =
   | { type: "pan"; startMouse: Point; startPan: Point }
-  | { type: "card"; id: string; startMouse: Point; startPos: Point }
-  | { type: "resize"; id: string; startMouse: Point; startSize: { width: number; height: number } }
+  | { type: "card"; id: string; startMouse: Point; mouse: Point; moved: boolean; startPos: Point; card: HTMLElement }
+  | { type: "resize"; id: string; startMouse: Point; mouse: Point; moved: boolean; startFrame: Frame; corner: Corner }
   | null;
+
+/** The frame with one corner moved by (dx, dy); the opposite corner stays put. */
+function resized(start: Frame, corner: Corner, dx: number, dy: number): Frame {
+  const width = Math.max(MIN_FRAME_WIDTH, start.width + corner.x * dx);
+  const height = Math.max(MIN_FRAME_HEIGHT, start.height + corner.y * dy);
+  return {
+    x: corner.x < 0 ? start.x + start.width - width : start.x,
+    y: corner.y < 0 ? start.y + start.height - height : start.y,
+    width,
+    height,
+  };
+}
 
 function loadJSON<T>(key: string, fallback: T): T {
   try {
@@ -162,9 +178,12 @@ function CanvasView() {
   const worldRef = useRef<HTMLDivElement>(null);
   const settleTimer = useRef<number | undefined>(undefined);
 
+  const selectionRef = useRef<FrameSelectionHandle>(null);
+
   const applyTransform = useCallback(() => {
     const world = worldRef.current;
     if (world) world.style.transform = `translate(${panRef.current.x}px, ${panRef.current.y}px) scale(${zoomRef.current})`;
+    selectionRef.current?.sync();
   }, []);
 
   const setView = useCallback(
@@ -243,6 +262,8 @@ function CanvasView() {
   }, [pendingDelete, setSelectedSpecId]);
 
   useEffect(() => {
+    // A resize changes the layout every animation frame: save once, when it ends.
+    if (dragRef.current?.type === "resize") return;
     localStorage.setItem(LAYOUT_KEY(), JSON.stringify(layout));
     saveViewState({ layout });
   }, [layout]);
@@ -269,7 +290,7 @@ function CanvasView() {
 
   const handleBackgroundMouseDown = useCallback(
     (e: ReactMouseEvent) => {
-      if (e.target !== e.currentTarget) return;
+      if (e.target !== e.currentTarget || e.button !== 0) return;
       cancelAnim();
       dragRef.current = { type: "pan", startMouse: { x: e.clientX, y: e.clientY }, startPan: panRef.current };
       setSelectedSpecId(null);
@@ -326,30 +347,29 @@ function CanvasView() {
 
   const handleCardHandleMouseDown = useCallback(
     (id: string, e: ReactMouseEvent) => {
+      if (e.button !== 0) return;
       e.stopPropagation();
-      dragRef.current = {
-        type: "card",
-        id,
-        startMouse: { x: e.clientX, y: e.clientY },
-        startPos: { x: layoutRef.current[id].x, y: layoutRef.current[id].y },
-      };
+      const card = (e.currentTarget as HTMLElement).parentElement;
+      if (!card) return;
+      const mouse = { x: e.clientX, y: e.clientY };
+      const { x, y } = layoutRef.current[id];
+      dragRef.current = { type: "card", id, card, startMouse: mouse, mouse, moved: false, startPos: { x, y } };
       setSelectedSpecId(id);
+      setSelectedNode(null); // the frame itself is what's selected now, not a component in it
     },
-    [setSelectedSpecId],
+    [setSelectedSpecId, setSelectedNode],
   );
 
   const handleResizeMouseDown = useCallback(
-    (id: string, e: ReactMouseEvent) => {
+    (id: string, corner: Corner, e: ReactMouseEvent) => {
+      if (e.button !== 0) return;
+      e.preventDefault();
       e.stopPropagation();
-      dragRef.current = {
-        type: "resize",
-        id,
-        startMouse: { x: e.clientX, y: e.clientY },
-        startSize: { width: layoutRef.current[id].width, height: layoutRef.current[id].height },
-      };
-      setSelectedSpecId(id);
+      cancelAnim();
+      const mouse = { x: e.clientX, y: e.clientY };
+      dragRef.current = { type: "resize", id, corner, startMouse: mouse, mouse, moved: false, startFrame: layoutRef.current[id] };
     },
-    [setSelectedSpecId],
+    [cancelAnim],
   );
 
   const handleDeleteClick = useCallback((spec: Spec) => setPendingDelete(spec), []);
@@ -378,45 +398,88 @@ function CanvasView() {
     [animateTo, setSelectedSpecId],
   );
 
+  // Dragging a frame writes only a transform on that one card, once per animation frame; React
+  // hears about the new position on release. (Resizing has to reflow the contents, so it does go
+  // through state, at the same once-per-frame pace.) The listeners are capture-phase pointer
+  // events: a frame in edit mode swallows the release, and the drag must still see it.
   useEffect(() => {
-    function onMove(e: globalThis.MouseEvent) {
+    let raf: number | undefined;
+
+    /** How far the pointer has gone, in content units; null while it is still just a click. */
+    function travelled(drag: Exclude<DragState, null | { type: "pan" }>): Point | null {
+      const dx = drag.mouse.x - drag.startMouse.x;
+      const dy = drag.mouse.y - drag.startMouse.y;
+      if (!drag.moved && Math.hypot(dx, dy) < DRAG_THRESHOLD) return null;
+      drag.moved = true;
+      // Screen-space delta -> content-space delta: at 2x zoom, 10px of mouse is 5 content units.
+      return { x: dx / zoomRef.current, y: dy / zoomRef.current };
+    }
+
+    function paint() {
+      raf = undefined;
       const drag = dragRef.current;
-      if (!drag) return;
-      // Screen-space delta -> content-space delta. Panning stays in screen
-      // pixels (pan IS a screen-space offset, independent of zoom), but
-      // card position/size live in content space — at 2x zoom, a 10px
-      // mouse move should only move a card by 5 content units, or dragging
-      // feels off-speed from the cursor the moment you're zoomed at all.
-      const dx = e.clientX - drag.startMouse.x;
-      const dy = e.clientY - drag.startMouse.y;
-      if (drag.type === "pan") {
-        setView({ x: drag.startPan.x + dx, y: drag.startPan.y + dy }, zoomRef.current);
-      } else if (drag.type === "card") {
-        const z = zoomRef.current;
-        setLayout((prev) => ({
-          ...prev,
-          [drag.id]: { ...prev[drag.id], x: drag.startPos.x + dx / z, y: drag.startPos.y + dy / z },
-        }));
-      } else if (drag.type === "resize") {
-        const z = zoomRef.current;
-        setLayout((prev) => ({
-          ...prev,
-          [drag.id]: {
-            ...prev[drag.id],
-            width: Math.max(MIN_FRAME_WIDTH, drag.startSize.width + dx / z),
-            height: Math.max(MIN_FRAME_HEIGHT, drag.startSize.height + dy / z),
-          },
-        }));
+      if (!drag || drag.type === "pan") return;
+      const by = travelled(drag);
+      if (!by) return;
+      if (drag.type === "card") {
+        drag.card.style.willChange = "transform";
+        drag.card.style.transform = `translate3d(${by.x}px, ${by.y}px, 0)`;
+        selectionRef.current?.sync();
+      } else {
+        setLayout((prev) => ({ ...prev, [drag.id]: resized(drag.startFrame, drag.corner, by.x, by.y) }));
       }
     }
-    function onUp() {
+
+    function end() {
+      const drag = dragRef.current;
+      if (!drag) return;
+      if (raf !== undefined) cancelAnimationFrame(raf);
+      raf = undefined;
       dragRef.current = null;
+      if (drag.type === "pan") return;
+      const by = travelled(drag);
+      if (!by) return;
+      if (drag.type === "card") {
+        // Render the new left/top before dropping the transform, so both change in one paint.
+        flushSync(() => setLayout((prev) => ({ ...prev, [drag.id]: { ...prev[drag.id], x: drag.startPos.x + by.x, y: drag.startPos.y + by.y } })));
+        drag.card.style.transform = "";
+        drag.card.style.willChange = "";
+        selectionRef.current?.sync();
+      } else {
+        setLayout((prev) => ({ ...prev, [drag.id]: resized(drag.startFrame, drag.corner, by.x, by.y) }));
+      }
     }
-    window.addEventListener("mousemove", onMove);
-    window.addEventListener("mouseup", onUp);
+
+    function onMove(e: PointerEvent) {
+      const drag = dragRef.current;
+      if (!drag) return;
+      if (e.buttons === 0) return end(); // the release was lost (outside the window, a dialog)
+      const mouse = { x: e.clientX, y: e.clientY };
+      if (drag.type === "pan") {
+        // Panning stays in screen pixels: pan is a screen-space offset, independent of zoom.
+        setView({ x: drag.startPan.x + mouse.x - drag.startMouse.x, y: drag.startPan.y + mouse.y - drag.startMouse.y }, zoomRef.current);
+        return;
+      }
+      drag.mouse = mouse;
+      if (raf === undefined) raf = requestAnimationFrame(paint);
+    }
+
+    function onUp(e: PointerEvent) {
+      const drag = dragRef.current;
+      if (drag && drag.type !== "pan") drag.mouse = { x: e.clientX, y: e.clientY };
+      end();
+    }
+
+    window.addEventListener("pointermove", onMove, true);
+    window.addEventListener("pointerup", onUp, true);
+    window.addEventListener("pointercancel", end, true);
+    window.addEventListener("blur", end);
     return () => {
-      window.removeEventListener("mousemove", onMove);
-      window.removeEventListener("mouseup", onUp);
+      if (raf !== undefined) cancelAnimationFrame(raf);
+      window.removeEventListener("pointermove", onMove, true);
+      window.removeEventListener("pointerup", onUp, true);
+      window.removeEventListener("pointercancel", end, true);
+      window.removeEventListener("blur", end);
     };
   }, [setView]);
 
@@ -693,7 +756,6 @@ function CanvasView() {
               live={mounted.has(spec.id)}
               selected={selectedSpecId === spec.id}
               onHandleMouseDown={handleCardHandleMouseDown}
-              onResizeMouseDown={handleResizeMouseDown}
               onDeleteClick={handleDeleteClick}
               onHeaderDoubleClick={handleHeaderDoubleClick}
               onCompose={requestCompose}
@@ -711,6 +773,18 @@ function CanvasView() {
             {scope === "canvas" && <Button onClick={() => void seedExamples()}>Add example screens</Button>}
           </Stack>
         </div>
+      )}
+
+      {/* With a component picked (edit mode) its own outline is the selection, not the frame's. */}
+      {selectedSpecId && layout[selectedSpecId] && !(editMode && selectedNode) && (
+        <FrameSelection
+          ref={selectionRef}
+          containerRef={containerRef}
+          specId={selectedSpecId}
+          width={layout[selectedSpecId].width}
+          height={layout[selectedSpecId].height}
+          onResizeMouseDown={handleResizeMouseDown}
+        />
       )}
 
       {editMode && <InspectOverlay containerRef={containerRef} specs={specs} />}

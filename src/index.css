@@ -47,6 +47,9 @@
   --color-accent-aqua: var(--sk-color-primary, #18181b);
   --color-accent-steel: var(--sk-color-fg-muted, #71717a);
   --color-success: var(--sk-color-fg-success, #16a34a);
+  /* What is selected on the canvas: outlines and handles, and the frame's name. */
+  --color-selection: var(--sk-color-swatch-blue-bg, #2563eb);
+  --color-selection-text: var(--sk-color-label-blue-fg, #1d4ed8);
 
   --shadow-panel: var(--sk-shadow-level-3, 0px 12px 40px -12px rgba(36, 30, 72, 0.16), 0px 1px 2px 0px rgba(36, 30, 72, 0.06));
   --shadow-small: var(--sk-shadow-xs, 0px 1px 2px 0px rgba(0, 0, 0, 0.04));
