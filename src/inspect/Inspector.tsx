@@ -1,16 +1,15 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   getComponent,
   getFamilyOf,
   ICON_PREFIX,
   listComponentNames,
-  listIconNames,
   loadComponentInfo,
   type ComponentInfo,
   type PropSpec,
 } from "../ds/registry";
-import { canRedo, canUndo, commitRoot, redo, undo } from "../spec/store";
-import { getNode, parsePath, pathKey, removeNode, replaceComponent, setChildText, setProp, setSketch, setText, type NodePath } from "../spec/ops";
+import { canRedo, canUndo, commitRoot, getSpecs, redo, undo } from "../spec/store";
+import { getNode, parsePath, pathKey, removeNode, replaceComponent, setChildText, setProp, setSketch, setText, updateNode, type NodePath } from "../spec/ops";
 import { isSlotProp, type Spec, type SpecNode } from "../spec/types";
 import { useSelection } from "../state/selection";
 import { PanelShell } from "./PanelShell";
@@ -18,15 +17,14 @@ import { DsSelect } from "../components/DsSelect";
 import { Row, Section } from "./controls";
 import { StyleSection } from "./StyleSection";
 import { OtherProps } from "./OtherProps";
+import { IconPicker } from "./IconPicker";
+import { ButtonIconRows } from "./ButtonIconRows";
+import { setIconOnly } from "./buttonIcons";
+import { ImageSection } from "./ImageSection";
+import { imageSource, imageTarget, removeImage, setImageSource, type ImageTarget } from "./imageTarget";
 import { afterVariantChange, findPart, ownerOf } from "./variants";
 import {
   Button,
-  Icon,
-  PopoverPopup,
-  PopoverPortal,
-  PopoverPositioner,
-  PopoverRoot,
-  Search,
   Stack,
   Switch,
   Text,
@@ -68,83 +66,6 @@ function HistoryButton({ icon, label, disabled, onClick }: { icon: string; label
     <Button icon label={label} variant="ghost" size="sm" disabled={disabled} onClick={onClick}>
       {Glyph ? <Glyph /> : label}
     </Button>
-  );
-}
-
-/**
- * Pick an icon from the design system's own icon library. Nothing is listed
- * until you start typing: the matches then open in a popover under the search
- * field, and choosing one closes it.
- */
-function IconPicker({ current, onPick }: { current?: string; onPick: (icon: string) => void }) {
-  const [query, setQuery] = useState("");
-  const [open, setOpen] = useState(false);
-  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
-  const names = useMemo(() => listIconNames(), []);
-  const results = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return [];
-    // Best matches first: names starting with the query, then any that contain it.
-    const rank = (n: string) => (displayName(n).toLowerCase().startsWith(q) ? 0 : 1);
-    return names
-      .filter((n) => displayName(n).toLowerCase().includes(q))
-      .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b))
-      .slice(0, 40);
-  }, [names, query]);
-
-  const pick = (name: string) => {
-    onPick(name);
-    setQuery("");
-    setOpen(false);
-  };
-
-  return (
-    <Stack gap="5">
-      <div ref={setAnchor}>
-        <Search
-          label="Search icons"
-          placeholder={`Search ${names.length} icons`}
-          value={query}
-          onChange={(e: { target: { value: string } }) => {
-            setQuery(e.target.value);
-            setOpen(e.target.value.trim().length > 0);
-          }}
-        />
-      </div>
-      <PopoverRoot
-        open={open}
-        onOpenChange={(next: boolean, details?: { reason?: string }) => {
-          // Clicking back into the search field isn't "outside"; only Esc closes it.
-          if (!next && details?.reason === "outside-press") return;
-          setOpen(next);
-        }}
-      >
-        <PopoverPortal>
-          <PopoverPositioner anchor={anchor} side="bottom" align="start" sideOffset={8}>
-            <PopoverPopup initialFocus={false} aria-label="Matching icons" style={{ width: anchor?.offsetWidth ?? 280 }}>
-              <Stack gap="1" style={{ maxHeight: 280, overflowY: "auto" }}>
-                {results.map((name) => {
-                  const Glyph = getComponent(name)!;
-                  return (
-                    <Button key={name} variant={name === current ? "secondary" : "ghost"} size="sm" onClick={() => pick(name)} style={{ justifyContent: "flex-start", gap: "var(--sk-space-4, 8px)" }}>
-                      <Icon size="sm">
-                        <Glyph />
-                      </Icon>
-                      {displayName(name)}
-                    </Button>
-                  );
-                })}
-                {results.length === 0 && query.trim() !== "" && (
-                  <Text size="sm" variant="muted" style={{ padding: "var(--sk-space-4, 8px)" }}>
-                    No icons match.
-                  </Text>
-                )}
-              </Stack>
-            </PopoverPopup>
-          </PopoverPositioner>
-        </PopoverPortal>
-      </PopoverRoot>
-    </Stack>
   );
 }
 
@@ -318,6 +239,13 @@ export function Inspector({ specs }: { specs: Spec[] }) {
           <Choice label={p.name} value={value === undefined ? "" : String(value)} options={p.options} onChange={(v) => apply(v === "" ? undefined : coerce(v, p.options))} />
         </Row>
       );
+    // A button's `icon` makes it icon-only, which changes what's inside it, not just the prop.
+    if (p.kind === "boolean" && p.name === "icon" && targetNode?.component === "Button")
+      return (
+        <Row key={p.name} label="icon only">
+          <Switch checked={Boolean(value)} onCheckedChange={(on: boolean) => edit(updateNode(spec.root, target, (n) => setIconOnly(n, on)))} aria-label="icon only" />
+        </Row>
+      );
     if (p.kind === "boolean")
       return (
         <Row key={p.name} label={p.name}>
@@ -378,6 +306,13 @@ export function Inspector({ specs }: { specs: Spec[] }) {
   // Nothing selected, nothing to show: the panel exists only while a component
   // is selected (clicking the canvas, Esc, or deleting it closes it).
   if (!selectedNode || !node || !spec) return null;
+
+  const picture = imageTarget(spec.root, path);
+  // A change to a thumbnail's parts moves or removes them: keep the thumbnail itself selected.
+  const editPicture = (target: ImageTarget, next: SpecNode) => {
+    edit(next);
+    if (target.kind === "thumbnail" && pathKey(target.root) !== pathKey(path)) setSelectedNode({ specId: spec.id, path: pathKey(target.root) });
+  };
 
   const TrashGlyph = getComponent(`${ICON_PREFIX}Trash`);
   const style = (node.props?.style ?? {}) as Record<string, unknown>;
@@ -452,6 +387,21 @@ export function Inspector({ specs }: { specs: Spec[] }) {
             ))}
         </Stack>
 
+          {node.component === "Button" && <ButtonIconRows node={node} onChange={(next) => edit(updateNode(spec.root, path, () => next))} />}
+          {picture && (
+            <ImageSection
+              key={`${spec.id}|${pathKey(path)}`}
+              specId={spec.id}
+              src={imageSource(spec.root, picture)}
+              // The screen may have been edited while the file was on its way.
+              onUploaded={(src, name) => {
+                const root = getSpecs().find((s) => s.id === spec.id)?.root;
+                const target = root && imageTarget(root, path);
+                if (root && target) editPicture(target, setImageSource(root, target, src, name));
+              }}
+              onRemove={() => editPicture(picture, removeImage(spec.root, picture))}
+            />
+          )}
           {!isIcon && info && info.props.length > 0 && (
             <Section title={otherOwners.length > 0 ? `Options · ${otherOwners.join(", ")}` : "Options"}>
               <Stack gap="4">{info.props.map(renderProp)}</Stack>
@@ -504,6 +454,7 @@ export function Inspector({ specs }: { specs: Spec[] }) {
               </Stack>
             </Section>
           )}
+          {!isIcon && <OtherProps accessibility props={node.props} known={ownOptions} onChange={(name, value) => edit(setProp(spec.root, path, name, value))} />}
       </>
     </PanelShell>
   );

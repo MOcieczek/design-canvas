@@ -3,12 +3,12 @@ import { createContext, useContext, useMemo, useState, type ReactNode } from "re
 /** A node inside a frame: which frame, and its path through the tree ("0.1.leadingIcon"). */
 export type NodeRef = { specId: string; path: string };
 
-export type Mode = "view" | "edit";
+export type Mode = "play" | "edit";
 
 type SelectionContextValue = {
   selectedSpecId: string | null;
   setSelectedSpecId: (id: string | null) => void;
-  /** view: use the frames. edit: clicking inside a frame selects a component instead of using
+  /** play: use the frames. edit: clicking inside a frame selects a component instead of using
    * it, with the inspector, and (on the canvas) the component panel and drag-to-place. */
   mode: Mode;
   setMode: (mode: Mode) => void;
@@ -29,7 +29,7 @@ const SelectionContext = createContext<SelectionContextValue | null>(null);
 
 export function SelectionProvider({ children }: { children: ReactNode }) {
   const [selectedSpecId, setSelectedSpecId] = useState<string | null>(null);
-  const [mode, setModeState] = useState<Mode>("view");
+  const [mode, setModeState] = useState<Mode>("play");
   const [focusRequest, setFocusRequest] = useState<string | null>(null);
   const [selectedNode, setSelectedNode] = useState<NodeRef | null>(null);
   const [hoveredNode, setHoveredNode] = useState<NodeRef | null>(null);
@@ -40,7 +40,7 @@ export function SelectionProvider({ children }: { children: ReactNode }) {
       mode,
       setMode: (next: Mode) => {
         setModeState(next);
-        if (next === "view") {
+        if (next === "play") {
           setSelectedNode(null);
           setHoveredNode(null);
         }

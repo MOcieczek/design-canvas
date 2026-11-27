@@ -4,7 +4,7 @@ import { Icon, TabsList, TabsRoot, TabsTab, Toggle, ToggleGroup } from "../ui";
 import { useSelection, type Mode } from "../state/selection";
 import { ProjectSwitcher } from "./ProjectSwitcher";
 
-/** One mode of the view / edit switch: an icon-only toggle. */
+/** One mode of the play / edit switch: an icon-only toggle. */
 function ModeToggle({ value, label, icon, fallback }: { value: string; label: string; icon: string; fallback: string }) {
   const Glyph = getComponent(`icon:${icon}`);
   return (
@@ -45,7 +45,7 @@ export function TopBar() {
         </div>
       )}
       <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-auto">
-        {/* View or edit: exactly one is always on — pressing the active one does nothing. */}
+        {/* Play or edit: exactly one is always on — pressing the active one does nothing. */}
         <ToggleGroup
           aria-label={onDesignSystem ? "Design system mode" : "Canvas mode"}
           value={[mode]}
@@ -53,7 +53,7 @@ export function TopBar() {
             if (next.length > 0) setMode(next[0] as Mode);
           }}
         >
-          <ModeToggle value="view" label="View" icon="Eye" fallback="View" />
+          <ModeToggle value="play" label="Play" icon="Play" fallback="Play" />
           <ModeToggle value="edit" label="Edit" icon="EditPencil" fallback="Edit" />
         </ToggleGroup>
       </div>

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { Plugin, ViteDevServer } from "vite";
 import { promises as fs } from "node:fs";
 import path from "node:path";
@@ -254,11 +255,47 @@ export function exportApiPlugin(toolRoot: string): Plugin {
             res.statusCode = 200;
             res.setHeader("Content-Type", type);
             res.setHeader("Cache-Control", "no-cache");
+            // An SVG opened on its own must not run scripts as the canvas.
+            if (type === "image/svg+xml") res.setHeader("Content-Security-Policy", "sandbox");
             return res.end(req.method === "HEAD" ? undefined : body);
           }
           next();
         } catch {
           next();
+        }
+      });
+
+      // An image uploaded from the inspector: written beside the screen that uses it, in that
+      // folder's `public/uploads/` (served by the handler above), named for its content.
+      const UPLOAD_TYPES: Record<string, string> = { "image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp", "image/gif": ".gif", "image/svg+xml": ".svg", "image/avif": ".avif" };
+      const UPLOAD_MAX = 10 * 1024 * 1024;
+      server.middlewares.use("/api/assets/upload", async (req, res) => {
+        if (req.method !== "POST") return sendJson(res, 405, { ok: false, error: "POST only" });
+        try {
+          // An image content type can't be sent cross-site without a preflight.
+          const ext = UPLOAD_TYPES[req.headers["content-type"] ?? ""];
+          if (!ext) return sendJson(res, 415, { ok: false, error: "Not an image type the canvas takes" });
+          const chunks: Buffer[] = [];
+          let size = 0;
+          for await (const chunk of req) {
+            size += chunk.length;
+            if (size <= UPLOAD_MAX) chunks.push(chunk);
+          }
+          if (size === 0) return sendJson(res, 400, { ok: false, error: "The file is empty" });
+          if (size > UPLOAD_MAX) return sendJson(res, 413, { ok: false, error: "The image is over 10 MB" });
+          const body = Buffer.concat(chunks);
+
+          const params = new URL(req.url ?? "/", "http://canvas.local").searchParams;
+          const project = projects.resolve(req.url);
+          const specFile = await findSpecFile(project, params.get("spec") ?? "");
+          const dir = path.join(specFile ? path.dirname(specFile) : project.dirs[0], "public", "uploads");
+          const base = (params.get("name") ?? "").replace(/\.[^.]+$/, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "").slice(0, 60) || "image";
+          const name = `${base}-${createHash("sha1").update(body).digest("hex").slice(0, 8)}${ext}`;
+          await fs.mkdir(dir, { recursive: true });
+          await fs.writeFile(path.join(dir, name), body);
+          sendJson(res, 200, { ok: true, src: `/uploads/${name}` });
+        } catch (err: any) {
+          sendJson(res, 400, { ok: false, error: err?.message ?? String(err) });
         }
       });
 

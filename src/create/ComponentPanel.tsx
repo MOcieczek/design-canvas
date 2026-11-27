@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentType } from "react";
 import { getComponent, ICON_PREFIX, listNavItems, loadComponentInfo, loadExamples } from "../ds/registry";
 import { ErrorBoundary } from "../components/ErrorBoundary";
-import { Button, Chip, Scroll, Stack, Text } from "../ui";
+import { Button, Chip, Scroll, Search, Separator, Stack, Text } from "../ui";
 import { createBlankScreen, commitRoot, getSpecs } from "../spec/store";
 import { addSketchNode } from "../spec/ops";
 import { useSelection } from "../state/selection";
@@ -71,6 +71,7 @@ function Thumbnail({ name }: { name: string }) {
     const content = inner.current;
     if (!outer || !content || !Example) return;
     const fit = () => {
+      if (!outer.clientWidth) return; // hidden by the panel's search
       const w = content.scrollWidth || 1;
       const h = content.scrollHeight || 1;
       setScale(Math.min(1, (outer.clientWidth - 16) / w, (outer.clientHeight - 16) / h));
@@ -130,6 +131,19 @@ export function PaletteGhost() {
 
 export function ComponentPanel() {
   const names = listNavItems();
+  const [query, setQuery] = useState("");
+  // Spaces don't count, so "date picker" finds DatePicker.
+  const squash = (text: string) => text.toLowerCase().replace(/\s+/g, "");
+  const matches = new Set(names.filter((name) => squash(name).includes(squash(query))));
+  // A new search starts at the top. The scroll area only measures again on a scroll, so tell it
+  // of one even if it was already there, or its scrollbar keeps the old list's length.
+  const list = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const viewport = list.current?.closest('[data-slot="scroll-area-viewport"]');
+    if (!viewport) return;
+    viewport.scrollTop = 0;
+    viewport.dispatchEvent(new Event("scroll"));
+  }, [query]);
   const { setFocusRequest, setSelectedNode, setSelectedSpecId } = useSelection();
 
   const newScreen = async () => {
@@ -169,9 +183,19 @@ export function ComponentPanel() {
           New screen
         </Button>
       </div>
+      <Separator />
+      <div style={{ padding: "var(--sk-space-6, 16px)" }}>
+        <Search label="Search components" placeholder="Search components" value={query} onChange={(e: { target: { value: string } }) => setQuery(e.target.value)} />
+      </div>
       <div className="flex-1 min-h-0">
         <Scroll>
+          {matches.size === 0 && (
+            <Text size="sm" variant="muted" style={{ display: "block", textAlign: "center", padding: "0 var(--sk-space-6, 16px)" }}>
+              No components match
+            </Text>
+          )}
           <div
+            ref={list}
             style={{
               display: "grid",
               gridTemplateColumns: "1fr 1fr",
@@ -189,7 +213,8 @@ export function ComponentPanel() {
                   e.preventDefault(); // no text selection, no native drag — the pointer is tracked by hand
                   startPaletteDrag(name, e, drop);
                 }}
-                style={{ cursor: "grab", userSelect: "none", touchAction: "none" }}
+                // Hidden, not unmounted, so a tile's preview isn't rebuilt as you type.
+                style={{ cursor: "grab", userSelect: "none", touchAction: "none", display: matches.has(name) ? undefined : "none" }}
               >
                 <Thumbnail name={name} />
                 <Text size="sm" variant="muted" style={{ textAlign: "center" }}>
