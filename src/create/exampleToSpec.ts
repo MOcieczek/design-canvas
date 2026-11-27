@@ -224,17 +224,13 @@ function openOverlays(node: SpecNode): SpecNode {
 export const DEMO_PHOTO = "/demo/avatar.webp";
 const DEMO_LOGO = "/demo/skeptic-icon.png";
 
-/**
- * A placed Thumbnail shows a real picture, not the placeholder an example draws it with: a round
- * one (a person) the profile photo, a square one the logo mark.
- */
-function withDemoPictures(node: SpecNode, shape?: unknown): SpecNode {
-  const here = /Root$/.test(node.component) && node.component.startsWith("Thumbnail") ? (node.props?.shape ?? "square") : shape;
-  if (node.component === "ThumbnailImage" && typeof node.props?.src === "string" && node.props.src.startsWith("data:")) {
-    return { ...node, props: { ...node.props, src: here === "circle" ? DEMO_PHOTO : DEMO_LOGO } };
-  }
+/** A placed Avatar or Thumbnail shows a real picture, not the placeholder an example draws it
+ * with: a person the profile photo, a Thumbnail the logo mark. */
+function withDemoPictures(node: SpecNode): SpecNode {
+  const demo = node.component === "AvatarImage" ? DEMO_PHOTO : node.component === "ThumbnailImage" ? DEMO_LOGO : undefined;
+  if (demo && typeof node.props?.src === "string" && node.props.src.startsWith("data:")) return { ...node, props: { ...node.props, src: demo } };
   if (!Array.isArray(node.children)) return node;
-  return { ...node, children: node.children.map((c) => (typeof c === "object" ? withDemoPictures(c, here) : c)) };
+  return { ...node, children: node.children.map((c) => (typeof c === "object" ? withDemoPictures(c) : c)) };
 }
 
 /** The node to drop for a navigation entry (a component or a compound family). */

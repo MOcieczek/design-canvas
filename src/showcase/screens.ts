@@ -21,7 +21,7 @@
 //   FieldRoot  FieldLabel  FieldControl  FieldItem
 //   IconButton{variant, size, label}  Avatar (children: initials)
 //   Card (a flat bordered container)  Toolbar (a floating pill of icon Buttons + Separator)
-//   Thumbnail{shape, size, color: a tag colour for a fallback tile}
+//   Thumbnail{size, color: a tag colour for a fallback tile}
 //   Chip{leadingIcon, trailingIcon, selected}  Search{label, placeholder}
 //   TextField{label, icon, helperText, optional, …}  RichTextarea{label, placeholder}
 //   TabsRoot{defaultValue}  TabsList  TabsTab{value}
@@ -40,7 +40,7 @@
 //   Surface{tone: canvas (editor grey) | page (app background) | sheet (the app's white content canvas)
 //           | plain (a flat surface fill) | card (flat bordered card, no shadow) | floating | toolbar | pill,
 //           + Stack's layout props}
-//   Thumbnail{size sm|md|lg|xl, shape square|circle} + ThumbnailFallback (a logo/avatar tile)
+//   Thumbnail{size sm|md|lg|xl} + ThumbnailFallback (a logo tile)  AvatarRoot + AvatarImage/AvatarFallback (a person)
 //   SelectRoot{items, defaultValue}  SelectTrigger  SelectValue  SelectIcon
 //   Icon{size sm|md|lg} wraps a canvas-owned Glyph{name} svg (chevron-down, settings, search,
 //   user, mail, lock, calendar, plus, star, archive, trash, reply, bell, share, hand)
@@ -126,15 +126,17 @@ const surface = (tone: "canvas" | "page" | "sheet" | "plain" | "card" | "floatin
 const TAG_COLOURS = ["red", "green", "blue", "purple", "pink", "teal", "orange", "yellow"];
 const entityColour = (name: string) => TAG_COLOURS[[...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % TAG_COLOURS.length];
 
-/** A Thumbnail tile with its fallback: initials, or an icon. */
-const thumb = (o: { shape?: "circle"; size?: "sm" | "md" | "lg" | "xl"; initials?: string; glyph?: string; label?: string; color?: string; image?: string } = {}) =>
-  node("Thumbnail", { ...(o.shape ? { shape: o.shape } : {}), ...(o.size ? { size: o.size } : {}), ...(o.color ? { color: o.color } : {}), "aria-label": o.label ?? o.initials ?? "Logo" }, [
-    ...(o.image ? [node("ThumbnailImage", { src: o.image, alt: o.label ?? o.initials ?? "Logo" })] : []),
-    node("ThumbnailFallback", undefined, o.glyph ? [glyph(o.glyph)] : (o.initials ?? "")),
+/** A tile with its fallback (initials, or an icon): an Avatar for a person, else a Thumbnail. */
+const thumb = (o: { person?: boolean; size?: "sm" | "md" | "lg" | "xl"; initials?: string; glyph?: string; label?: string; color?: string; image?: string } = {}) => {
+  const [root, image, fallback] = o.person ? ["AvatarRoot", "AvatarImage", "AvatarFallback"] : ["Thumbnail", "ThumbnailImage", "ThumbnailFallback"];
+  return node(root, { ...(o.size ? { size: o.size } : {}), ...(o.color ? { color: o.color } : {}), "aria-label": o.label ?? o.initials ?? "Logo" }, [
+    ...(o.image ? [node(image, { src: o.image, alt: o.label ?? o.initials ?? "Logo" })] : []),
+    node(fallback, undefined, o.glyph ? [glyph(o.glyph)] : (o.initials ?? "")),
   ]);
+};
 
-/** The design system's demo pictures (served from its public folder): a profile photo for a round
- * avatar, a logo mark for a square thumbnail. */
+/** The design system's demo pictures (served from its public folder): a profile photo for an
+ * avatar, a logo mark for a thumbnail. */
 const PHOTO = "/demo/avatar.webp";
 const LOGO = "/demo/skeptic-icon.png";
 
@@ -143,7 +145,7 @@ const appHeader = (o: { name: string; placeholder: string; initials: string; ext
     [
       stack([thumb({ glyph: "building", label: o.name, image: LOGO }), button([o.name, icon("chevron-down", "sm")], "ghost")], { dir: "row", gap: 8, align: "center", style: { width: 280 } }),
       stack([node("Search", { label: o.placeholder, placeholder: o.placeholder, style: { width: 672, maxWidth: "100%" } })], { dir: "row", justify: "center", style: { flex: 1, minWidth: 0 } }),
-      stack([...(o.extra ?? []), thumb({ shape: "circle", initials: o.initials, color: entityColour(o.initials), image: PHOTO })], { dir: "row", gap: 8, align: "center", justify: "end", style: { width: 280 } }),
+      stack([...(o.extra ?? []), thumb({ person: true, initials: o.initials, color: entityColour(o.initials), image: PHOTO })], { dir: "row", gap: 8, align: "center", justify: "end", style: { width: 280 } }),
     ],
     { dir: "row", align: "center", justify: "between", gap: 16, style: { height: 64, padding: [0, 16], boxSizing: "border-box", flexShrink: 0 } },
   );
@@ -308,7 +310,7 @@ const optionRow = (value: string, label: string, indent = false) =>
 
 const member = (name: string, ago: string, email: string) =>
   listRow({
-    lead: thumb({ shape: "circle", initials: name[0], label: name, color: entityColour(name), image: name === "Tomasz Keaton" ? PHOTO : undefined }),
+    lead: thumb({ person: true, initials: name[0], label: name, color: entityColour(name), image: name === "Tomasz Keaton" ? PHOTO : undefined }),
     title: name,
     subtitle: [email],
     actions: [button([ago ? "Admin" : "Admin", icon("chevron-down", "sm")], "ghost"), iconButton("more", "More", "ghost")],

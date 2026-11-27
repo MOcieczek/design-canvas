@@ -135,22 +135,21 @@
                 },
                 "children": [
                   {
-                    "component": "ThumbnailRoot",
+                    "component": "AvatarRoot",
                     "props": {
-                      "shape": "circle",
                       "color": "teal",
                       "aria-label": "T"
                     },
                     "children": [
                       {
-                        "component": "ThumbnailImage",
+                        "component": "AvatarImage",
                         "props": {
                           "src": "/demo/avatar.webp",
                           "alt": "T"
                         }
                       },
                       {
-                        "component": "ThumbnailFallback",
+                        "component": "AvatarFallback",
                         "children": "T"
                       }
                     ]
@@ -1436,15 +1435,14 @@
                                 },
                                 "children": [
                                   {
-                                    "component": "ThumbnailRoot",
+                                    "component": "AvatarRoot",
                                     "props": {
-                                      "shape": "circle",
                                       "color": "purple",
                                       "aria-label": "Aiko Devereux"
                                     },
                                     "children": [
                                       {
-                                        "component": "ThumbnailFallback",
+                                        "component": "AvatarFallback",
                                         "children": "A"
                                       }
                                     ]
@@ -1560,22 +1558,21 @@
                                 },
                                 "children": [
                                   {
-                                    "component": "ThumbnailRoot",
+                                    "component": "AvatarRoot",
                                     "props": {
-                                      "shape": "circle",
                                       "color": "yellow",
                                       "aria-label": "Tomasz Keaton"
                                     },
                                     "children": [
                                       {
-                                        "component": "ThumbnailImage",
+                                        "component": "AvatarImage",
                                         "props": {
                                           "src": "/demo/avatar.webp",
                                           "alt": "Tomasz Keaton"
                                         }
                                       },
                                       {
-                                        "component": "ThumbnailFallback",
+                                        "component": "AvatarFallback",
                                         "children": "T"
                                       }
                                     ]
