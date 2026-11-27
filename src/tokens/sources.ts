@@ -71,12 +71,18 @@ function sourceFor(el: Element, role: ColourSource["role"], known: Set<string>, 
 
 const ALL_VARS = /var\(\s*(--[a-z0-9-]+)/g;
 
+/** A rule for a passing state. The pointer is on the element just after it is picked, and what
+ * is wanted is how it looks at rest. (`:focus-visible` and `:focus-within` are caught too.) */
+const PASSING_STATE = /:(hover|active|focus)/;
+
 /** The tokens one of the properties is set to by the winning matching rule (all of them, in order:
  * `padding: var(--a) var(--b)` gives both). */
 function sourceForProps(el: Element, props: string[], known: Set<string>, rules: CSSStyleRule[]): string[] {
   let best: { vars: string[]; weight: number } | null = null;
   rules.forEach((rule, order) => {
     const selectors = splitSelectors(rule.selectorText).filter((sel) => {
+      // A state named only to be excluded (`:not(:hover)`) still describes the resting look.
+      if (PASSING_STATE.test(sel.replace(/:not\([^()]*(\([^()]*\))?[^()]*\)/g, ""))) return false;
       try {
         return el.matches(sel);
       } catch {

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { getComponent } from "../ds/registry";
 import {
   Icon,
@@ -40,7 +41,7 @@ export function DsSelect({
   minWidth = 160,
   block = false,
 }: {
-  items: { label: string; value: string }[];
+  items: { label: ReactNode; value: string }[];
   value: string;
   onValueChange: (value: string) => void;
   label: string;

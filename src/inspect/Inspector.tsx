@@ -18,6 +18,9 @@ import { Row, Section } from "./controls";
 import { StyleSection } from "./StyleSection";
 import { OtherProps } from "./OtherProps";
 import { IconPicker } from "./IconPicker";
+import { avatarRoot, avatarVariant, setAvatarVariant } from "./avatarVariant";
+import { useOptionDefaults, type OptionDefault, type OptionQuery } from "./optionDefaults";
+import { DefaultBadge } from "../tokens/TokenPicker";
 import { ButtonIconRows } from "./ButtonIconRows";
 import { setIconOnly } from "./buttonIcons";
 import { ImageSection } from "./ImageSection";
@@ -54,9 +57,24 @@ function similarity(a: ComponentInfo | null | undefined, b: ComponentInfo | null
 
 // ───────────────────────── Small controls ─────────────────────────
 
-function Choice({ value, options, onChange, label }: { value: string; options: string[]; onChange: (value: string) => void; label: string }) {
-  const items = [{ label: "Default", value: DEFAULT }, ...options.map((o) => ({ label: o, value: o }))];
-  return <DsSelect block items={items} value={value || DEFAULT} onValueChange={(v) => onChange(v === DEFAULT ? "" : v)} label={label} />;
+/**
+ * An option's values. The one the component uses by itself is named and marked Default, and
+ * choosing it removes the override; where that can't be told, a plain "Default" stands for it.
+ */
+function Choice({ value, options, fallback, onChange, label }: { value: string; options: string[]; fallback: OptionDefault; onChange: (value: string) => void; label: string }) {
+  const marked = (text: string) => (
+    <span style={{ display: "inline-flex", alignItems: "center", gap: "var(--sk-space-4)" }}>
+      {text}
+      <DefaultBadge />
+    </span>
+  );
+  const listed = fallback !== undefined && options.includes(fallback);
+  const items = [
+    ...(listed ? [] : [{ label: fallback === "" ? marked("None") : "Default", value: DEFAULT }]),
+    ...options.map((o) => (o === fallback ? { label: marked(o), value: DEFAULT } : { label: o, value: o })),
+  ];
+  const selected = !value || value === fallback ? DEFAULT : value;
+  return <DsSelect block items={items} value={selected} onValueChange={(v) => onChange(v === DEFAULT ? "" : v)} label={label} />;
 }
 
 /** An icon-only history action (undo / redo). */
@@ -236,7 +254,7 @@ export function Inspector({ specs }: { specs: Spec[] }) {
     if (p.kind === "enum")
       return (
         <Row key={p.name} label={p.name}>
-          <Choice label={p.name} value={value === undefined ? "" : String(value)} options={p.options} onChange={(v) => apply(v === "" ? undefined : coerce(v, p.options))} />
+          <Choice label={p.name} value={value === undefined ? "" : String(value)} options={p.options} fallback={defaults[p.name]} onChange={(v) => apply(v === "" ? undefined : coerce(v, p.options))} />
         </Row>
       );
     // A button's `icon` makes it icon-only, which changes what's inside it, not just the prop.
@@ -303,15 +321,28 @@ export function Inspector({ specs }: { specs: Spec[] }) {
     : [];
   const ownOptions = new Set(spec && node && info ? info.props.filter((p) => { const t = targetFor(p.name); return t && pathKey(t) === pathKey(path); }).map((p) => p.name) : []);
 
+  // What each list of values falls back to when unset, asked of the part that takes it.
+  const defaults = useOptionDefaults(
+    !spec || !node || !info || node.component.startsWith(ICON_PREFIX)
+      ? []
+      : info.props.flatMap((p): OptionQuery[] => {
+          if (p.kind !== "enum") return [];
+          const target = targetFor(p.name);
+          const part = target ? getNode(spec.root, target) : undefined;
+          return part ? [{ key: p.name, component: part.component, props: part.props, name: p.name, options: p.options }] : [];
+        }),
+  );
+
   // Nothing selected, nothing to show: the panel exists only while a component
   // is selected (clicking the canvas, Esc, or deleting it closes it).
   if (!selectedNode || !node || !spec) return null;
 
   const picture = imageTarget(spec.root, path);
-  // A change to a thumbnail's parts moves or removes them: keep the thumbnail itself selected.
+  const avatar = avatarRoot(spec.root, path);
+  // A change to a tile's parts moves or removes them: keep the thumbnail or avatar itself selected.
   const editPicture = (target: ImageTarget, next: SpecNode) => {
     edit(next);
-    if (target.kind === "thumbnail" && pathKey(target.root) !== pathKey(path)) setSelectedNode({ specId: spec.id, path: pathKey(target.root) });
+    if (target.kind === "tile" && pathKey(target.root) !== pathKey(path)) setSelectedNode({ specId: spec.id, path: pathKey(target.root) });
   };
 
   const TrashGlyph = getComponent(`${ICON_PREFIX}Trash`);
@@ -404,11 +435,32 @@ export function Inspector({ specs }: { specs: Spec[] }) {
           )}
           {!isIcon && info && info.props.length > 0 && (
             <Section title={otherOwners.length > 0 ? `Options · ${otherOwners.join(", ")}` : "Options"}>
-              <Stack gap="4">{info.props.map(renderProp)}</Stack>
+              <Stack gap="4">
+                {avatar && (
+                  <Row label="variant">
+                    <DsSelect
+                      block
+                      label="variant"
+                      placeholder="Empty"
+                      items={[
+                        { label: "Fallback initials", value: "initials" },
+                        { label: "With photo", value: "photo" },
+                      ]}
+                      value={avatarVariant(spec.root, avatar) === "empty" ? "" : avatarVariant(spec.root, avatar)}
+                      onValueChange={(v) => {
+                        if (v !== "photo" && v !== "initials") return;
+                        edit(setAvatarVariant(spec.root, avatar, v));
+                        if (pathKey(avatar) !== pathKey(path)) setSelectedNode({ specId: spec.id, path: pathKey(avatar) });
+                      }}
+                    />
+                  </Row>
+                )}
+                {info.props.map(renderProp)}
+              </Stack>
             </Section>
           )}
           {!isIcon && <OtherProps props={node.props} known={ownOptions} onChange={(name, value) => edit(setProp(spec.root, path, name, value))} />}
-          <StyleSection specId={spec.id} path={pathKey(path)} component={node.component} style={style} onChange={(next) => edit(setProp(spec.root, path, "style", next))} />
+          <StyleSection specId={spec.id} path={pathKey(path)} component={node.component} options={JSON.stringify([getNode(spec.root, optionsPath)?.props, node.props])} style={style} onChange={(next) => edit(setProp(spec.root, path, "style", next))} />
           {!node.sketch && (
             <Section title="Size">
               <Stack gap="4">
@@ -441,7 +493,8 @@ export function Inspector({ specs }: { specs: Spec[] }) {
                     <TextField
                       aria-label={dim}
                       inputMode="numeric"
-                      placeholder="Auto"
+                      // With none set here, the component's own size (if it has one) is what applies.
+                      placeholder={style[dim] !== undefined ? String(style[dim]) : "Auto"}
                       value={node.sketch?.[dim] !== undefined ? String(node.sketch[dim]) : ""}
                       onChange={(e: { target: { value: string } }) => {
                         const v = e.target.value.trim();

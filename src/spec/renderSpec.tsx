@@ -221,6 +221,22 @@ export type RenderOptions = { specId?: string; edit?: boolean };
 
 export const SPEC_PATH_ATTR = "data-spec-path";
 
+/**
+ * A sketch item given a width or height fills its box in that direction, whatever size the
+ * component has of its own (a Panel with `height: 760` on a 700-tall item), so what you see is
+ * the size you set. The spec keeps its own style: clearing the sketch size brings it back.
+ */
+function filled(node: SpecNode): SpecNode {
+  const { width, height } = node.sketch ?? {};
+  if (width === undefined && height === undefined) return node;
+  const fill = {
+    boxSizing: "border-box",
+    ...(width !== undefined ? { width: "100%", minWidth: 0, maxWidth: "none" } : {}),
+    ...(height !== undefined ? { height: "100%", minHeight: 0, maxHeight: "none" } : {}),
+  };
+  return { ...node, props: { ...node.props, style: { ...(node.props?.style as object | undefined), ...fill } } };
+}
+
 export function renderSpecNode(node: SpecNode, key?: Key, path: NodePath = [], opts: RenderOptions = {}): ReactNode {
   const Component = BUILTINS[node.component] ?? getComponent(node.component);
 
@@ -229,7 +245,7 @@ export function renderSpecNode(node: SpecNode, key?: Key, path: NodePath = [], o
   const children = Array.isArray(node.children)
     ? node.children.map((child, i) => {
         if (typeof child === "string") return child;
-        const rendered = renderSpecNode(child, i, [...path, i], opts);
+        const rendered = renderSpecNode(child.sketch ? filled(child) : child, i, [...path, i], opts);
         if (!child.sketch) return rendered;
         // A sketch child is placed freely: a wrapper carries its draft position
         // (and size), so it can be picked up and moved whatever it renders.
