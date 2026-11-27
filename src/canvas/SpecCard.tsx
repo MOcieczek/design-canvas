@@ -27,7 +27,6 @@ type SpecCardProps = {
   /** Stable callbacks that take the frame's id/spec, so a card's props only
    * change when ITS position, size or content does (see the memo below). */
   onHandleMouseDown: (id: string, e: MouseEvent) => void;
-  onResizeMouseDown: (id: string, e: MouseEvent) => void;
   onDeleteClick: (spec: Spec) => void;
   /** Double-clicking the header zooms the view to this frame. */
   onHeaderDoubleClick: (id: string) => void;
@@ -70,7 +69,6 @@ export const SpecCard = memo(function SpecCard({
   live,
   selected,
   onHandleMouseDown,
-  onResizeMouseDown,
   onDeleteClick,
   onHeaderDoubleClick,
   onCompose,
@@ -158,12 +156,12 @@ export const SpecCard = memo(function SpecCard({
           padding: "var(--spacing) var(--sk-space-5, 12px)",
           marginBottom: 8,
           borderRadius: "var(--radius-btn)",
-          background: selected ? "var(--color-accent-cyan)" : "var(--color-surface)",
-          color: selected ? "var(--sk-color-fg-inverse, #fff)" : "var(--color-ink-900)",
+          background: "var(--color-surface)",
+          color: "var(--color-ink-900)",
           boxShadow: "var(--shadow-small)",
         }}
       >
-        <Text size="xs" weight="semibold" style={{ color: "inherit" }}>
+        <Text size="xs" weight="semibold" style={{ color: selected ? "var(--color-selection-text)" : "inherit" }}>
           {spec.name}
         </Text>
         <Stack direction="row" align="center" gap="4">
@@ -188,9 +186,6 @@ export const SpecCard = memo(function SpecCard({
               {unknown.size} unknown
             </Text>
           )}
-          <Text size="xs" style={{ color: "inherit", opacity: 0.6 }}>
-            {Math.round(width)}×{Math.round(height)}
-          </Text>
           {(
             <TooltipRoot>
               <TooltipTrigger
@@ -262,29 +257,6 @@ export const SpecCard = memo(function SpecCard({
           ) : (
             <div style={{ width: "100%", height: "100%", background: "var(--color-ink-100)" }} />
           )}
-        </div>
-
-        <div
-          onMouseDown={(e: MouseEvent) => onResizeMouseDown(spec.id, e)}
-          title="Drag to resize"
-          style={{
-            position: "absolute",
-            bottom: 4,
-            right: 4,
-            width: 14,
-            height: 14,
-            cursor: "nwse-resize",
-            opacity: 0.5,
-          }}
-        >
-          <svg viewBox="0 0 14 14" width="14" height="14">
-            <path
-              d="M12 2 L2 12 M12 6 L6 12 M12 10 L10 12"
-              stroke="var(--color-ink-400)"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-            />
-          </svg>
         </div>
       </div>
     </div>
