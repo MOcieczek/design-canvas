@@ -23,6 +23,12 @@ export const TypePreview: Preview = (cssVar) => (
   </span>
 );
 
+export const ShadowPreview: Preview = (cssVar) => (
+  <span aria-hidden="true" style={{ ...PREVIEW_BOX, background: "var(--sk-color-surface-subtle)", borderRadius: "var(--sk-radius-md)" }}>
+    <span style={{ display: "block", width: 14, height: 14, background: "var(--sk-color-surface)", borderRadius: "var(--sk-radius-sm)", boxShadow: cssVar ? `var(${cssVar})` : "none" }} />
+  </span>
+);
+
 export const SpacePreview: Preview = (cssVar) => (
   <span aria-hidden="true" style={{ ...PREVIEW_BOX, background: "var(--sk-color-surface-subtle)", borderRadius: "var(--sk-radius-md)", justifyContent: "flex-start" }}>
     <span style={{ display: "block", height: 8, width: cssVar ? `var(${cssVar})` : 0, maxWidth: "100%", background: "var(--sk-color-fg-muted)", borderRadius: "var(--sk-radius-sm)" }} />
@@ -70,7 +76,7 @@ function TokenRow({ option, selected, isDefault, preview, onPick }: { option: To
       aria-pressed={selected}
       style={{ width: "100%", justifyContent: "flex-start", gap: "var(--sk-space-5)" }}
     >
-      {preview(option.cssVar || undefined)}
+      {preview(option.cssVar.startsWith("--") ? option.cssVar : undefined)}
       <Text size="md" weight="medium" style={{ flex: 1, minWidth: 0, textAlign: "left", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
         {option.label}
       </Text>
@@ -137,8 +143,10 @@ export function TokenPicker({
     let frame = 0;
     let tries = 0;
     const look = () => {
-      const row = document.querySelector('[data-token-list] [aria-pressed="true"]');
-      if (row) row.scrollIntoView({ block: "center" });
+      const row = document.querySelector<HTMLElement>('[data-token-list] [aria-pressed="true"]');
+      const list = row?.closest<HTMLElement>("[data-token-list]");
+      // Only the list scrolls: scrollIntoView would move the whole app when the popup reaches past the window.
+      if (row && list) list.scrollTop += row.getBoundingClientRect().top - list.getBoundingClientRect().top - (list.clientHeight - row.offsetHeight) / 2;
       else if (++tries < 20) frame = requestAnimationFrame(look);
     };
     frame = requestAnimationFrame(look);
@@ -184,8 +192,9 @@ export function TokenPicker({
             </div>
             <div style={{ maxHeight: 320, overflowY: "auto", padding: "0 var(--sk-space-2) var(--sk-space-2)" }} data-token-list="">
               <Stack gap="0">
-                {shownGroups.map((group) => (
-                  <Stack key={group.title} gap="0">
+                {shownGroups.map((group, i) => (
+                  // Untitled groups (a lone "None", then the scale) share a title.
+                  <Stack key={`${i}-${group.title}`} gap="0">
                     {group.title && (
                       <Text size="xs" weight="semibold" variant="subtle" style={{ padding: "var(--sk-space-5) var(--sk-space-4) var(--sk-space-2)" }}>
                         {group.title}

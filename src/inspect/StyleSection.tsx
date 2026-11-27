@@ -1,14 +1,16 @@
 import { useEffect, useMemo, useState } from "react";
 import { Row, Section } from "./controls";
-import { RadiusPreview, SpacePreview, TokenPicker, TypePreview, type Preview, type TokenGroup, type TokenOption } from "../tokens/TokenPicker";
+import { RadiusPreview, ShadowPreview, SpacePreview, TokenPicker, TypePreview, type Preview, type TokenGroup, type TokenOption } from "../tokens/TokenPicker";
 import { aliasLabel, asVar, currentTheme, shortName, useColorTokens } from "../tokens/colors";
 import { useScale } from "../tokens/scales";
 import { defaultTokens } from "../tokens/sources";
 
 /** Nothing: the component has no token for this property (a background it doesn't paint). */
 const NONE = "__none__";
+/** Switched off: a shadow the component has by itself, taken away. */
+const OFF = "__off__";
 
-type Kind = "colour" | "radius" | "typography" | "spacing";
+type Kind = "colour" | "radius" | "typography" | "spacing" | "shadow";
 type Field = { label: string; key: string; kind: Kind; props: string[] };
 
 /** What each field sets (a style property) and where the design system's CSS says it comes from. */
@@ -23,6 +25,7 @@ const FIELDS: { title: string; kind: Kind; fields: Field[] }[] = [
     ],
   },
   { title: "Radius", kind: "radius", fields: [{ label: "Radius", key: "borderRadius", kind: "radius", props: ["border-radius", "border-top-left-radius"] }] },
+  { title: "Shadow", kind: "shadow", fields: [{ label: "Shadow", key: "boxShadow", kind: "shadow", props: ["box-shadow"] }] },
   { title: "Typography", kind: "typography", fields: [{ label: "Font", key: "font", kind: "typography", props: ["font"] }] },
   {
     title: "Spacing",
@@ -34,7 +37,7 @@ const FIELDS: { title: string; kind: Kind; fields: Field[] }[] = [
   },
 ];
 
-const PREVIEWS: Partial<Record<Kind, Preview>> = { radius: RadiusPreview, typography: TypePreview, spacing: SpacePreview };
+const PREVIEWS: Partial<Record<Kind, Preview>> = { radius: RadiusPreview, typography: TypePreview, spacing: SpacePreview, shadow: ShadowPreview };
 
 const varOf = (value: unknown) => (typeof value === "string" ? /^var\(\s*(--[a-z0-9-]+)\s*\)$/.exec(value.trim())?.[1] : undefined);
 
@@ -46,7 +49,7 @@ function elementOf(specId: string, path: string): { el: Element; frame: Element 
 }
 
 /**
- * Colour, radius, typography and spacing of the selected component, each set from the design
+ * Colour, radius, shadow, typography and spacing of the selected component, each set from the design
  * system's tokens. A field shows the token in effect: the override if there is one, else the one
  * the design system's own CSS gives the component, marked Default. Choosing the default token
  * removes the override.
@@ -56,6 +59,7 @@ export function StyleSection({ specId, path, component, options, style, onChange
   const radius = useScale("radius");
   const typography = useScale("typography");
   const spacing = useScale("spacing");
+  const shadow = useScale("shadow");
 
   const colourGroups = useMemo<TokenGroup[]>(
     () => [
@@ -70,10 +74,11 @@ export function StyleSection({ specId, path, component, options, style, onChange
     radius: [{ title: "", options: scaleOptions(radius) }],
     typography: [{ title: "", options: scaleOptions(typography) }],
     spacing: [{ title: "", options: scaleOptions(spacing) }],
+    shadow: [{ title: "", options: scaleOptions(shadow) }],
   };
 
   // What the design system's CSS gives this component for each field, read from the real element.
-  const known = useMemo(() => new Set([...colours.semantic, ...colours.primitives].map((t) => t.cssVar).concat(radius.map((t) => t.cssVar), typography.map((t) => t.cssVar), spacing.map((t) => t.cssVar))), [colours.semantic, colours.primitives, radius, typography, spacing]);
+  const known = useMemo(() => new Set([...colours.semantic, ...colours.primitives].map((t) => t.cssVar).concat(radius.map((t) => t.cssVar), typography.map((t) => t.cssVar), spacing.map((t) => t.cssVar), shadow.map((t) => t.cssVar))), [colours.semantic, colours.primitives, radius, typography, spacing, shadow]);
   const [defaults, setDefaults] = useState<Record<string, string[]>>({});
   useEffect(() => {
     const found = elementOf(specId, path);
@@ -113,7 +118,8 @@ export function StyleSection({ specId, path, component, options, style, onChange
 
   const apply = (field: Field, cssVar: string | null) => {
     const next = { ...style };
-    if (cssVar) next[field.key] = asVar(cssVar);
+    if (cssVar === OFF) next[field.key] = "none";
+    else if (cssVar) next[field.key] = asVar(cssVar);
     else delete next[field.key];
     if (field.key === "borderColor") applyBorderBox(next, !!cssVar);
     if (field.kind === "typography") {
@@ -126,20 +132,22 @@ export function StyleSection({ specId, path, component, options, style, onChange
   };
 
   const renderField = (field: Field) => {
-    const override = varOf(style[field.key]);
+    const override = field.kind === "shadow" && style[field.key] === "none" ? OFF : varOf(style[field.key]);
     const found = defaults[field.key] ?? [];
     const defaultVar = found[0];
     // With no token behind the default, "None" stands for it.
-    const groups = defaultVar ? byKind[field.kind] : [{ title: "", options: [{ id: NONE, label: "None", cssVar: "" }] }, ...byKind[field.kind]];
+    // A shadow of the component's own can also be switched off.
+    const none = !defaultVar ? { id: NONE, label: "None", cssVar: "" } : field.kind === "shadow" ? { id: OFF, label: "None", cssVar: OFF } : null;
+    const groups = none ? [{ title: "", options: [none] }, ...byKind[field.kind]] : byKind[field.kind];
     const defaultId = defaultVar ?? NONE;
     const shownVar = override ?? defaultVar;
-    const shownLabel = override ? shortName(override) : found.length > 0 ? found.map(shortName).join(" ") : "None";
+    const shownLabel = override === OFF ? "None" : override ? shortName(override) : found.length > 0 ? found.map(shortName).join(" ") : "None";
     return (
       <Row key={field.key} label={field.label}>
         <TokenPicker
           label={field.label}
           currentLabel={shownLabel}
-          currentVar={shownVar}
+          currentVar={shownVar === OFF ? undefined : shownVar}
           isDefault={!override}
           groups={groups}
           selectedId={override ?? defaultId}

@@ -2,18 +2,18 @@ import { useMemo, useSyncExternalStore } from "react";
 import { getSpacingScale } from "../ds/registry";
 
 /**
- * The design system's non-colour token scales a style can point at: radius, typography, spacing.
+ * The design system's non-colour token scales a style can point at: radius, typography, spacing, shadow.
  * Their names come from the design system's token source (/api/tokens/scale); how a value looks is
  * read live from the page's CSS variables, so it is always what the design system renders.
  */
-export type ScaleKind = "radius" | "typography" | "spacing";
+export type ScaleKind = "radius" | "typography" | "spacing" | "shadow";
 export type ScaleToken = { cssVar: string; label: string; detail: string };
 
 const store: Record<string, string[] | undefined> = {};
 const listeners = new Set<() => void>();
 const loading = new Set<string>();
 
-function load(kind: "radius" | "typography") {
+function load(kind: Exclude<ScaleKind, "spacing">) {
   if (store[kind] || loading.has(kind)) return;
   loading.add(kind);
   fetch(`/api/tokens/scale?kind=${kind}`)
@@ -30,6 +30,7 @@ const shortName = (cssVar: string) => cssVar.replace(/^--[a-z0-9]+-/, "");
 
 /** A value as the page resolves it ("12px"; for a font, "500 14px/21px"). */
 function liveValue(kind: ScaleKind, cssVar: string): string {
+  if (kind === "shadow") return ""; // a list of offsets and colours: the preview shows it better
   const raw = getComputedStyle(document.documentElement).getPropertyValue(cssVar).trim();
   if (kind !== "typography") return raw;
   const [weight, size] = raw.split(/\s+/);
