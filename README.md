@@ -396,6 +396,10 @@ The mode toggle at the top right has two modes: **Play** (play) and **Edit** (pe
 selects components and opens the inspector, and on the canvas adds a component panel on
 the left:
 
+- A selected component has resize handles: drag a corner or an edge, with **Shift** to keep
+  proportions, **Alt/Option** to resize from the centre and **Esc** to cancel; double-click a
+  handle to give that dimension back to the component. A placed item on a sketch gets a size and
+  position; a component in a layout gets a fixed `width` / `height`.
 - **New screen** makes an empty, desktop-sized *sketch* frame and zooms to it.
 - Each tile is one of the design system's components rendered small (its own
   default example, or the default variant of a plain text component). Drag a
