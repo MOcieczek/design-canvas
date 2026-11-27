@@ -80,9 +80,9 @@ TOMASZ_AVATAR = "/demo/avatar.webp"
 
 
 def thumb(label, content, shape=None, size=None, color=None, image=None):
+    # A person (shape="circle") is the design system's Avatar; Thumbnail is square only.
+    family = "Avatar" if shape == "circle" else "Thumbnail"
     props = {"aria-label": label}
-    if shape:
-        props["shape"] = shape
     if size:
         props["size"] = size
     # `color` is a fallback-only fill (Thumbnail.meta.ts's don't-list) — never set it
@@ -93,9 +93,9 @@ def thumb(label, content, shape=None, size=None, color=None, image=None):
     inner = content if isinstance(content, str) else [content]
     children = []
     if image:
-        children.append(node("ThumbnailImage", {"src": image, "alt": label}))
-    children.append(node("ThumbnailFallback", None, inner))
-    return node("ThumbnailRoot", props, children)
+        children.append(node(family + "Image", {"src": image, "alt": label}))
+    children.append(node(family + "Fallback", None, inner))
+    return node(family + "Root", props, children)
 
 
 # A fixed, documented colour-per-state mapping (COMPOSITION.md §13a) — distinct
