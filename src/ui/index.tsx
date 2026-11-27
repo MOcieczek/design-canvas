@@ -105,6 +105,12 @@ export const Switch = pick("Switch", plain("input", () => ({ type: "checkbox" })
 export const Toggle = pick("Toggle", plain("button", () => ({ type: "button" })));
 export const ToggleGroup = pick("ToggleGroup", plain("div"));
 export const Search = pick("Search", plain("input", () => ({ type: "search" })));
+export const Dropzone = pick(
+  "Dropzone",
+  forwardRef<HTMLInputElement, AnyProps>(function PlainDropzone({ accept, multiple, disabled, onFilesSelected }, ref) {
+    return <input ref={ref} type="file" accept={accept} multiple={multiple} disabled={disabled} onChange={(e) => e.target.files && onFilesSelected?.(e.target.files)} />;
+  }),
+);
 
 export const SelectRoot = pick("SelectRoot", Passthrough);
 export const SelectTrigger = pick("SelectTrigger", plain("button", () => ({ type: "button" })));

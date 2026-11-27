@@ -40,12 +40,17 @@ function JsonField({ name, value, onChange }: { name: string; value: unknown; on
  * and its list of options, a Thumbnail image's source, an aria-label. Text, numbers and switches
  * are edited directly; a list of labelled options (a Select's items) as one field per label;
  * other data as JSON.
+ *
+ * The `aria-*` ones are asked for separately (`accessibility`): they matter least while
+ * designing, so they have their own section, closed, at the bottom of the panel.
  */
-export function OtherProps({ props, known, onChange }: { props: Record<string, unknown> | undefined; known: Set<string>; onChange: (name: string, value: unknown) => void }) {
-  const entries = Object.entries(props ?? {}).filter(([name, value]) => !known.has(name) && !SKIP.has(name) && !name.startsWith("data-") && !isSlotProp(value));
+export function OtherProps({ props, known, onChange, accessibility = false }: { props: Record<string, unknown> | undefined; known: Set<string>; onChange: (name: string, value: unknown) => void; accessibility?: boolean }) {
+  const entries = Object.entries(props ?? {}).filter(
+    ([name, value]) => name.startsWith("aria-") === accessibility && !known.has(name) && !SKIP.has(name) && !name.startsWith("data-") && !isSlotProp(value),
+  );
   if (entries.length === 0) return null;
   return (
-    <Section title="Other properties">
+    <Section title={accessibility ? "Accessibility" : "Other properties"} defaultOpen={!accessibility}>
       <Stack gap="4">
         {entries.map(([name, value]) => {
           if (typeof value === "string")
