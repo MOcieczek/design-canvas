@@ -1,6 +1,6 @@
-import type { Spec, SpecNode } from "../spec/types";
+import { isSlotProp, type Spec, type SpecNode } from "../spec/types";
 import { addSpecs, getSpecs } from "../spec/store";
-import { resolveShowcase } from "./resolve";
+import { currentName, resolveShowcase } from "./resolve";
 import { SHOWCASE_SCREENS } from "./screens";
 
 /** The example screens, resolved for the active design system. */
@@ -89,6 +89,20 @@ function mergeNode(fresh: SpecNode, existing: SpecNode | undefined): SpecNode {
   return merged;
 }
 
+/** A saved tree under the design system's current component names. The merge lines siblings up by
+ * name, so a component left under an old name would be kept AND the renamed one added beside it. */
+function renamed(node: SpecNode): SpecNode {
+  const props = node.props
+    ? Object.fromEntries(Object.entries(node.props).map(([key, value]) => [key, isSlotProp(value) ? { $node: renamed(value.$node) } : value]))
+    : undefined;
+  return {
+    ...node,
+    component: currentName(node.component),
+    ...(props ? { props } : {}),
+    ...(Array.isArray(node.children) ? { children: node.children.map((c) => (typeof c === "string" ? c : renamed(c))) } : {}),
+  };
+}
+
 /**
  * Brings the showcase screens that are still on the canvas up to date with
  * the active design system: re-resolves each from screens.ts and folds in
@@ -103,7 +117,7 @@ export function syncExamples(): void {
   for (const fresh of showcaseSpecs()) {
     const existing = current.find((s) => s.id === fresh.id);
     if (!existing) continue;
-    const root = mergeNode(fresh.root, existing.root);
+    const root = mergeNode(fresh.root, renamed(existing.root));
     if (JSON.stringify(root) !== JSON.stringify(existing.root)) updated.push({ ...existing, root });
   }
   if (updated.length > 0) void addSpecs(updated);

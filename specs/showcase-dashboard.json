@@ -643,7 +643,7 @@
                             },
                             "children": [
                               {
-                                "component": "Card",
+                                "component": "CardRoot",
                                 "props": {
                                   "style": {
                                     "flex": 1
@@ -697,7 +697,7 @@
                                 ]
                               },
                               {
-                                "component": "Card",
+                                "component": "CardRoot",
                                 "props": {
                                   "style": {
                                     "flex": 1
