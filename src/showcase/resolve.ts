@@ -43,6 +43,12 @@ const ROLE_FALLBACKS: Record<string, { component: string; props?: Record<string,
   Toolbar: { component: "Stack" },
 };
 
+/** A component's name in the active design system: one that has since become a compound family
+ * (Card → CardRoot, CardMedia) is its Root. */
+export function currentName(component: string): string {
+  return !getComponent(component) && getComponent(`${component}Root`) ? `${component}Root` : component;
+}
+
 /**
  * Snaps a pixel size to the nearest spacing token of the active design system
  * (ties go to the smaller). With no spacing tokens at all it falls back to
@@ -93,7 +99,7 @@ function resolveNode(node: RoleNode): SpecNode {
   const mapping = getShowcaseMappings()[node.role];
   // The Glyph role is canvas-owned (an svg icon-library stand-in): it has no
   // design-system equivalent, and always sits inside the Icon role.
-  let component = node.role === "Glyph" ? "__canvas.Glyph" : (mapping?.component ?? node.role);
+  let component = node.role === "Glyph" ? "__canvas.Glyph" : currentName(mapping?.component ?? node.role);
   if (!getComponent(component) && BUILTIN_FALLBACKS[node.role]) component = BUILTIN_FALLBACKS[node.role];
 
   const fallback = !mapping && !getComponent(component) ? ROLE_FALLBACKS[node.role] : undefined;
