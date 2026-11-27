@@ -382,7 +382,9 @@ compound component edits its Root's options, e.g. a Thumbnail's size) and, under
 properties*, every other prop on it: a Select's placeholder and option labels, a Thumbnail
 image's source. `aria-*` props sit in a closed *Accessibility* section at the bottom. A Button
 takes an icon on either side of its text, or is icon-only. An Image or Thumbnail takes an
-uploaded picture, saved to `public/uploads/` in the screen's folder. Colour, radius, typography and spacing are set from the design
+uploaded picture, saved to `public/uploads/` in the screen's folder. An Avatar also has a
+*variant*: fallback initials or with photo. A list of option values names the one the component
+uses by itself and marks it *Default*. On a sketch, an item given a width or height fills it. Colour, radius, typography and spacing are set from the design
 system's tokens (the lists come from the render-config's `tokenSource`, including its `scales`).
 A field shows the token in effect, marked *Default* when it is the one the design system's own
 CSS gives the component; choosing the default removes the override. An option is set on the part that takes it, found from the

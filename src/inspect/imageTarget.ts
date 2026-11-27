@@ -2,21 +2,25 @@ import { getNode, insertChild, removeNode, setProp, type NodePath } from "../spe
 import type { SpecNode } from "../spec/types";
 
 /**
- * Which picture the selection stands for: an Image, or a Thumbnail's (selected as the thumbnail
- * itself, its image, its fallback or something inside that).
+ * Which picture the selection stands for: an Image, or a tile's (a Thumbnail or an Avatar,
+ * selected as itself, its image, its fallback or something inside that).
  */
-export type ImageTarget = { kind: "image"; path: NodePath } | { kind: "thumbnail"; root: NodePath; image: NodePath | null };
+export type ImageTarget = { kind: "image"; path: NodePath } | { kind: "tile"; root: NodePath; image: NodePath | null; part: string };
+
+/** Each tile's root, and the part that holds its picture. */
+const TILES: Record<string, string> = { ThumbnailRoot: "ThumbnailImage", AvatarRoot: "AvatarImage" };
 
 export function imageTarget(spec: SpecNode, path: NodePath): ImageTarget | null {
   const component = getNode(spec, path)?.component;
   if (component === "Image") return { kind: "image", path };
-  // Up from the selection to the thumbnail it belongs to (a fallback's initials are two levels in).
+  // Up from the selection to the tile it belongs to (a fallback's initials are two levels in).
   for (let up = 0; up <= 2 && up <= path.length; up++) {
     const root = path.slice(0, path.length - up);
     const node = getNode(spec, root);
-    if (node?.component !== "ThumbnailRoot") continue;
-    const at = Array.isArray(node.children) ? node.children.findIndex((c) => typeof c === "object" && c.component === "ThumbnailImage") : -1;
-    return { kind: "thumbnail", root, image: at >= 0 ? [...root, at] : null };
+    const part = node ? TILES[node.component] : undefined;
+    if (!node || !part) continue;
+    const at = Array.isArray(node.children) ? node.children.findIndex((c) => typeof c === "object" && c.component === part) : -1;
+    return { kind: "tile", root, image: at >= 0 ? [...root, at] : null, part };
   }
   return null;
 }
@@ -32,7 +36,7 @@ export function imageSource(spec: SpecNode, target: ImageTarget): string | undef
   return typeof src === "string" && src && !src.startsWith("data:image/svg+xml") ? src : undefined;
 }
 
-/** The spec with the picture set; a thumbnail without an image part gets one, ahead of its fallback. */
+/** The spec with the picture set; a tile without an image part gets one, ahead of its fallback. */
 export function setImageSource(spec: SpecNode, target: ImageTarget, src: string, name: string): SpecNode {
   if (target.kind === "image") {
     const next = setProp(spec, target.path, "src", src);
@@ -40,10 +44,10 @@ export function setImageSource(spec: SpecNode, target: ImageTarget, src: string,
     return getNode(spec, target.path)?.props?.alt === undefined ? setProp(next, target.path, "alt", name) : next;
   }
   if (target.image) return setProp(spec, target.image, "src", src);
-  return insertChild(spec, target.root, 0, { component: "ThumbnailImage", props: { src } });
+  return insertChild(spec, target.root, 0, { component: target.part, props: { src } });
 }
 
-/** Takes the picture out: an Image goes back to the placeholder, a thumbnail to its initials or icon. */
+/** Takes the picture out: an Image goes back to the placeholder, a tile to its initials or icon. */
 export function removeImage(spec: SpecNode, target: ImageTarget): SpecNode {
   if (target.kind === "image") return setProp(spec, target.path, "src", PLACEHOLDER);
   return target.image ? removeNode(spec, target.image) : spec;

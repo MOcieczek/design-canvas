@@ -51,7 +51,7 @@ function elementOf(specId: string, path: string): { el: Element; frame: Element 
  * the design system's own CSS gives the component, marked Default. Choosing the default token
  * removes the override.
  */
-export function StyleSection({ specId, path, component, style, onChange }: { specId: string; path: string; component: string; style: Record<string, unknown>; onChange: (next: Record<string, unknown> | undefined) => void }) {
+export function StyleSection({ specId, path, component, options, style, onChange }: { specId: string; path: string; component: string; options: string; style: Record<string, unknown>; onChange: (next: Record<string, unknown> | undefined) => void }) {
   const colours = useColorTokens();
   const radius = useScale("radius");
   const typography = useScale("typography");
@@ -84,7 +84,8 @@ export function StyleSection({ specId, path, component, style, onChange }: { spe
     }
     // Only a different answer re-renders (an equal one is a new object, and would loop).
     setDefaults((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
-  }, [specId, path, component, known]);
+    // `options`: another variant or size is another set of rules.
+  }, [specId, path, component, options, known]);
 
   // A border colour shows only if there is a border. Where the component draws none, give it a
   // hairline along with the colour (and take it away again when the colour is reset).

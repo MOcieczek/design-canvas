@@ -220,9 +220,8 @@ function openOverlays(node: SpecNode): SpecNode {
   return hasPortal(node) ? walk(node) : node;
 }
 
-/** The node to drop for a navigation entry (a component or a compound family). */
 /** The design system's demo pictures, served from its public folder (render-config `theme.publicDirs`). */
-const DEMO_PHOTO = "/demo/avatar.webp";
+export const DEMO_PHOTO = "/demo/avatar.webp";
 const DEMO_LOGO = "/demo/skeptic-icon.png";
 
 /**
@@ -238,6 +237,7 @@ function withDemoPictures(node: SpecNode, shape?: unknown): SpecNode {
   return { ...node, children: node.children.map((c) => (typeof c === "object" ? withDemoPictures(c, here) : c)) };
 }
 
+/** The node to drop for a navigation entry (a component or a compound family). */
 export async function nodeForComponent(name: string): Promise<SpecNode> {
   return withDemoPictures(openOverlays(await dropNode(name)));
 }

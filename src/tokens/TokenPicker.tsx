@@ -51,9 +51,10 @@ export function Swatch({ cssVar, size, thumbSize = "sm" }: { cssVar?: string; si
 }
 
 /** The small "Default" marker: this is the value the component has when nothing is overridden. */
-function DefaultBadge() {
+export function DefaultBadge() {
   return (
-    <Badge variant="secondary" style={{ flexShrink: 0, alignSelf: "center" }}>
+    // A light tag with its own edge, so it shows on a field's grey as well as on a list's white.
+    <Badge variant="tag" color="gray" style={{ flexShrink: 0, alignSelf: "center" }}>
       Default
     </Badge>
   );
@@ -153,11 +154,14 @@ export function TokenPicker({
             size="md"
             aria-label={label}
             disabled={disabled}
-            style={{ width: "100%", justifyContent: "flex-start", gap: "var(--sk-space-4)", background: "var(--sk-color-surface-subtle)", borderRadius: "var(--sk-radius-lg)" }}
+            // Grows when needed: the token's name is shown whole, with the tag under it if there's no room beside.
+            style={{ width: "100%", height: "auto", paddingBlock: "var(--sk-space-3)", justifyContent: "flex-start", gap: "var(--sk-space-4)", background: "var(--sk-color-surface-subtle)", borderRadius: "var(--sk-radius-lg)" }}
           >
             {preview(currentVar)}
-            <span style={{ flex: 1, minWidth: 0, textAlign: "left", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{currentLabel}</span>
-            {isDefault && <DefaultBadge />}
+            <span style={{ flex: 1, minWidth: 0, display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: "var(--sk-space-4)", rowGap: "var(--sk-space-1)", textAlign: "left", whiteSpace: "normal" }}>
+              <span style={{ minWidth: 0, overflowWrap: "anywhere" }}>{currentLabel}</span>
+              {isDefault && <DefaultBadge />}
+            </span>
           </Button>
         }
       />
