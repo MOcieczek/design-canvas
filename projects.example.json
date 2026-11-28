@@ -1,0 +1,20 @@
+{
+  "projects": [
+    {
+      "name": "Skeptic DS",
+      "specs": "~/canvas-screens/skeptic-ds"
+    },
+    {
+      "name": "Brand app",
+      "specs": "~/brand-canvas/designs/wip/client-portal"
+    },
+    {
+      "name": "Agency workspace",
+      "specs": "~/brand-canvas/designs/wip/agency-workspace"
+    },
+    {
+      "name": "Compose test",
+      "specs": "~/canvas-screens/compose-test"
+    }
+  ]
+}

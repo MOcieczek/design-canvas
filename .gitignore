@@ -15,9 +15,10 @@ dist-ssr
 # Cloned repos (written by the git-clone import), not part of this tool's own repo
 /repos/
 
-# Local workspace state (which repo is imported, per-repo render-configs)
-/workspace.json
-/render-configs/
+# Render-configs written for other imported repos are local. The Skeptic DS one (and
+# workspace.json, which points at it) is committed so a fresh clone works.
+/render-configs/*
+!/render-configs/skeptic-ds.json
 
 # Generated, not authored
 /src/ds/generated.js

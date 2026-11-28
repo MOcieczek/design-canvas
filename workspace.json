@@ -1,0 +1,8 @@
+{
+  "name": "skeptic",
+  "designSystem": {
+    "path": "~/skeptic-ds",
+    "renderConfig": "render-configs/skeptic-ds.json",
+    "package": "@skeptic-ds/ui"
+  }
+}

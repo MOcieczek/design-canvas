@@ -9,7 +9,7 @@
     "component": "Stack",
     "props": {
       "style": {
-        "background": "var(--sk-color-accent)",
+        "background": "var(--sk-color-bg-subtle)",
         "gap": "0",
         "position": "relative",
         "height": "100%",
@@ -81,7 +81,7 @@
                             "size": "md"
                           },
                           "children": [
-                            "Skeptic website",
+                            "Skeptic",
                             {
                               "component": "Icon",
                               "props": {
@@ -224,7 +224,7 @@
                         "$node": {
                           "component": "Button",
                           "props": {
-                            "variant": "outline",
+                            "variant": "secondary",
                             "size": "md",
                             "label": "Settings",
                             "icon": true
@@ -268,7 +268,7 @@
               {
                 "component": "Button",
                 "props": {
-                  "variant": "outline",
+                  "variant": "secondary",
                   "size": "md"
                 },
                 "children": "Preview"
