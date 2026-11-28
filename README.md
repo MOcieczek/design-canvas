@@ -42,7 +42,7 @@ external to this tool's own code.
 ### Where things live: `workspace.json` is the one source
 
 Every location the tool uses is declared once, in `workspace.json` at the tool
-root (gitignored, machine-local). Nothing else decides where the design system
+root. The committed one points at the Skeptic DS in `~/skeptic-ds`. Nothing else decides where the design system
 or the app are — no `repos/<slug>` convention, no paths in the render-config.
 
 ```jsonc
@@ -101,8 +101,8 @@ somewhere, that's a bug against this rule, not a feature.
 design-canvas/                 this tool (Vite + React + TS + Tailwind)
 ├── repos/<slug>/                where the git-clone import puts a clone — gitignored; only an
 │                                 explicit designSystem.path points here, never a convention
-├── render-configs/<slug>.json   one per imported design system — gitignored, machine-local
-├── workspace.json               THE one place locations live (design system + app) — gitignored
+├── render-configs/<slug>.json   one per imported design system — gitignored, except skeptic-ds.json
+├── workspace.json               THE one place locations live (design system + app)
 ├── specs/                       *.json spec files — this IS the canvas content
 ├── src/ds/generated.js          AUTO-GENERATED real imports from the active repo (gitignored)
 ├── src/ds/generated.d.ts        hand-written type shim — see comment in the file for why
@@ -112,18 +112,43 @@ design-canvas/                 this tool (Vite + React + TS + Tailwind)
 └── src/routes/GuidedSetup.tsx   the checklist UI shown until a design system is ready
 ```
 
-`./repos` and `./render-configs` are gitignored (machine-local, not part of
-this tool's own repo) but **not** invisible to tooling — Tailwind v4's
+`./repos` and `./render-configs` (bar `skeptic-ds.json`) are gitignored (machine-local, not
+part of this tool's own repo) but **not** invisible to tooling — Tailwind v4's
 automatic class scanner *does* skip gitignored paths by default, which is
 why `src/ds/sources.css` explicitly `@source`s into the active clone; Vite's
 own file watcher does not care about `.gitignore` at all.
 
 ## Quickstart
 
+On a new computer:
+
 ```bash
-npm install
+git clone https://github.com/MOcieczek/design-canvas.git ~/design-canvas
+```
+
+```bash
+cd ~/design-canvas && npm run setup
+```
+
+```bash
 npm run dev
 ```
+
+`npm run setup` (`scripts/setup.mjs`) fetches what the canvas reads and isn't in this repo, then
+installs it. It leaves any folder that already exists alone, so it is safe to run again:
+
+| Folder | What it is |
+|---|---|
+| `~/skeptic-ds` | the design system `workspace.json` points at (required) |
+| `~/canvas-screens` | screens for the Skeptic DS and Compose test projects |
+| `~/brand-canvas` | the Brand app and Agency workspace screens (branch `designer-canvas-app`) |
+| `./projects.json` | the project list, copied from `projects.example.json` |
+
+It needs Node, and git signed in to GitHub (the repos are private). Frame positions
+(`.canvas-state/`) stay on each computer. Screens travel through git: commit and push them where
+you made them, and pull on the other computer.
+
+On a machine that is already set up, `npm install` and `npm run dev` are enough.
 
 Opens with two tabs:
 
@@ -158,7 +183,8 @@ format, how to show overlays open, content and token rules, and how to check a s
 ## Projects: switching between screens folders
 
 The select at the top left of the canvas switches between **projects**: the canvas's own test
-screens plus every folder listed in `./projects.json` (local, git-ignored):
+screens plus every folder listed in `./projects.json` (local, git-ignored; `npm run setup` starts it
+from `projects.example.json`):
 
 ```json
 { "projects": [ { "name": "Skeptic DS", "specs": "~/canvas-screens/skeptic-ds" },

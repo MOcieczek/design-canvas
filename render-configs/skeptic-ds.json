@@ -1,0 +1,438 @@
+{
+  "$schema": "design-canvas/render-config@1",
+  "role": "design-system",
+  "install": {
+    "cwd": "",
+    "command": "corepack pnpm install --frozen-lockfile"
+  },
+  "theme": {
+    "cssEntry": "packages/tokens/build/css/tokens.css",
+    "publicDirs": ["apps/sandbox/public"],
+    "tokenSource": {
+      "dir": "packages/tokens",
+      "build": "node build-tokens.mjs",
+      "prefix": "sk",
+      "primitives": ["src/core/color.json", "src/brand/color.json"],
+      "scales": {
+        "radius": ["src/core/radius.json"],
+        "typography": ["semantic/typography.json"],
+        "shadow": ["src/core/shadow.json"]
+      },
+      "semantic": {
+        "light": "semantic/color.light.json",
+        "dark": "semantic/color.dark.json"
+      }
+    },
+    "stylesheets": [
+      "packages/ui/src/styles/components.css"
+    ]
+  },
+  "entryPoint": "packages/ui/src/index.ts",
+  "compositions": [
+    {
+      "name": "Button",
+      "root": {
+        "component": "Button",
+        "text": "Button"
+      }
+    },
+    {
+      "name": "Badge",
+      "root": {
+        "component": "Badge",
+        "text": "New"
+      }
+    },
+    {
+      "name": "Text",
+      "root": {
+        "component": "Text",
+        "text": "The quick brown fox jumps over the lazy dog."
+      }
+    },
+    {
+      "name": "Heading",
+      "root": {
+        "component": "Heading",
+        "text": "Heading"
+      }
+    },
+    {
+      "name": "ToggleGroup",
+      "root": {
+        "component": "ToggleGroup",
+        "children": [
+          {
+            "component": "Toggle",
+            "text": "Bold"
+          },
+          {
+            "component": "Toggle",
+            "text": "Italic"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Field",
+      "root": {
+        "component": "FieldRoot",
+        "children": [
+          {
+            "component": "FieldLabel",
+            "text": "Email"
+          },
+          {
+            "component": "FieldControl"
+          },
+          {
+            "component": "FieldDescription",
+            "text": "We'll never share your email."
+          }
+        ]
+      }
+    },
+    {
+      "name": "Select",
+      "root": {
+        "component": "SelectRoot",
+        "children": [
+          {
+            "component": "SelectTrigger",
+            "children": [
+              {
+                "component": "SelectValue"
+              },
+              {
+                "component": "SelectIcon",
+                "text": "\u25be"
+              }
+            ]
+          },
+          {
+            "component": "SelectPortal",
+            "children": [
+              {
+                "component": "SelectPositioner",
+                "children": [
+                  {
+                    "component": "SelectPopup",
+                    "children": [
+                      {
+                        "component": "SelectList",
+                        "children": [
+                          {
+                            "component": "SelectItem",
+                            "children": [
+                              {
+                                "component": "SelectItemText",
+                                "text": "Gala"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Tooltip",
+      "root": {
+        "component": "TooltipRoot",
+        "children": [
+          {
+            "component": "TooltipTrigger",
+            "text": "Hover me"
+          },
+          {
+            "component": "TooltipPortal",
+            "children": [
+              {
+                "component": "TooltipPositioner",
+                "children": [
+                  {
+                    "component": "TooltipPopup",
+                    "text": "Tooltip"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "ScrollArea",
+      "root": {
+        "component": "ScrollAreaRoot",
+        "children": [
+          {
+            "component": "ScrollAreaViewport",
+            "text": "Scrollable content"
+          },
+          {
+            "component": "ScrollAreaScrollbar",
+            "children": [
+              {
+                "component": "ScrollAreaThumb"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "RadioGroup",
+      "root": {
+        "component": "RadioGroup",
+        "children": [
+          {
+            "component": "Radio"
+          },
+          {
+            "component": "Radio"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CheckboxGroup",
+      "root": {
+        "component": "CheckboxGroup",
+        "children": [
+          {
+            "component": "Checkbox"
+          },
+          {
+            "component": "Checkbox"
+          }
+        ]
+      }
+    }
+  ],
+  "showcase": {
+    "Surface": {
+      "component": "Stack",
+      "props": {
+        "tone": {
+          "prop": "style",
+          "values": {
+            "canvas": {
+              "background": "var(--sk-color-accent)"
+            },
+            "floating": {
+              "background": "var(--sk-color-surface)",
+              "borderRadius": "var(--sk-radius-xxl)",
+              "boxShadow": "var(--sk-shadow-level-3)"
+            },
+            "toolbar": {
+              "background": "var(--sk-color-surface)",
+              "borderRadius": "var(--sk-radius-xl)",
+              "boxShadow": "var(--sk-shadow-level-3)"
+            },
+            "pill": {
+              "background": "var(--sk-color-surface)",
+              "borderRadius": "var(--sk-radius-full)",
+              "boxShadow": "var(--sk-shadow-level-3)"
+            },
+            "page": {
+              "background": "var(--sk-color-bg-subtle)"
+            },
+            "sheet": {
+              "background": "var(--sk-color-surface)",
+              "borderTopLeftRadius": "var(--sk-radius-xxl)",
+              "borderTopRightRadius": "var(--sk-radius-xxl)"
+            },
+            "plain": {
+              "background": "var(--sk-color-surface)"
+            },
+            "card": {
+              "border": "1px solid var(--sk-color-border-subtle)",
+              "borderRadius": "var(--sk-radius-xxl)"
+            }
+          }
+        }
+      }
+    },
+    "Avatar": {
+      "component": "Button",
+      "fixedProps": {
+        "icon": true,
+        "variant": "outline",
+        "style": {
+          "borderRadius": "var(--sk-radius-full)"
+        }
+      }
+    },
+    "IconButton": {
+      "component": "Button",
+      "fixedProps": {
+        "icon": true
+      }
+    },
+    "Thumbnail": {
+      "component": "ThumbnailRoot"
+    }
+  },
+  "examples": "packages/ui/src/components/**/*.examples.tsx",
+  "variants": {
+    "Badge": [
+      {
+        "label": "default",
+        "props": {
+          "variant": "default",
+          "children": "Default"
+        }
+      },
+      {
+        "label": "secondary",
+        "props": {
+          "variant": "secondary",
+          "children": "Secondary"
+        }
+      },
+      {
+        "label": "outline",
+        "props": {
+          "variant": "outline",
+          "children": "Outline"
+        }
+      },
+      {
+        "label": "destructive",
+        "props": {
+          "variant": "destructive",
+          "children": "Destructive"
+        }
+      },
+      {
+        "label": "tag \u00b7 gray",
+        "props": {
+          "variant": "tag",
+          "color": "gray",
+          "children": "Gray"
+        }
+      },
+      {
+        "label": "tag \u00b7 red",
+        "props": {
+          "variant": "tag",
+          "color": "red",
+          "children": "Red"
+        }
+      },
+      {
+        "label": "tag \u00b7 green",
+        "props": {
+          "variant": "tag",
+          "color": "green",
+          "children": "Green"
+        }
+      },
+      {
+        "label": "tag \u00b7 blue",
+        "props": {
+          "variant": "tag",
+          "color": "blue",
+          "children": "Blue"
+        }
+      },
+      {
+        "label": "tag \u00b7 purple",
+        "props": {
+          "variant": "tag",
+          "color": "purple",
+          "children": "Purple"
+        }
+      }
+    ],
+    "Toggle": [
+      {
+        "label": "Off",
+        "props": {
+          "children": "Toggle"
+        }
+      },
+      {
+        "label": "On",
+        "props": {
+          "defaultPressed": true,
+          "children": "Toggle"
+        }
+      },
+      {
+        "label": "Disabled",
+        "props": {
+          "disabled": true,
+          "children": "Toggle"
+        }
+      },
+      {
+        "label": "Disabled \u00b7 on",
+        "props": {
+          "disabled": true,
+          "defaultPressed": true,
+          "children": "Toggle"
+        }
+      }
+    ],
+    "Separator": [
+      {
+        "label": "Horizontal",
+        "props": {
+          "orientation": "horizontal",
+          "style": {
+            "width": 160
+          }
+        }
+      },
+      {
+        "label": "Vertical",
+        "props": {
+          "orientation": "vertical",
+          "style": {
+            "height": 48
+          }
+        }
+      }
+    ]
+  },
+  "meta": "packages/ui/src/components/**/*.meta.ts",
+  "icons": {
+    "package": "iconoir-react",
+    "resolveFrom": "packages/ui",
+    "names": {
+      "chevron-down": "NavArrowDown",
+      "settings": "Settings",
+      "search": "Search",
+      "user": "User",
+      "mail": "Mail",
+      "lock": "Lock",
+      "calendar": "Calendar",
+      "plus": "Plus",
+      "star": "Star",
+      "archive": "Archive",
+      "trash": "Trash",
+      "reply": "Undo",
+      "bell": "Bell",
+      "share": "ShareAndroid",
+      "close": "Xmark",
+      "cursor": "CursorPointer",
+      "pencil": "EditPencil",
+      "square": "Square",
+      "text": "Text",
+      "play": "PlaySolid",
+      "more": "MoreVert",
+      "chevron-right": "NavArrowRight",
+      "edit": "EditPencil",
+      "building": "Building",
+      "page": "Page"
+    }
+  }
+}
