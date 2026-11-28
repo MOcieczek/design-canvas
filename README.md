@@ -135,7 +135,10 @@ npm run dev
 ```
 
 `npm run setup` (`scripts/setup.mjs`) fetches what the canvas reads and isn't in this repo, then
-installs it. It leaves any folder that already exists alone, so it is safe to run again:
+installs it: first the canvas's own packages (`npm ci --include=dev`), then the design system's
+(`npx --yes pnpm@<version> install --frozen-lockfile`, with the version from `packageManager` in its
+`package.json`). It leaves any folder that already exists alone, so it is safe to run again; if a
+step fails, it says which one and what to run next:
 
 | Folder | What it is |
 |---|---|
@@ -144,7 +147,9 @@ installs it. It leaves any folder that already exists alone, so it is safe to ru
 | `~/brand-canvas` | the Brand app and Agency workspace screens (branch `designer-canvas-app`) |
 | `./projects.json` | the project list, copied from `projects.example.json` |
 
-It needs Node, and git signed in to GitHub (the repos are private). Frame positions
+It needs Node and git signed in to GitHub (the repos are private). It doesn't need corepack or a
+global pnpm: pnpm comes through `npx`, and the canvas uses the same command
+(`render-configs/skeptic-ds.json`, `install`) to install the design system each time it starts. Frame positions
 (`.canvas-state/`) stay on each computer. Screens travel through git: commit and push them where
 you made them, and pull on the other computer.
 
