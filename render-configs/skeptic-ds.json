@@ -3,7 +3,7 @@
   "role": "design-system",
   "install": {
     "cwd": "",
-    "command": "corepack pnpm install --frozen-lockfile"
+    "command": "npx --yes pnpm@9.15.9 install --frozen-lockfile"
   },
   "theme": {
     "cssEntry": "packages/tokens/build/css/tokens.css",
