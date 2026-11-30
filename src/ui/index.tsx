@@ -56,6 +56,16 @@ export const Icon = pick("Icon", plain("span"));
 export const TextField = pick("TextField", plain("input"));
 export const Input = pick("Input", plain("input"));
 
+// Side-panel page navigation. The fallback item is a plain button that marks the
+// active entry with aria-current.
+export const NavRoot = pick("NavRoot", plain("nav"));
+export const NavItem = pick(
+  "NavItem",
+  forwardRef<HTMLButtonElement, AnyProps>(function PlainNavItem({ active, render: _render, icon: _icon, ...rest }, ref) {
+    return <button ref={ref} type="button" aria-current={active ? "page" : undefined} {...rest} />;
+  }),
+);
+
 export const TabsRoot = pick("TabsRoot", plain("div"));
 export const TabsList = pick("TabsList", plain("div", () => ({ role: "tablist" })));
 export const TabsTab = pick("TabsTab", plain("button", () => ({ type: "button", role: "tab" })));

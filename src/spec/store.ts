@@ -1,4 +1,4 @@
-import { setResolvedProject, withProject } from "./project";
+import { chosenProject, setResolvedProject, withProject } from "./project";
 import { useSyncExternalStore } from "react";
 import type { Spec, SpecNode } from "./types";
 
@@ -28,6 +28,67 @@ const listeners = new Set<() => void>();
 const saveTimers = new Map<string, number>();
 const inFlight = new Set<string>();
 
+/*
+ * Saving. Every edit is written to its file 300ms after it's made. Until a write
+ * succeeds, the frame is "unsaved": its live copy is also kept in localStorage, so
+ * it survives the page reloading (Vite reloads it when a stopped dev server comes
+ * back) and is written again on the next load. A failed write is retried every few
+ * seconds, and while any write is failing the canvas shows a warning (useSaveError).
+ */
+const unsaved = new Set<string>();
+const failed = new Map<string, string>();
+const statusListeners = new Set<() => void>();
+let retryTimer: number | undefined;
+/** The project the frames belong to, known after the first list. */
+let projectId: string | null = null;
+const RETRY_MS = 3000;
+
+const backupKey = () => `design-canvas:unsaved:${projectId ?? chosenProject() ?? "default"}`;
+function readBackups(): Record<string, Spec> {
+  try {
+    return JSON.parse(localStorage.getItem(backupKey()) ?? "{}") as Record<string, Spec>;
+  } catch {
+    return {};
+  }
+}
+function writeBackups(map: Record<string, Spec>) {
+  try {
+    if (Object.keys(map).length > 0) localStorage.setItem(backupKey(), JSON.stringify(map));
+    else localStorage.removeItem(backupKey());
+  } catch {
+    // storage blocked or full: the retry still holds the edit in memory
+  }
+}
+function backup(spec: Spec) {
+  writeBackups({ ...readBackups(), [spec.id]: spec });
+}
+/** Drops a frame's backup; with `json`, only if the backup is exactly what was saved. */
+function dropBackup(id: string, json?: string) {
+  const map = readBackups();
+  if (!(id in map) || (json !== undefined && JSON.stringify(map[id]) !== json)) return;
+  delete map[id];
+  writeBackups(map);
+}
+
+let saveError: string | null = null;
+function updateStatus() {
+  const next = failed.size > 0 ? [...failed.values()][0] : null;
+  if (next === saveError) return;
+  saveError = next;
+  statusListeners.forEach((l) => l());
+}
+
+function scheduleRetry() {
+  if (retryTimer !== undefined) return;
+  retryTimer = window.setTimeout(() => {
+    retryTimer = undefined;
+    for (const id of failed.keys()) {
+      const spec = specs.find((s) => s.id === id);
+      if (spec && !inFlight.has(id)) void writeSpec(spec);
+    }
+  }, RETRY_MS);
+}
+
 function emit() {
   specs = [...specs];
   listeners.forEach((l) => l());
@@ -39,20 +100,62 @@ function history(id: string): History {
   return h;
 }
 
-async function writeSpec(spec: Spec) {
+/** Writes a frame to its file. True when it's on disk; on failure it is retried and reported. */
+async function writeSpec(spec: Spec): Promise<boolean> {
   const json = JSON.stringify(spec);
   known.set(spec.id, json);
   inFlight.add(spec.id);
-  const res = await fetch(withProject("/api/specs/save"), {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ spec }),
-  }).finally(() => inFlight.delete(spec.id));
-  const body = await res.json();
-  if (!body.ok) console.error(`[design-canvas] couldn't save "${spec.name}":`, body.error);
+  try {
+    let res: Response;
+    try {
+      res = await fetch(withProject("/api/specs/save"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ spec }),
+      });
+    } catch {
+      throw new Error("the canvas server isn't responding");
+    }
+    const body = (await res.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
+    if (!body?.ok) throw new Error(body?.error ?? `the server answered ${res.status}`);
+    // Done, unless the frame was edited again while this write was on its way.
+    const live = specs.find((s) => s.id === spec.id);
+    if (!live || JSON.stringify(live) === json) {
+      unsaved.delete(spec.id);
+      dropBackup(spec.id, json);
+    }
+    failed.delete(spec.id);
+    updateStatus();
+    return true;
+  } catch (err) {
+    const reason = err instanceof Error ? err.message : String(err);
+    console.error(`[design-canvas] couldn't save "${spec.name}":`, reason);
+    failed.set(spec.id, shortReason(reason));
+    updateStatus();
+    scheduleRetry();
+    return false;
+  } finally {
+    inFlight.delete(spec.id);
+  }
+}
+
+/** A save error in a few plain words, short enough for a one-line toast (the console keeps the full one). */
+function shortReason(reason: string): string {
+  if (/EACCES|EPERM|read-only/i.test(reason)) return "no permission to write the screen's folder";
+  if (/ENOSPC/i.test(reason)) return "the disk is full";
+  if (/ENOENT/i.test(reason)) return "the screen's folder is missing";
+  return reason.length > 60 ? `${reason.slice(0, 57)}…` : reason;
+}
+
+/** Marks a frame as changed: backed up at once, written to its file shortly. */
+function markUnsaved(spec: Spec) {
+  unsaved.add(spec.id);
+  backup(spec);
 }
 
 function scheduleSave(id: string) {
+  const spec = specs.find((s) => s.id === id);
+  if (spec) markUnsaved(spec);
   window.clearTimeout(saveTimers.get(id));
   saveTimers.set(
     id,
@@ -70,13 +173,14 @@ async function refresh() {
   const body = (await res.json()) as { ok: boolean; specs: Spec[]; scope?: "canvas" | "external"; project?: string; defaultProject?: string };
   if (!body.ok) return;
   if (body.project) setResolvedProject(body.project, body.defaultProject ?? body.project);
+  projectId = body.project ?? chosenProject() ?? "default";
   scope = body.scope ?? "canvas";
   const files = body.specs;
   const next: Spec[] = [];
   for (const file of files) {
     const json = JSON.stringify(file);
     const mine = specs.find((s) => s.id === file.id);
-    if (mine && (known.get(file.id) === json || saveTimers.has(file.id) || inFlight.has(file.id) || JSON.stringify(mine) === json)) {
+    if (mine && (known.get(file.id) === json || saveTimers.has(file.id) || inFlight.has(file.id) || unsaved.has(file.id) || JSON.stringify(mine) === json)) {
       next.push(mine); // our own write (or an edit not yet saved): keep the live copy and its history
     } else {
       histories.delete(file.id);
@@ -85,11 +189,31 @@ async function refresh() {
     }
   }
   // Frames that exist only in memory (added, file not written yet).
-  for (const mine of specs) if (!files.some((f) => f.id === mine.id) && (saveTimers.has(mine.id) || inFlight.has(mine.id) || !known.has(mine.id))) next.push(mine);
+  for (const mine of specs) if (!files.some((f) => f.id === mine.id) && (saveTimers.has(mine.id) || inFlight.has(mine.id) || unsaved.has(mine.id) || !known.has(mine.id))) next.push(mine);
   for (const id of [...known.keys()]) if (!files.some((f) => f.id === id) && !next.some((s) => s.id === id)) known.delete(id);
+
+  // First load: edits that never reached their file (the page reloaded, or the server was
+  // down) come back from their backup and are written now.
+  const restored: Spec[] = [];
+  if (!loaded) {
+    for (const saved of Object.values(readBackups())) {
+      if (!saved?.id || !saved.root) continue;
+      const i = next.findIndex((s) => s.id === saved.id);
+      if (i >= 0 && JSON.stringify(next[i]) === JSON.stringify(saved)) {
+        dropBackup(saved.id); // the file already has it
+        continue;
+      }
+      if (i >= 0) next[i] = saved;
+      else next.push(saved);
+      unsaved.add(saved.id);
+      restored.push(saved);
+    }
+  }
+
   specs = next.sort((a, b) => a.name.localeCompare(b.name));
   loaded = true;
   listeners.forEach((l) => l());
+  for (const spec of restored) void writeSpec(spec);
 }
 
 void refresh();
@@ -168,6 +292,7 @@ export async function addSpecs(added: Spec[]) {
   const ids = new Set(added.map((s) => s.id));
   specs = [...specs.filter((s) => !ids.has(s.id)), ...added].sort((a, b) => a.name.localeCompare(b.name));
   emit();
+  added.forEach(markUnsaved);
   await Promise.all(added.map(writeSpec));
 }
 
@@ -176,7 +301,35 @@ export function forgetSpec(id: string) {
   specs = specs.filter((s) => s.id !== id);
   histories.delete(id);
   known.delete(id);
+  window.clearTimeout(saveTimers.get(id));
+  saveTimers.delete(id);
+  unsaved.delete(id);
+  failed.delete(id);
+  dropBackup(id);
+  updateStatus();
   emit();
+}
+
+/** Writes every frame with an edit not yet on disk, now. True when all of them are saved. */
+export async function flushSaves(): Promise<boolean> {
+  for (const [id, timer] of saveTimers) {
+    window.clearTimeout(timer);
+    saveTimers.delete(id);
+  }
+  const pending = specs.filter((s) => unsaved.has(s.id));
+  const results = await Promise.all(pending.map(writeSpec));
+  return results.every(Boolean);
+}
+
+/** Why saving is failing right now, or null when every edit is on disk (or on its way). */
+export function useSaveError(): string | null {
+  return useSyncExternalStore(
+    (l) => {
+      statusListeners.add(l);
+      return () => statusListeners.delete(l);
+    },
+    () => saveError,
+  );
 }
 
 

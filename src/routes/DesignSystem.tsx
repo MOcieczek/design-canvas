@@ -16,7 +16,7 @@ import {
 } from "../ds/registry";
 import { GuidedSetup } from "./GuidedSetup";
 import { ErrorBoundary } from "../components/ErrorBoundary";
-import { Button, Icon, Scroll, Separator, Text } from "../ui";
+import { Button, Icon, NavItem, NavRoot, Scroll, Separator, Text } from "../ui";
 import { DsInspectLayer, TOKEN_ATTR } from "../inspect/DsInspector";
 import { OverlayStage } from "./OverlayStage";
 import { Swatch } from "../tokens/TokenPicker";
@@ -56,6 +56,8 @@ const THEME_GROUPS: { id: ThemeTokenGroup; label: string }[] = [
 
 type Selection = { kind: "component"; name: string } | { kind: "theme"; group: ThemeTokenGroup } | { kind: "colors" };
 
+/** One entry in the side panel: the design system's Nav item, text only, as a button
+ * (the entries switch what the page shows rather than linking anywhere). */
 function NavButton({
   label,
   isSelected,
@@ -66,15 +68,9 @@ function NavButton({
   onClick: () => void;
 }) {
   return (
-    <Button
-      variant={isSelected ? "secondary" : "ghost"}
-      size="sm"
-      onClick={onClick}
-      aria-current={isSelected ? "page" : undefined}
-      style={{ width: "100%", justifyContent: "flex-start" }}
-    >
+    <NavItem render={<button type="button" />} active={isSelected} onClick={onClick}>
       {label}
-    </Button>
+    </NavItem>
   );
 }
 
@@ -116,7 +112,7 @@ function Sidebar({
         <Scroll>
       {(themeGroups.length > 0 || tokenColors) && (
         <>
-          <nav className="flex flex-col gap-0.5 px-2 pb-2">
+          <NavRoot aria-label="Tokens" className="px-2 pb-2">
             {tokenColors && <NavButton label="Colors" isSelected={selection?.kind === "colors"} onClick={() => onSelect({ kind: "colors" })} />}
             {THEME_GROUPS.filter((g) => themeGroups.includes(g.id)).map((g) => (
               <NavButton
@@ -126,14 +122,14 @@ function Sidebar({
                 onClick={() => onSelect({ kind: "theme", group: g.id })}
               />
             ))}
-          </nav>
+          </NavRoot>
           <div className="mx-3 mb-1">
             <Separator />
           </div>
         </>
       )}
 
-      <nav className="flex flex-col gap-0.5 p-2">
+      <NavRoot aria-label="Components" className="p-2">
         {componentNames.map((name) => (
           <NavButton
             key={name}
@@ -142,7 +138,7 @@ function Sidebar({
             onClick={() => onSelect({ kind: "component", name })}
           />
         ))}
-      </nav>
+      </NavRoot>
         </Scroll>
       </div>
     </aside>

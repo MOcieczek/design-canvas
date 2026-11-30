@@ -119,3 +119,12 @@ body {
 .sketch-cursor [data-sketch-item] * {
   cursor: move !important;
 }
+
+/* Save-failure warning (src/state/notice.tsx): the design system's Toast in its danger colours. */
+[data-slot="toast"][data-type="error"] {
+  background-color: var(--sk-color-danger);
+  color: var(--sk-color-danger-fg);
+}
+[data-slot="toast"][data-type="error"] [data-slot="toast-description"] {
+  color: inherit;
+}
