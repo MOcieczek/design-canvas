@@ -1,4 +1,6 @@
 import { withProject } from "../spec/project";
+import { flushSaves } from "../spec/store";
+import { warn } from "../state/notice";
 import type { Spec } from "../spec/types";
 
 /** The instructions that go to Claude for turning a sketch into a proper screen. */
@@ -17,18 +19,27 @@ It's a rough layout: every top-level child of the root has a draft \`sketch\` po
 export type ComposeResult = "sent" | "error";
 
 /**
- * Asks Claude to compose a sketch: logs a request the session can watch for, and
+ * Asks Claude to compose a sketch: saves any pending edit, then logs a request the session can watch for, and
  * copies the same instructions to the clipboard in case nothing is watching.
  */
 export async function requestCompose(spec: Spec): Promise<ComposeResult> {
+  // The session reads the frame from its file, so it must have the latest edits first.
+  // If they can't be saved, don't send it off to compose an old version.
+  if (!(await flushSaves())) {
+    warn("Not composed: the latest edits couldn't be saved first");
+    return "error";
+  }
   try {
     const res = await fetch(withProject("/api/compose/request"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ specId: spec.id, name: spec.name }),
     });
-    const body = (await res.json()) as { ok: boolean; file?: string; error?: string };
-    if (!body.ok) return "error";
+    const body = (await res.json().catch(() => null)) as { ok: boolean; file?: string; error?: string } | null;
+    if (!body?.ok) {
+      warn(`Not composed: ${body?.error ?? `the server answered ${res.status}`}`);
+      return "error";
+    }
     try {
       await navigator.clipboard.writeText(composePrompt(spec, body.file ?? `specs/${spec.id}.json`));
     } catch {
@@ -36,6 +47,7 @@ export async function requestCompose(spec: Spec): Promise<ComposeResult> {
     }
     return "sent";
   } catch {
+    warn("Not composed: the canvas server isn't responding");
     return "error";
   }
 }
