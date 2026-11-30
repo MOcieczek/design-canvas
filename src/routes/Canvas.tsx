@@ -54,7 +54,10 @@ function clamp(value: number, min: number, max: number) {
 }
 
 type Point = { x: number; y: number };
-type Frame = { x: number; y: number; width: number; height: number };
+/** `placedAt` (ms) marks when the canvas gave a frame its place, so "the latest screen" is known. */
+type Frame = { x: number; y: number; width: number; height: number; placedAt?: number };
+/** The part of the canvas on screen, in canvas coordinates. */
+type View = { x: number; y: number; width: number; height: number };
 type Layout = Record<string, Frame>;
 
 type DragState =
@@ -68,6 +71,7 @@ function resized(start: Frame, corner: Corner, dx: number, dy: number): Frame {
   const width = Math.max(MIN_FRAME_WIDTH, start.width + corner.x * dx);
   const height = Math.max(MIN_FRAME_HEIGHT, start.height + corner.y * dy);
   return {
+    ...start,
     x: corner.x < 0 ? start.x + start.width - width : start.x,
     y: corner.y < 0 ? start.y + start.height - height : start.y,
     width,
@@ -84,42 +88,66 @@ function loadJSON<T>(key: string, fallback: T): T {
   }
 }
 
-/** Gives every frame without a stored position one. A new frame never lands on
- * an existing one: it goes to the right of the last row (wrapping to a new row
- * underneath once a row is two desktop frames wide), and is nudged right of
- * anything it would still overlap. */
-function placeFrames(stored: Layout, specs: Spec[]): Layout {
+/**
+ * Gives every frame without a stored position one, never on top of another frame:
+ * as close as possible to the middle of what's on screen (`view`), when that spot
+ * is at least partly visible; otherwise to the right of the latest screen.
+ */
+function placeFrames(stored: Layout, specs: Spec[], view: View | null): Layout {
   const next: Layout = { ...stored };
-  const ROW_WIDTH = 2 * 1280 + 3 * GAP;
   const placed = () => specs.filter((s) => next[s.id]).map((s) => next[s.id]);
-  const overlaps = (r: Frame) => placed().filter((f) => r.x < f.x + f.width && r.x + r.width > f.x && r.y < f.y + f.height && r.y + r.height > f.y);
+  // Free = at least GAP away from every frame.
+  const blocking = (r: Frame) =>
+    placed().filter((f) => r.x < f.x + f.width + GAP && r.x + r.width + GAP > f.x && r.y < f.y + f.height + GAP && r.y + r.height + GAP > f.y);
+  const free = (r: Frame) => blocking(r).length === 0;
+  const visible = (r: Frame, v: View) => r.x < v.x + v.width && r.x + r.width > v.x && r.y < v.y + v.height && r.y + r.height > v.y;
 
   for (const spec of specs) {
     if (next[spec.id]) continue;
     const width = spec.frame?.width ?? DEFAULT_FRAME_WIDTH;
     const height = spec.frame?.height ?? DEFAULT_FRAME_HEIGHT;
     const frames = placed();
-    let x = GAP;
-    let y = GAP;
-    if (frames.length > 0) {
-      // Right of the bottom row; under everything once that row is full.
-      const rowY = Math.max(...frames.map((f) => f.y));
-      x = Math.max(...frames.filter((f) => f.y === rowY).map((f) => f.x + f.width)) + GAP;
-      y = rowY;
-      if (x + width > ROW_WIDTH) {
-        x = GAP;
-        y = Math.max(...frames.map((f) => f.y + f.height)) + GAP;
+    const at = (x: number, y: number): Frame => ({ x: Math.round(x), y: Math.round(y), width, height });
+    let spot: Frame | null = null;
+
+    if (frames.length === 0) {
+      spot = view ? at(view.x + (view.width - width) / 2, view.y + (view.height - height) / 2) : at(GAP, GAP);
+    } else if (view) {
+      // Candidates: centred on screen, and every side of every frame (lined up with its edges).
+      const cx = view.x + view.width / 2;
+      const cy = view.y + view.height / 2;
+      const candidates = [at(cx - width / 2, cy - height / 2)];
+      for (const f of frames) {
+        for (const y of [f.y, f.y + f.height - height]) {
+          candidates.push(at(f.x + f.width + GAP, y), at(f.x - GAP - width, y));
+        }
+        for (const x of [f.x, f.x + f.width - width]) {
+          candidates.push(at(x, f.y + f.height + GAP), at(x, f.y - GAP - height));
+        }
+      }
+      const distance = (r: Frame) => Math.hypot(r.x + width / 2 - cx, r.y + height / 2 - cy);
+      spot = candidates.filter((r) => visible(r, view) && free(r)).sort((a, b) => distance(a) - distance(b))[0] ?? null;
+    }
+
+    if (!spot) {
+      // Right of the latest screen; frames placed before placedAt existed count from the bottom-right.
+      const latest = frames.reduce((a, b) =>
+        (b.placedAt ?? 0) > (a.placedAt ?? 0) || ((b.placedAt ?? 0) === (a.placedAt ?? 0) && (b.y > a.y || (b.y === a.y && b.x > a.x))) ? b : a,
+      );
+      spot = at(latest.x + latest.width + GAP, latest.y);
+      // Something dragged into the way? Step right past it.
+      for (let hit = blocking(spot); hit.length > 0; hit = blocking(spot)) {
+        spot = at(Math.max(...hit.map((f) => f.x + f.width + GAP)), spot.y);
       }
     }
-    // Still on top of something (a frame dragged into the way)? Step past it.
-    let hit = overlaps({ x, y, width, height });
-    while (hit.length > 0) {
-      x = Math.max(...hit.map((f) => f.x + f.width)) + GAP;
-      hit = overlaps({ x, y, width, height });
-    }
-    next[spec.id] = { x, y, width, height };
+    next[spec.id] = { ...spot, placedAt: Date.now() };
   }
   return next;
+}
+
+/** The canvas area showing in a viewport of `size` at this pan and zoom. */
+function viewOf(pan: Point, zoom: number, size: { width: number; height: number }): View {
+  return { x: -pan.x / zoom, y: -pan.y / zoom, width: size.width / zoom, height: size.height / zoom };
 }
 
 /** The pan/zoom that shows every frame on screen, centered. */
@@ -149,10 +177,23 @@ function CanvasView() {
   const containerRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<DragState>(null);
 
-  const [layout, setLayout] = useState<Layout>(() => placeFrames((serverViewState().layout as Layout | undefined) ?? loadJSON<Layout>(LAYOUT_KEY(), {}), specs));
-  // A frame that appears later (seeded examples, a new design) gets a place too.
+  const [layout, setLayout] = useState<Layout>(() => {
+    // Frames added while the canvas was closed go near the view it reopens at (none yet on a first visit).
+    const saved = serverViewState();
+    const storedPan = saved.pan ?? loadJSON<Point | null>(PAN_KEY(), null);
+    const storedZoom = saved.zoom ?? loadJSON<number | null>(ZOOM_KEY(), null);
+    const view = storedPan && storedZoom ? viewOf(storedPan, storedZoom, { width: window.innerWidth, height: window.innerHeight }) : null;
+    return placeFrames((saved.layout as Layout | undefined) ?? loadJSON<Layout>(LAYOUT_KEY(), {}), specs, view);
+  });
+  // A frame that appears later (a new screen, one a session wrote) gets a place near
+  // where the user is looking right now.
   useEffect(() => {
-    setLayout((current) => (specs.every((s) => current[s.id]) ? current : placeFrames(current, specs)));
+    setLayout((current) => {
+      if (specs.every((s) => current[s.id])) return current;
+      const rect = containerRef.current?.getBoundingClientRect();
+      const view = viewOf(panRef.current, zoomRef.current, rect ? { width: rect.width, height: rect.height } : { width: window.innerWidth, height: window.innerHeight });
+      return placeFrames(current, specs, view);
+    });
   }, [specs]);
 
   // First visit (no stored view): fit every frame on screen, centered. After
